@@ -1,16 +1,16 @@
 /* Service worker: offline support.
    IMPORTANT: on every asset change bump CACHE_VERSION here, the file's ?v=N in
    index.html, and the same URL in SHELL below. */
-var CACHE_VERSION = 'v2';
+var CACHE_VERSION = 'v3';
 var CACHE_NAME = 'arabic-' + CACHE_VERSION;
 
 var SHELL = [
   './',
   'index.html',
-  'style.css?v=1',
+  'style.css?v=2',
   'firebase-config.js?v=1',
-  'data.js?v=2',
-  'app.js?v=1',
+  'data.js?v=3',
+  'app.js?v=2',
   'manifest.json',
   'icon-192.png',
   'icon-512.png'

@@ -28,6 +28,10 @@ Read before changing anything:
   - consonant w → וו
   - tāʾ marbūṭa → ה
   - خ → ח', ج → ג', غ → ע'
+  - b → בּ, always with a dagesh, so it isn't read as v
+  - doubling (shadda) → dagesh, except on ר ח ע א ה and פ, where a dagesh
+    doesn't show or would make פ a p. Those get a `+` before the letter
+    (`קַ+רִב`), and the app renders that letter in bold (`appendTr` in `app.js`).
 - Masculine forms only. Every new Arabic phrase needs the owner's approval.
 - `links` index the space-separated words of `he` and `tr`. Recheck them
   whenever either string changes.

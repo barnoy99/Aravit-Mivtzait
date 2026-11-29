@@ -133,7 +133,25 @@
     });
   }
   function wordCount(s) { return String(s).trim().split(/\s+/).length; }
-  function stripNiqqud(s) { return String(s).replace(/[֑-ׇ]/g, ''); }
+  // Also drops the '+' doubling marker used in `tr`.
+  function stripNiqqud(s) { return String(s).replace(/[֑-ׇ+]/g, ''); }
+
+  // In `tr`, '+' before a letter marks it doubled (shadda) where a dagesh can't
+  // show it (ר ח ע א ה, and פ where a dagesh would mean p). Shown in bold.
+  var DOUBLED = /\+([א-ת](?:'|[֑-ׇ])*)/;
+  function appendTr(el, text) {
+    text.split(DOUBLED).forEach(function (t, i) {
+      if (!t) return;
+      if (i % 2) {
+        var b = document.createElement('b');
+        b.className = 'dbl';
+        b.textContent = t;
+        el.appendChild(b);
+      } else {
+        el.appendChild(document.createTextNode(t));
+      }
+    });
+  }
 
   // ── Word-by-word cards ────────────────────────────────
   // Each side is split on spaces into <span class="w" data-i>. Tapping a word lights
@@ -144,7 +162,7 @@
       if (i) el.appendChild(document.createTextNode(' '));
       var s = document.createElement('span');
       s.className = 'w';
-      s.textContent = w;
+      if (side === 't') appendTr(s, w); else s.textContent = w;
       s.setAttribute('data-i', i);
       s.setAttribute('data-side', side);
       el.appendChild(s);
