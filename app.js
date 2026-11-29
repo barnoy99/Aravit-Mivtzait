@@ -1,0 +1,689 @@
+/* ערבית מבצעית — app logic. One IIFE, no framework.
+   Screens: signin, home, learn, hf (hands-free), silent, list, help. */
+(function () {
+  'use strict';
+
+  // ── Constants ─────────────────────────────────────────
+  var USER_KEY = 'arabic_user';            // { name, pin } of the signed-in soldier
+  var STATE_PREFIX = 'arabic_state_';      // + user key → that soldier's progress
+  var PACE = { 1: 1.6, 2: 1.3, 3: 1, 4: 0.75, 5: 0.55 };   // ⏱ 1–5, copied from Le Français en Débat
+  var AR_RATE = 0.8;                       // Arabic voice a little slow, for learners
+  var HE_RATE = 1.0;
+  var LOCAL_ONLY = /[?&]local\b/.test(location.search);  // ?local = never touch the cloud
+
+  var $ = function (id) { return document.getElementById(id); };
+  var byId = {};
+  PHRASES.forEach(function (p, i) { p.rank = i + 1; byId[p.id] = p; });
+
+  var user = null;       // { name, pin, key }
+  var state = null;
+  var db = null;
+  var cloudReadOk = false;
+  var current = 'signin';
+
+  // ── State ─────────────────────────────────────────────
+  // Per-phrase maps are keyed 'p<id>' (not bare ids): Firebase turns objects with
+  // integer keys into arrays.
+  function defaults() {
+    return {
+      v: 1, updatedAt: 0, name: '',
+      learned: {},          // 'p<id>' → timestamp
+      star: {},             // 'p<id>' → timestamp
+      learnPos: 0,          // id of the card Learn is on
+      pool: 'new',          // hands-free + silent: 'new' | 'learned' | 'all'
+      starOnly: false,
+      reps: 3,              // 1–5 Arabic repeats per phrase
+      pace: 3,              // ⏱ 1–5
+      hfPos: {},            // pool key → id of the current phrase
+      slPos: {},
+      helpSeen: false
+    };
+  }
+
+  function normalize(s) {
+    var d = defaults();
+    s = s || {};
+    for (var k in d) if (s[k] === undefined || s[k] === null) s[k] = d[k];
+    ['learned', 'star', 'hfPos', 'slPos'].forEach(function (k) {
+      if (typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {};
+    });
+    if (!PACE[s.pace]) s.pace = 3;
+    if ([1, 2, 3, 4, 5].indexOf(s.reps) < 0) s.reps = 3;
+    if (['new', 'learned', 'all'].indexOf(s.pool) < 0) s.pool = 'new';
+    return s;
+  }
+
+  function userKey(name, pin) {
+    var n = name.trim().replace(/\s+/g, ' ').toLowerCase().replace(/[.#$\[\]\/]/g, '_');
+    return n + '_' + pin;
+  }
+
+  function saveLocal() {
+    try { localStorage.setItem(STATE_PREFIX + user.key, JSON.stringify(state)); } catch (e) {}
+  }
+  function saveCloud() {
+    if (db && cloudReadOk) { try { db.ref('users/' + user.key).set(state); } catch (e) {} }
+  }
+  function save() {
+    state.updatedAt = Date.now();
+    saveLocal();
+    saveCloud();
+  }
+
+  function loadState() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(STATE_PREFIX + user.key)); } catch (e) {}
+    state = normalize(s);
+    state.name = user.name;
+  }
+
+  // ── Cloud sync (dormant until firebase-config.js has a config) ──
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+  function initCloud() {
+    if (LOCAL_ONLY || !window.FIREBASE_CONFIG) return;
+    var base = 'https://www.gstatic.com/firebasejs/9.23.0/';
+    loadScript(base + 'firebase-app-compat.js')
+      .then(function () { return loadScript(base + 'firebase-database-compat.js'); })
+      .then(function () {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        db = firebase.database();
+        return db.ref('users/' + user.key).once('value');
+      })
+      .then(function (snap) {
+        cloudReadOk = true;
+        var cloud = snap.val();
+        // Last write wins, by updatedAt.
+        if (cloud && (cloud.updatedAt || 0) > (state.updatedAt || 0)) {
+          state = normalize(cloud);
+          saveLocal();
+          refreshScreen();
+        } else if (!cloud || (state.updatedAt || 0) > (cloud.updatedAt || 0)) {
+          saveCloud();
+        }
+      })
+      .catch(function () { /* offline or blocked: keep working locally */ });
+  }
+
+  // ── Phrase helpers ────────────────────────────────────
+  function pk(id) { return 'p' + id; }
+  function isLearned(id) { return !!state.learned[pk(id)]; }
+  function isStar(id) { return !!state.star[pk(id)]; }
+  function setLearned(id, on) {
+    if (on) state.learned[pk(id)] = Date.now(); else delete state.learned[pk(id)];
+    save();
+  }
+  function toggleStar(id) {
+    if (isStar(id)) delete state.star[pk(id)]; else state.star[pk(id)] = Date.now();
+    save();
+    return isStar(id);
+  }
+  function poolKey() { return state.pool + (state.starOnly ? '*' : ''); }
+  function poolList() {
+    return PHRASES.filter(function (p) {
+      if (state.starOnly && !isStar(p.id)) return false;
+      if (state.pool === 'new') return !isLearned(p.id);
+      if (state.pool === 'learned') return isLearned(p.id);
+      return true;
+    });
+  }
+  function wordCount(s) { return String(s).trim().split(/\s+/).length; }
+  function stripNiqqud(s) { return String(s).replace(/[֑-ׇ]/g, ''); }
+
+  // ── Word-by-word cards ────────────────────────────────
+  // Each side is split on spaces into <span class="w" data-i>. Tapping a word lights
+  // up its link group on both sides (phrase.links = [[heIdx], [trIdx]] pairs).
+  function renderWords(el, text, side) {
+    el.innerHTML = '';
+    text.split(' ').forEach(function (w, i) {
+      if (i) el.appendChild(document.createTextNode(' '));
+      var s = document.createElement('span');
+      s.className = 'w';
+      s.textContent = w;
+      s.setAttribute('data-i', i);
+      s.setAttribute('data-side', side);
+      el.appendChild(s);
+    });
+  }
+  function fillCard(heEl, trEl, p) {
+    renderWords(heEl, p.he, 'h');
+    renderWords(trEl, p.tr, 't');
+    heEl._phrase = trEl._phrase = p;
+    heEl._other = trEl; trEl._other = heEl;
+  }
+  function clearHl(el) {
+    var ws = el.querySelectorAll('.w.hl');
+    for (var i = 0; i < ws.length; i++) ws[i].classList.remove('hl');
+  }
+  function onWordTap(e) {
+    var w = e.target.closest ? e.target.closest('.w') : null;
+    if (!w) return false;
+    var box = w.parentNode, other = box._other, p = box._phrase;
+    if (!p || !other) return false;
+    var side = w.getAttribute('data-side'), i = +w.getAttribute('data-i');
+    var wasOn = w.classList.contains('hl');
+    clearHl(box); clearHl(other);
+    if (wasOn) return true;
+    var heBox = side === 'h' ? box : other, trBox = side === 'h' ? other : box;
+    var link = null;
+    (p.links || []).forEach(function (l) {
+      if ((side === 'h' ? l[0] : l[1]).indexOf(i) >= 0) link = l;
+    });
+    if (!link) { w.classList.add('hl'); return true; }
+    link[0].forEach(function (k) { var x = heBox.querySelector('[data-i="' + k + '"]'); if (x) x.classList.add('hl'); });
+    link[1].forEach(function (k) { var x = trBox.querySelector('[data-i="' + k + '"]'); if (x) x.classList.add('hl'); });
+    return true;
+  }
+  document.addEventListener('click', function (e) {
+    if (onWordTap(e)) e.stopPropagation();
+  }, true);
+
+  // ── Audio: TTS, recordings, beep, wake-lock ───────────
+  var voices = [];
+  function loadVoices() { if ('speechSynthesis' in window) voices = speechSynthesis.getVoices() || []; }
+  function pickVoice(lang) {
+    var prefixes = lang === 'he' ? ['he', 'iw'] : ['ar'];
+    for (var i = 0; i < voices.length; i++) {
+      var l = voices[i].lang.replace('_', '-').toLowerCase();
+      for (var j = 0; j < prefixes.length; j++) if (l.indexOf(prefixes[j]) === 0) return voices[i];
+    }
+    return null;
+  }
+
+  // Speaks `text`, then calls cb once. Android clips the first syllable when speak()
+  // follows cancel() at once, so each utterance starts after a short lead-in; a
+  // fallback timer covers an engine that never fires onend (same as Débat).
+  var lastCancel = 0, waiting = [], audioEl = null;
+  function cancelSpeech() {
+    lastCancel = Date.now();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    if (audioEl) { audioEl.onended = audioEl.onerror = null; audioEl.pause(); audioEl = null; }
+    var w = waiting; waiting = [];
+    w.forEach(function (x) { clearTimeout(x.t); });
+  }
+  function speak(text, lang, rate, cb) {
+    cb = cb || function () {};
+    if (!('speechSynthesis' in window)) { setTimeout(cb, 1500); return; }
+    var done = false, fallback = null;
+    function finish() { if (done) return; done = true; clearTimeout(fallback); cb(); }
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = lang === 'he' ? 'he-IL' : 'ar';
+    u.rate = rate;
+    var v = pickVoice(lang);
+    if (v) { u.voice = v; u.lang = v.lang; }
+    u.onend = finish; u.onerror = finish;
+    var lead = Math.max(350, 700 - (Date.now() - lastCancel));
+    fallback = setTimeout(finish, Math.max(3000, wordCount(text) * 700 / rate + 2500) + lead);
+    var entry = {};
+    entry.t = setTimeout(function () {
+      var k = waiting.indexOf(entry); if (k >= 0) waiting.splice(k, 1);
+      speechSynthesis.speak(u);
+    }, lead);
+    waiting.push(entry);
+  }
+  // The Arabic: the owner's recording if there is one, else the voice reads `say`.
+  function speakArabic(p, cb) {
+    cb = cb || function () {};
+    if (p.audio) {
+      var a = new Audio(p.audio);
+      audioEl = a;
+      a.onended = a.onerror = function () { if (audioEl === a) audioEl = null; cb(); };
+      a.play().catch(function () { cb(); });
+      return;
+    }
+    speak(p.say || p.ar, 'ar', AR_RATE, cb);
+  }
+
+  var actx = null;
+  function beep(cb) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = 880; g.gain.value = 0.06;
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + 0.12);
+    } catch (e) {}
+    setTimeout(cb, 300);
+  }
+
+  var wakeLock = null;
+  function requestWakeLock() {
+    if (!('wakeLock' in navigator)) return;
+    navigator.wakeLock.request('screen').then(function (wl) {
+      wakeLock = wl;
+      wl.addEventListener('release', function () { wakeLock = null; });
+    }).catch(function () {});
+  }
+  function releaseWakeLock() { if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; } }
+
+  function checkVoices() {
+    loadVoices();
+    if (!voices.length) return;   // not loaded yet: voiceschanged will call again
+    var missing = [];
+    if (!pickVoice('ar')) missing.push('ערבית');
+    if (!pickVoice('he')) missing.push('עברית');
+    var el = $('voice-warning');
+    if (!missing.length) { el.classList.add('hidden'); return; }
+    el.innerHTML = '<b>לא נמצא קול ב' + missing.join(' וב') + ' בטלפון.</b> כדי לשמוע: הגדרות ← ניהול כללי ← המרת טקסט לדיבור ← מנוע Google ← הגדרות ← התקנת נתוני קול ← ' + missing.join(' ו') + '.';
+    el.classList.remove('hidden');
+  }
+
+  // ── Navigation ────────────────────────────────────────
+  var ENTER = {};
+  var LEAVE = {};
+  function go(name, fromPop) {
+    if (LEAVE[current]) LEAVE[current]();
+    var screens = document.querySelectorAll('.screen');
+    for (var i = 0; i < screens.length; i++) screens[i].classList.add('hidden');
+    $('screen-' + name).classList.remove('hidden');
+    var from = current;
+    current = name;
+    window.scrollTo(0, 0);
+    if (!fromPop && name !== 'home' && name !== 'signin' && from === 'home') history.pushState({ s: name }, '');
+    if (ENTER[name]) ENTER[name]();
+  }
+  function refreshScreen() { if (ENTER[current]) ENTER[current](); }
+  window.addEventListener('popstate', function () {
+    if (current !== 'home' && current !== 'signin') go('home', true);
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-go]') : null;
+    if (!b) return;
+    var to = b.getAttribute('data-go');
+    if (to === 'home' && current !== 'home' && history.state && history.state.s) { history.back(); return; }
+    go(to);
+  });
+
+  // ── Sign-in ───────────────────────────────────────────
+  function signIn() {
+    var name = $('in-name').value.trim().replace(/\s+/g, ' ');
+    var pin = $('in-pin').value.trim();
+    var err = $('signin-error');
+    if (name.length < 2) { err.textContent = 'נא לכתוב שם (לפחות 2 אותיות).'; err.classList.remove('hidden'); return; }
+    if (!/^\d{4}$/.test(pin)) { err.textContent = 'הקוד צריך להיות 4 ספרות.'; err.classList.remove('hidden'); return; }
+    err.classList.add('hidden');
+    user = { name: name, pin: pin, key: userKey(name, pin) };
+    try { localStorage.setItem(USER_KEY, JSON.stringify({ name: name, pin: pin })); } catch (e) {}
+    startSession();
+  }
+  function startSession() {
+    loadState();
+    initCloud();
+    if (!state.helpSeen) {
+      state.helpSeen = true; save();
+      go('home');
+      go('help');
+    } else {
+      go('home');
+    }
+  }
+  $('btn-signin').addEventListener('click', signIn);
+  $('in-pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') signIn(); });
+  $('btn-switch-user').addEventListener('click', function () {
+    if (!confirm('להחליף משתמש? ההתקדמות של ' + user.name + ' נשמרת.')) return;
+    try { localStorage.removeItem(USER_KEY); } catch (e) {}
+    user = null; state = null; db = null; cloudReadOk = false;
+    $('in-name').value = ''; $('in-pin').value = '';
+    go('signin');
+  });
+
+  // ── Home ──────────────────────────────────────────────
+  ENTER.home = function () {
+    var total = PHRASES.length;
+    var learned = PHRASES.filter(function (p) { return isLearned(p.id); }).length;
+    var stars = PHRASES.filter(function (p) { return isStar(p.id); }).length;
+    $('home-stats').innerHTML = '<span dir="ltr"><b>' + learned + '</b> / ' + total + '</span> נלמדו' +
+      '<span class="sep">·</span><b>' + stars + '</b> ⭐';
+    var left = total - learned;
+    $('count-learn').textContent = left ? 'נשארו ' + left + ' משפטים חדשים' : 'הכל נלמד ✓';
+    $('home-user').textContent = 'שלום, ' + user.name;
+    checkVoices();
+  };
+
+  // ── Learn ─────────────────────────────────────────────
+  var learnList = [], learnIdx = 0;
+  ENTER.learn = function () {
+    learnList = PHRASES.filter(function (p) { return !isLearned(p.id); });
+    learnIdx = 0;
+    if (state.learnPos) {
+      var at = byId[state.learnPos];
+      if (at) {
+        // Resume on that card, or on the first unlearned one after it.
+        for (var i = 0; i < learnList.length; i++) if (learnList[i].rank >= at.rank) { learnIdx = i; break; }
+      }
+    }
+    showLearn();
+  };
+  LEAVE.learn = function () { cancelSpeech(); };
+  function showLearn() {
+    cancelSpeech();
+    var empty = !learnList.length;
+    $('learn-body').classList.toggle('hidden', empty);
+    $('learn-footer').classList.toggle('hidden', empty);
+    $('learn-done').classList.toggle('hidden', !empty);
+    $('learn-counter').textContent = empty ? '' : (learnIdx + 1) + ' / ' + learnList.length;
+    $('learn-prev').disabled = empty || learnIdx === 0;
+    $('learn-next').disabled = empty || learnIdx >= learnList.length - 1;
+    if (empty) return;
+    var p = learnList[learnIdx];
+    $('learn-cat').textContent = p.cat + ' · משפט ' + p.rank;
+    fillCard($('learn-he'), $('learn-tr'), p);
+    setStarBtn($('learn-star'), p.id);
+    if (state.learnPos !== p.id) { state.learnPos = p.id; save(); }
+  }
+  $('learn-prev').addEventListener('click', function () { if (learnIdx > 0) { learnIdx--; showLearn(); } });
+  $('learn-next').addEventListener('click', function () { if (learnIdx < learnList.length - 1) { learnIdx++; showLearn(); } });
+  $('learn-play').addEventListener('click', function () {
+    var p = learnList[learnIdx]; if (!p) return;
+    var btn = this;
+    cancelSpeech();
+    btn.classList.add('playing');
+    speakArabic(p, function () { btn.classList.remove('playing'); });
+  });
+  $('learn-star').addEventListener('click', function () {
+    var p = learnList[learnIdx]; if (p) { toggleStar(p.id); setStarBtn(this, p.id); }
+  });
+  $('learn-know').addEventListener('click', function () {
+    var p = learnList[learnIdx]; if (!p) return;
+    setLearned(p.id, true);
+    learnList.splice(learnIdx, 1);
+    if (learnIdx >= learnList.length) learnIdx = Math.max(0, learnList.length - 1);
+    showLearn();
+  });
+
+  function setStarBtn(btn, id) {
+    var on = isStar(id);
+    btn.classList.toggle('on', on);
+    btn.textContent = on ? '★' : '☆';
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  // ── Shared options (pool, ⭐ only, reps, pace) ─────────
+  function renderOptions(box) {
+    var b = box.querySelectorAll('[data-pool]');
+    for (var i = 0; i < b.length; i++) b[i].classList.toggle('on', b[i].getAttribute('data-pool') === state.pool);
+    var s = box.querySelector('[data-staronly]');
+    s.classList.toggle('on', state.starOnly);
+    s.setAttribute('aria-pressed', state.starOnly ? 'true' : 'false');
+    var r = box.querySelectorAll('[data-reps]');
+    for (var j = 0; j < r.length; j++) r[j].classList.toggle('on', +r[j].getAttribute('data-reps') === state.reps);
+  }
+  function bindOptions(box, onChange) {
+    box.addEventListener('click', function (e) {
+      var t = e.target.closest('button'); if (!t) return;
+      if (t.hasAttribute('data-pool')) { state.pool = t.getAttribute('data-pool'); save(); onChange('pool'); }
+      else if (t.hasAttribute('data-staronly')) { state.starOnly = !state.starOnly; save(); onChange('pool'); }
+      else if (t.hasAttribute('data-reps')) { state.reps = +t.getAttribute('data-reps'); save(); onChange('reps'); }
+      renderOptions(box);
+    });
+  }
+  function emptyText() {
+    if (state.starOnly) return 'אין משפטים עם ⭐ בקבוצה הזו. אפשר לסמן ⭐ בלמידה או ברשימה.';
+    if (state.pool === 'learned') return 'עדיין אין משפטים שנלמדו. בלמידה, לחץ ✓ אני יודע.';
+    if (state.pool === 'new') return 'אין משפטים חדשים, הכל נלמד ✓. אפשר לבחור "נלמדו" או "הכל".';
+    return 'אין משפטים.';
+  }
+  function indexFor(list, posMap) {
+    var id = posMap[poolKey()];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return i;
+    return 0;
+  }
+
+  // ── Hands-free ────────────────────────────────────────
+  // Per phrase: beep → Hebrew → silence to try → (Arabic → silence to repeat) × reps → next.
+  var hfList = [], hfIdx = 0, hfRunning = false, hfSteps = [], hfStep = 0, hfTimer = null, hfToken = 0;
+
+  ENTER.hf = function () {
+    renderOptions($('hf-options'));
+    $('hf-pace').textContent = '⏱ ' + state.pace;
+    hfStop();
+    hfLoadList();
+  };
+  LEAVE.hf = function () { hfStop(); };
+
+  function hfLoadList() {
+    hfList = poolList();
+    hfIdx = indexFor(hfList, state.hfPos);
+    var empty = !hfList.length;
+    $('hf-body').classList.toggle('hidden', empty);
+    $('hf-empty').classList.toggle('hidden', !empty);
+    $('hf-empty-text').textContent = empty ? emptyText() : '';
+    $('hf-toggle').disabled = empty;
+    $('hf-star').disabled = empty;
+    hfShow(false);
+  }
+  function hfShow(reveal) {
+    var empty = !hfList.length;
+    $('hf-counter').textContent = empty ? '' : (hfIdx + 1) + ' / ' + hfList.length;
+    $('hf-prev').disabled = empty;
+    $('hf-next').disabled = empty;
+    if (empty) return;
+    var p = hfList[hfIdx];
+    $('hf-cat').textContent = p.cat + ' · משפט ' + p.rank;
+    fillCard($('hf-he'), $('hf-tr'), p);
+    $('hf-tr').style.visibility = reveal ? 'visible' : 'hidden';
+    setStarBtn($('hf-star'), p.id);
+    state.hfPos[poolKey()] = p.id; save();
+    if (!hfRunning) setCaption('');
+  }
+  function setCaption(t, paused) {
+    var c = $('hf-caption');
+    c.textContent = t;
+    c.classList.toggle('paused', !!paused);
+  }
+  function buildSteps(p) {
+    var gap = Math.round((3000 + wordCount(p.tr) * 700) * PACE[state.pace]);
+    var s = [{ t: 'beep' }, { t: 'he', cap: 'שמע בעברית…' }, { t: 'wait', ms: gap, cap: 'נסה להגיד בערבית…' }, { t: 'reveal' }];
+    for (var r = 1; r <= state.reps; r++) {
+      s.push({ t: 'ar', cap: 'בערבית' + (state.reps > 1 ? ' (' + r + '/' + state.reps + ')' : '') });
+      s.push({ t: 'wait', ms: gap, cap: 'חזור אחריו…' });
+    }
+    s.push({ t: 'next' });
+    return s;
+  }
+  function hfRun() {
+    var tok = hfToken;
+    var st = hfSteps[hfStep];
+    var p = hfList[hfIdx];
+    if (!st || !p) return;
+    function next() { if (tok !== hfToken) return; hfStep++; hfRun(); }
+    if (st.cap) setCaption(st.cap);
+    if (st.t === 'beep') beep(next);
+    else if (st.t === 'he') speak(p.he, 'he', HE_RATE, next);
+    else if (st.t === 'ar') speakArabic(p, function () { if (tok === hfToken) setTimeout(next, 250); });
+    else if (st.t === 'wait') hfTimer = setTimeout(next, st.ms);
+    else if (st.t === 'reveal') { $('hf-tr').style.visibility = 'visible'; next(); }
+    else if (st.t === 'next') {
+      setCaption('הבא…');
+      hfTimer = setTimeout(function () {
+        if (tok !== hfToken) return;
+        var wrapped = hfIdx >= hfList.length - 1;
+        hfIdx = wrapped ? 0 : hfIdx + 1;
+        hfStartPhrase();
+        if (wrapped) setCaption('סבב הושלם, מתחילים מההתחלה');
+      }, 1200);
+    }
+  }
+  function hfStartPhrase() {
+    hfToken++;
+    clearTimeout(hfTimer);
+    cancelSpeech();
+    hfShow(false);
+    hfSteps = buildSteps(hfList[hfIdx]);
+    hfStep = 0;
+    if (hfRunning) hfRun();
+  }
+  function hfPlay() {
+    if (!hfList.length) return;
+    hfRunning = true;
+    requestWakeLock();
+    $('hf-toggle').textContent = '⏸ עצור';
+    if (!hfSteps.length) { hfStartPhrase(); return; }
+    hfToken++;
+    // Resume: a pause mid-sentence replays that sentence from its start.
+    hfRun();
+  }
+  function hfPause() {
+    hfRunning = false;
+    hfToken++;
+    clearTimeout(hfTimer);
+    cancelSpeech();
+    releaseWakeLock();
+    $('hf-toggle').textContent = '▶ המשך';
+    setCaption('בהשהיה. נגיעה להמשך', true);
+  }
+  function hfStop() {
+    hfRunning = false;
+    hfToken++;
+    clearTimeout(hfTimer);
+    cancelSpeech();
+    releaseWakeLock();
+    hfSteps = []; hfStep = 0;
+    $('hf-toggle').textContent = '▶ התחל';
+  }
+  function hfToggle() { if (hfRunning) hfPause(); else hfPlay(); }
+  $('hf-toggle').addEventListener('click', hfToggle);
+  $('hf-body').addEventListener('click', hfToggle);
+  $('hf-prev').addEventListener('click', function () {
+    if (!hfList.length) return;
+    hfIdx = hfIdx > 0 ? hfIdx - 1 : hfList.length - 1;
+    hfStartPhrase();
+  });
+  $('hf-next').addEventListener('click', function () {
+    if (!hfList.length) return;
+    hfIdx = hfIdx < hfList.length - 1 ? hfIdx + 1 : 0;
+    hfStartPhrase();
+  });
+  $('hf-star').addEventListener('click', function () {
+    var p = hfList[hfIdx]; if (p) { toggleStar(p.id); setStarBtn(this, p.id); }
+  });
+  $('hf-pace').addEventListener('click', function () {
+    state.pace = state.pace % 5 + 1; save();
+    this.textContent = '⏱ ' + state.pace;
+  });
+  bindOptions($('hf-options'), function (what) {
+    // Reps and pace apply from the next phrase; a pool change reloads the list.
+    if (what === 'pool') { hfStop(); hfLoadList(); }
+  });
+
+  // ── Silent ────────────────────────────────────────────
+  var slList = [], slIdx = 0, slRevealed = false;
+  ENTER.silent = function () {
+    renderOptions($('sl-options'));
+    slLoadList();
+  };
+  function slLoadList() {
+    slList = poolList();
+    slIdx = indexFor(slList, state.slPos);
+    var empty = !slList.length;
+    $('sl-body').classList.toggle('hidden', empty);
+    $('sl-empty').classList.toggle('hidden', !empty);
+    $('sl-empty-text').textContent = empty ? emptyText() : '';
+    $('sl-advance').disabled = empty;
+    $('sl-star').disabled = empty;
+    slShow(false);
+  }
+  function slShow(reveal) {
+    slRevealed = reveal;
+    var empty = !slList.length;
+    $('sl-counter').textContent = empty ? '' : (slIdx + 1) + ' / ' + slList.length;
+    $('sl-prev').disabled = empty;
+    $('sl-next').disabled = empty;
+    if (empty) return;
+    var p = slList[slIdx];
+    $('sl-cat').textContent = p.cat + ' · משפט ' + p.rank;
+    fillCard($('sl-he'), $('sl-tr'), p);
+    $('sl-tr').classList.toggle('hidden', !reveal);
+    $('sl-hidden').classList.toggle('hidden', reveal);
+    $('sl-advance').textContent = reveal ? 'הבא' : 'גלה';
+    $('sl-hint').textContent = reveal ? 'נגיעה במסך = הכרטיס הבא' : 'נגיעה במסך = גלה את הערבית';
+    setStarBtn($('sl-star'), p.id);
+    state.slPos[poolKey()] = p.id; save();
+  }
+  function slAdvance() {
+    if (!slList.length) return;
+    if (!slRevealed) { slShow(true); return; }
+    slIdx = slIdx < slList.length - 1 ? slIdx + 1 : 0;
+    slShow(false);
+  }
+  $('sl-advance').addEventListener('click', slAdvance);
+  $('sl-body').addEventListener('click', slAdvance);
+  $('sl-prev').addEventListener('click', function () {
+    if (!slList.length) return;
+    slIdx = slIdx > 0 ? slIdx - 1 : slList.length - 1; slShow(false);
+  });
+  $('sl-next').addEventListener('click', function () {
+    if (!slList.length) return;
+    slIdx = slIdx < slList.length - 1 ? slIdx + 1 : 0; slShow(false);
+  });
+  $('sl-star').addEventListener('click', function () {
+    var p = slList[slIdx]; if (p) { toggleStar(p.id); setStarBtn(this, p.id); }
+  });
+  bindOptions($('sl-options'), function () { slLoadList(); });
+
+  // ── List ──────────────────────────────────────────────
+  ENTER.list = function () { renderList(); };
+  LEAVE.list = function () { cancelSpeech(); };
+  var SPEAKER_SVG = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  function renderList() {
+    var q = stripNiqqud($('list-search').value.trim());
+    var ol = $('list');
+    ol.innerHTML = '';
+    var shown = 0;
+    PHRASES.forEach(function (p) {
+      if (q && stripNiqqud(p.he).indexOf(q) < 0 && stripNiqqud(p.tr).indexOf(q) < 0 && String(p.rank) !== q) return;
+      shown++;
+      var li = document.createElement('li');
+      li.className = 'item';
+      li.innerHTML =
+        '<span class="item-num">' + p.cat + ' · משפט ' + p.rank + '</span>' +
+        '<span class="item-he"></span><span class="item-tr"></span>' +
+        '<span class="item-btns">' +
+          '<button class="btn-round" data-act="play" aria-label="השמע">' + SPEAKER_SVG + '</button>' +
+          '<button class="btn-round btn-star" data-act="star" aria-label="כוכב"></button>' +
+          '<button class="btn-round btn-learned" data-act="learned" aria-label="נלמד">✓</button>' +
+        '</span>';
+      fillCard(li.querySelector('.item-he'), li.querySelector('.item-tr'), p);
+      setStarBtn(li.querySelector('[data-act="star"]'), p.id);
+      li.querySelector('[data-act="learned"]').classList.toggle('on', isLearned(p.id));
+      li._id = p.id;
+      ol.appendChild(li);
+    });
+    if (!shown) ol.innerHTML = '<li class="list-empty">לא נמצאו משפטים.</li>';
+  }
+  $('list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var li = b.closest('.item'), p = byId[li._id];
+    var act = b.getAttribute('data-act');
+    if (act === 'play') { cancelSpeech(); b.classList.add('playing'); speakArabic(p, function () { b.classList.remove('playing'); }); }
+    else if (act === 'star') { toggleStar(p.id); setStarBtn(b, p.id); }
+    else if (act === 'learned') { setLearned(p.id, !isLearned(p.id)); b.classList.toggle('on', isLearned(p.id)); }
+  });
+  $('list-search').addEventListener('input', renderList);
+
+  // ── Boot ──────────────────────────────────────────────
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    speechSynthesis.addEventListener('voiceschanged', function () { if (current === 'home') checkVoices(); else loadVoices(); });
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && hfRunning) requestWakeLock();
+  });
+  if ('serviceWorker' in navigator && !LOCAL_ONLY) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(USER_KEY)); } catch (e) {}
+  if (saved && saved.name && /^\d{4}$/.test(saved.pin)) {
+    user = { name: saved.name, pin: saved.pin, key: userKey(saved.name, saved.pin) };
+    startSession();
+  } else {
+    go('signin');
+  }
+})();

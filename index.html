@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#3F4E2A">
+  <title>ערבית מבצעית</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600;700&family=Noto+Serif+Hebrew:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="app">
+
+  <!-- ── Sign-in ─────────────────────────────────────── -->
+  <section id="screen-signin" class="screen">
+    <div class="signin-box">
+      <h1 class="brand">ערבית מבצעית</h1>
+      <p class="muted">משפטים בערבית פלסטינית מדוברת, לשטח.</p>
+      <label class="field">
+        <span>שם</span>
+        <input id="in-name" type="text" autocomplete="off" maxlength="30" placeholder="למשל: יוסי כהן">
+      </label>
+      <label class="field">
+        <span>קוד אישי (4 ספרות)</span>
+        <input id="in-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">
+      </label>
+      <p class="hint">תבחר קוד שתזכור. אותו שם ואותו קוד בטלפון אחר יחזירו את ההתקדמות שלך.</p>
+      <p id="signin-error" class="error hidden"></p>
+      <button id="btn-signin" class="btn-primary">כניסה</button>
+    </div>
+  </section>
+
+  <!-- ── Home ────────────────────────────────────────── -->
+  <section id="screen-home" class="screen hidden">
+    <header class="home-header">
+      <h1 class="brand">ערבית מבצעית</h1>
+      <p id="home-stats" class="home-stats"></p>
+    </header>
+
+    <p id="voice-warning" class="voice-warning hidden"></p>
+
+    <nav class="home-rows">
+      <button class="row row-learn" data-go="learn">
+        <span class="row-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>
+        </span>
+        <span class="row-text"><span class="row-label">למידה</span><span id="count-learn" class="row-sub"></span></span>
+      </button>
+      <button class="row row-hf" data-go="hf">
+        <span class="row-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
+        </span>
+        <span class="row-text"><span class="row-label">ידיים חופשיות</span><span class="row-sub">שומעים, מנסים, חוזרים</span></span>
+      </button>
+      <button class="row row-silent" data-go="silent">
+        <span class="row-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/></svg>
+        </span>
+        <span class="row-text"><span class="row-label">שקט</span><span class="row-sub">כרטיסיות בלי קול</span></span>
+      </button>
+      <button class="row row-list" data-go="list">
+        <span class="row-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>
+        </span>
+        <span class="row-text"><span class="row-label">כל המשפטים</span><span class="row-sub">חיפוש, ⭐ ומה שנלמד</span></span>
+      </button>
+      <button class="row row-help" data-go="help">
+        <span class="row-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>
+        </span>
+        <span class="row-text"><span class="row-label">איך זה עובד</span><span class="row-sub">הסבר קצר והגייה</span></span>
+      </button>
+    </nav>
+
+    <footer class="home-footer">
+      <span id="home-user"></span>
+      <button id="btn-switch-user" class="btn-link">החלף משתמש</button>
+    </footer>
+  </section>
+
+  <!-- ── Learn ───────────────────────────────────────── -->
+  <section id="screen-learn" class="screen hidden">
+    <header class="bar-top">
+      <button class="btn-back" data-go="home">→ בית</button>
+      <div class="nav-group">
+        <button id="learn-prev" class="btn-nav" aria-label="הקודם">⏵</button>
+        <span id="learn-counter" class="counter"></span>
+        <button id="learn-next" class="btn-nav" aria-label="הבא">⏴</button>
+      </div>
+    </header>
+    <div id="learn-body" class="card-area">
+      <p id="learn-cat" class="cat"></p>
+      <div class="card">
+        <p id="learn-he" class="he"></p>
+        <hr class="rule">
+        <p id="learn-tr" class="tr"></p>
+        <p class="tap-hint">נגיעה במילה מראה את המילה המקבילה</p>
+      </div>
+      <div class="card-actions">
+        <button id="learn-play" class="btn-round" aria-label="השמע בערבית">
+          <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+        </button>
+        <button id="learn-star" class="btn-round btn-star" aria-label="סמן בכוכב">☆</button>
+      </div>
+    </div>
+    <div id="learn-done" class="done hidden">
+      <p class="done-title">כל הכבוד!</p>
+      <p>למדת את כל המשפטים שיש כרגע. אפשר לחזור עליהם ב"ידיים חופשיות" או ב"שקט".</p>
+      <button class="btn-primary" data-go="home">לבית</button>
+    </div>
+    <footer id="learn-footer" class="bar-bottom">
+      <button id="learn-know" class="btn-primary btn-wide">✓ אני יודע</button>
+    </footer>
+  </section>
+
+  <!-- ── Hands-free ──────────────────────────────────── -->
+  <section id="screen-hf" class="screen hidden">
+    <header class="bar-top">
+      <button class="btn-back" data-go="home">→ בית</button>
+      <div class="nav-group">
+        <button id="hf-prev" class="btn-nav" aria-label="הקודם">⏵</button>
+        <span id="hf-counter" class="counter"></span>
+        <button id="hf-next" class="btn-nav" aria-label="הבא">⏴</button>
+      </div>
+    </header>
+    <div class="options" id="hf-options">
+      <div class="seg" role="group" aria-label="אילו משפטים">
+        <button class="seg-btn" data-pool="new">חדשים</button>
+        <button class="seg-btn" data-pool="learned">נלמדו</button>
+        <button class="seg-btn" data-pool="all">הכל</button>
+      </div>
+      <button class="chip chip-star" data-staronly aria-pressed="false">⭐ בלבד</button>
+      <div class="seg seg-small" role="group" aria-label="כמה פעמים לשמוע">
+        <button class="seg-btn" data-reps="1">1×</button>
+        <button class="seg-btn" data-reps="2">2×</button>
+        <button class="seg-btn" data-reps="3">3×</button>
+        <button class="seg-btn" data-reps="4">4×</button>
+        <button class="seg-btn" data-reps="5">5×</button>
+      </div>
+      <button id="hf-pace" class="chip" aria-label="זמן לחזור: 1 איטי, 5 מהיר">⏱ 3</button>
+    </div>
+    <div id="hf-body" class="card-area tap-area">
+      <p id="hf-cat" class="cat"></p>
+      <div class="card">
+        <p id="hf-he" class="he"></p>
+        <hr class="rule">
+        <p id="hf-tr" class="tr"></p>
+      </div>
+      <p id="hf-caption" class="caption"></p>
+      <p class="tap-hint">נגיעה במסך = עצירה / המשך</p>
+    </div>
+    <div id="hf-empty" class="done hidden">
+      <p id="hf-empty-text"></p>
+    </div>
+    <footer class="bar-bottom bar-split">
+      <button id="hf-star" class="btn-round btn-star" aria-label="סמן בכוכב">☆</button>
+      <button id="hf-toggle" class="btn-primary">▶ התחל</button>
+    </footer>
+  </section>
+
+  <!-- ── Silent ──────────────────────────────────────── -->
+  <section id="screen-silent" class="screen hidden">
+    <header class="bar-top">
+      <button class="btn-back" data-go="home">→ בית</button>
+      <div class="nav-group">
+        <button id="sl-prev" class="btn-nav" aria-label="הקודם">⏵</button>
+        <span id="sl-counter" class="counter"></span>
+        <button id="sl-next" class="btn-nav" aria-label="הבא">⏴</button>
+      </div>
+    </header>
+    <div class="options" id="sl-options">
+      <div class="seg" role="group" aria-label="אילו משפטים">
+        <button class="seg-btn" data-pool="new">חדשים</button>
+        <button class="seg-btn" data-pool="learned">נלמדו</button>
+        <button class="seg-btn" data-pool="all">הכל</button>
+      </div>
+      <button class="chip chip-star" data-staronly aria-pressed="false">⭐ בלבד</button>
+    </div>
+    <div id="sl-body" class="card-area tap-area">
+      <p id="sl-cat" class="cat"></p>
+      <div class="card">
+        <p id="sl-he" class="he"></p>
+        <hr class="rule">
+        <p id="sl-tr" class="tr"></p>
+        <p id="sl-hidden" class="tr-hidden">תגיד בערבית, ואז תיגע לגלות</p>
+      </div>
+      <p id="sl-hint" class="tap-hint"></p>
+    </div>
+    <div id="sl-empty" class="done hidden">
+      <p id="sl-empty-text"></p>
+    </div>
+    <footer class="bar-bottom bar-split">
+      <button id="sl-star" class="btn-round btn-star" aria-label="סמן בכוכב">☆</button>
+      <button id="sl-advance" class="btn-primary">גלה</button>
+    </footer>
+  </section>
+
+  <!-- ── List ────────────────────────────────────────── -->
+  <section id="screen-list" class="screen screen-scroll hidden">
+    <header class="bar-top bar-sticky">
+      <button class="btn-back" data-go="home">→ בית</button>
+      <input id="list-search" class="search" type="search" placeholder="חיפוש בעברית או בתעתיק">
+    </header>
+    <ol id="list" class="list"></ol>
+  </section>
+
+  <!-- ── Help ────────────────────────────────────────── -->
+  <section id="screen-help" class="screen screen-scroll hidden">
+    <header class="bar-top bar-sticky">
+      <button class="btn-back" data-go="home">→ בית</button>
+    </header>
+    <article class="help">
+      <h2>איך זה עובד</h2>
+      <p>האפליקציה מלמדת משפטים קצרים בערבית פלסטינית מדוברת, כמו שמדברים בצפון ובגליל, לפקודות ולשיחה בשטח.</p>
+      <p><b>מתחילים מהבסיס.</b> המשפטים מסודרים מהחשוב והפשוט ביותר עד המתקדם. מי שלומד רק את הראשונים כבר מכסה את מה שהכי צריך.</p>
+
+      <h3>שלושה מצבים</h3>
+      <ul>
+        <li><b>למידה</b>: משפט חדש בכל פעם, בעברית ובתעתיק. 🔊 משמיע בערבית. כשאתה יודע אותו, תלחץ <b>✓ אני יודע</b> והוא עובר ל"נלמדו".</li>
+        <li><b>ידיים חופשיות</b>: שומעים את המשפט בעברית, מנסים להגיד אותו בערבית בקול, ואז שומעים את התשובה וחוזרים אחריה. אפשר עם הטלפון בכיס. נגיעה במסך עוצרת וממשיכה.</li>
+        <li><b>שקט</b>: כרטיסיות בלי קול. רואים עברית, אומרים בערבית בראש, נוגעים כדי לגלות.</li>
+      </ul>
+
+      <h3>אפשרויות</h3>
+      <ul>
+        <li><b>חדשים / נלמדו / הכל</b>: על אילו משפטים מתרגלים.</li>
+        <li><b>⭐</b>: סמן משפטים שאתה רוצה לשמור. <b>⭐ בלבד</b> מתרגל רק אותם.</li>
+        <li><b>1×–5×</b>: כמה פעמים לשמוע את הערבית בכל משפט.</li>
+        <li><b>⏱ 1–5</b>: כמה זמן יש לך לחזור: 1 = הכי הרבה זמן, 5 = הכי מהיר.</li>
+      </ul>
+
+      <h3>מילה מול מילה</h3>
+      <p>בכל כרטיס אפשר לגעת במילה בעברית, והמילה המקבילה בערבית תודגש. ככה לומדים גם את המילים, לא רק את המשפט.</p>
+
+      <h3>הגייה: ק נשמעת כמו א</h3>
+      <p>בתעתיק כתוב <b>ק</b> במקום שבו בערבית יש ق, אבל בניב הזה <b>לא אומרים ק</b>. אומרים עצירה קטנה בגרון, כמו <b>א</b>.</p>
+      <p class="example">וַקִּף (תעצור) נשמע בערך כמו <b>וַאִּף</b></p>
+
+      <h3>ההתקדמות שלך</h3>
+      <p>האפליקציה זוכרת מה למדת, מה סימנת בכוכב ואיפה עצרת, לפי השם והקוד שלך.</p>
+    </article>
+  </section>
+
+</div>
+
+<script src="firebase-config.js?v=1"></script>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

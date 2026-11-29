@@ -1,0 +1,56 @@
+# ערבית מבצעית — conventions
+
+A phrase-learning PWA that teaches Israeli soldiers (Hebrew speakers) spoken
+Northern/Galilee Palestinian Arabic for the field. It is a sibling of
+`../Le-Francais-au-Quotidien` and `../Le-Francais-en-Debat`, with the same stack:
+plain HTML/CSS/JS, no build step, a service worker, and Firebase sync.
+
+Read before changing anything:
+- **`SPEC.md`**: every product decision the owner made, such as name+PIN users,
+  modes, options and display rules.
+- **`DIALECT.md`**: the dialect rules every Arabic phrase must follow.
+- **`PHRASES-DRAFT.md`**: the ranked Hebrew list (55). Only the first 10 are in
+  `data.js` so far.
+
+## Content (`data.js`)
+
+- `PHRASES` order is the **rank**: most important and simplest first. Append new
+  phrases in rank order. `id` is permanent and never renumbered, because
+  progress is keyed by it.
+- The fields are documented at the top of `data.js`: `he`, `tr` (shown
+  transliteration), `ar` (reference script, never shown), `say` (what the
+  Arabic voice reads), optional `audio` (the owner's recording, which overrides
+  the voice), `cat` and `links` (word alignment for tap-to-highlight).
+- **No Arabic script in the UI.** `tr` is Hebrew letters with **full niqqud**,
+  following these conventions:
+  - ق → ק (said as a glottal stop)
+  - ك → כּ, even at the end of a word, never ך
+  - consonant w → וו
+  - tāʾ marbūṭa → ה
+  - خ → ח', ج → ג', غ → ע'
+- Masculine forms only. Every new Arabic phrase needs the owner's approval.
+- `links` index the space-separated words of `he` and `tr`. Recheck them
+  whenever either string changes.
+- When the Arabic voice gets a phrase wrong, respell `say` as pronounced first,
+  e.g. ق → ء. If that fails, ask the owner to record it into `audio/`.
+
+## Cache-busting (every asset change)
+
+1. Bump that file's `?v=N` in `index.html`.
+2. Update the same URL in `SHELL` in `sw.js`.
+3. Bump `CACHE_VERSION` in `sw.js`.
+
+## Running and testing
+
+- Preview with the `arabic` launch config (port 8100) at
+  `http://localhost:8100/index.html?local`. `?local` skips the service worker
+  and the cloud.
+- A plain `/` load registers the service worker, which then serves stale files.
+  Unregister it and clear caches before re-testing.
+- State is in localStorage `arabic_state_<name>_<pin>`, and the signed-in user
+  is in `arabic_user`. Per-phrase maps are keyed `'p<id>'`, because Firebase
+  turns integer-keyed objects into arrays.
+- Cloud sync is dormant while `FIREBASE_CONFIG` is `null`. Once configured it
+  syncs `users/<name>_<pin>`, last write wins on `updatedAt`.
+
+UI text is Hebrew, RTL. Code comments are English.

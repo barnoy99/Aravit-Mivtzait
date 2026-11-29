@@ -1,0 +1,56 @@
+# ערבית מבצעית — product decisions
+
+Phrase-learning PWA for Israeli soldiers (Hebrew speakers) who need spoken
+Palestinian Arabic in the field. A sibling of Le Français au Quotidien and
+Le Français en Débat, built on the same architecture: static HTML/CSS/JS, no
+build step, service worker, Firebase Realtime DB for sync.
+
+Decided with the owner on 2026-11-29. The dialect rules are in `DIALECT.md`
+and the ranked phrase list is in `PHRASES-DRAFT.md`.
+
+## Users and progress
+
+- **One shared link.** On first open the soldier enters a **name and a 4-digit
+  PIN**. That pair is his identity, and the same name and PIN on a new phone
+  restores his progress.
+- Progress is saved on the phone (localStorage) and backed up to a **new,
+  dedicated Firebase project**, separate from the French apps.
+- Up to about 20 users. Android (Chrome) first, iPhone later.
+- Hosting: **GitHub Pages** under the owner's account, like the French apps.
+  The content is publicly reachable by anyone who has the URL.
+
+## Content and display
+
+- The UI is in **Hebrew, right-to-left**.
+- The Arabic is shown as **Hebrew-letter transliteration only, with full
+  niqqud**. No Arabic script on screen, because soldiers can't read it. The
+  Arabic script is still stored behind the scenes, because the Arabic voice
+  needs it.
+- **ق is written ק** (as spelled), though it is pronounced as a glottal stop.
+  The future pronunciation page has to teach this.
+- Masculine forms only. A few plural (-u) commands for groups.
+- Phrases are ordered by importance and simplicity, so the first 20 are the
+  best 20. Start with **10 phrases** to test the built-in voice.
+- **Tapping a Hebrew word highlights the matching Arabic word(s).** Each phrase
+  carries a word-alignment map.
+
+## Audio
+
+- Built-in phone voices: Hebrew for the prompt, Arabic for the answer.
+- Phrases the built-in Arabic voice gets wrong are flagged to the owner, who
+  records them personally. A recording overrides the voice for that phrase.
+
+## Modes and options
+
+- **Home screen** with room to add pages later. The pronunciation page stays
+  **hidden until it exists**.
+- **Learning:** a card with Hebrew and Arabic. The **"I know it"** button marks
+  a phrase learned. It can be moved back from the list.
+- **Hands-free:** Hebrew first, a gap to try it aloud, then the Arabic ×N.
+- **Silent:** shows the Hebrew, tap to reveal the Arabic, tap for the next card.
+  No sound.
+- **Pool switch** for hands-free and silent: New / Learned / All.
+- **⭐ Keep:** star any phrase. Every mode has a "⭐ only" toggle.
+- **Options copied from Le Français en Débat:** number of repeats **1×–5×** and
+  pace **⏱ 1–5**, the time left to repeat (1 slow, 5 fast).
+- Progress means **new → learned**, plus stars. Home shows e.g. "12 / 55".
