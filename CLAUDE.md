@@ -9,7 +9,7 @@ Read before changing anything:
 - **`SPEC.md`**: every product decision the owner made, such as name+PIN users,
   modes, options and display rules.
 - **`DIALECT.md`**: the dialect rules every Arabic phrase must follow.
-- **`PHRASES-DRAFT.md`**: the ranked Hebrew list (55). Only the first 10 are in
+- **`PHRASES-DRAFT.md`**: the ranked Hebrew list (55). The first 30 are in
   `data.js` so far.
 
 ## Content (`data.js`)
