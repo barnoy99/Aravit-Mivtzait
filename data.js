@@ -25,7 +25,7 @@
            Source text with the owner's edits: BREAKDOWN.md. */
 
 // Bump when files in audio/ are re-recorded, so phones fetch the new ones.
-var AUDIO_V = 6;
+var AUDIO_V = 7;
 
 var PHRASES = [
   { id: 1, cat: 'שליטה',
@@ -570,7 +570,7 @@ var PHRASES = [
 
   { id: 80, cat: 'שדה',
     he: 'אסור להתקרב לגדר.', tr: 'מַמְנוּע תְקַ+רִב עַלְג\'ִדַאר',
-    ar: 'ممنوع تقرّب عالجدار', say: 'مَمْنوع تْئَرِّب عَالجِدار',
+    ar: 'ممنوع تقرّب عالجدار', say: 'مَمْنوع تأَرِّب عَالجِدار',
     links: [[[0], [0]], [[1], [1]], [[2], [2]]],
     bd: ['מַמְנוּע = אסור', 'תְקַרִּב = שתתקרב (כמו קַרִּב = תתקרב)', 'עַ = ל־, על · ג\'ִדַאר = חומה ← עַלְג\'ִדַאר = לחומה'] },
 
