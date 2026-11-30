@@ -837,14 +837,14 @@
       li.innerHTML =
         '<span class="item-num">' + p.cat + ' · משפט ' + p.rank + '</span>' +
         '<span class="item-he"></span><span class="item-tr"></span>' +
-        (p.bd && p.bd.length ? '<button class="bd-toggle" data-act="bd" aria-expanded="false">💡 פירוק המילים</button>' +
-          '<ul class="bd item-bd hidden"></ul>' : '') +
         '<span class="item-btns">' +
           '<button class="btn-round" data-act="play" aria-label="השמע">' + SPEAKER_SVG + '</button>' +
           '<button class="btn-round btn-star" data-act="star" aria-label="כוכב"></button>' +
           '<button class="btn-round btn-learned" data-act="learned" aria-label="נלמד">✓</button>' +
+          (p.bd && p.bd.length ? '<button class="btn-round btn-bd" data-act="bd" aria-label="פירוק המילים" aria-expanded="false">💡</button>' : '') +
           '<button class="btn-round btn-bin" data-act="bin" aria-label="לסל המחזור">' + BIN_SVG + '</button>' +
-        '</span>';
+        '</span>' +
+        (p.bd && p.bd.length ? '<ul class="bd item-bd hidden"></ul>' : '');
       fillCard(li.querySelector('.item-he'), li.querySelector('.item-tr'), p);
       setStarBtn(li.querySelector('[data-act="star"]'), p.id);
       li.querySelector('[data-act="learned"]').classList.toggle('on', isLearned(p.id));

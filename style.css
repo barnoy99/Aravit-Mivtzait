@@ -158,7 +158,7 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 }
 
 .options {
-  display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
+  display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: center;
   padding: 0.4rem 0 0.6rem; flex-shrink: 0;
 }
 .seg {
@@ -235,14 +235,16 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .list { list-style: none; margin: 0; padding: 0 0 2rem; display: flex; flex-direction: column; gap: 0.6rem; }
 .item {
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-  padding: 0.75rem 0.85rem; display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.6rem;
+  padding: 0.75rem 0.85rem; display: grid; grid-template-columns: 1fr; gap: 0.25rem;
 }
 .item-num { color: var(--ink-3); font-size: 0.85rem; font-weight: 600; }
 .item-he { font-weight: 600; font-size: 1.1rem; }
 .item-tr { font-family: var(--font-tr); color: var(--olive); font-size: 1.35rem; line-height: 1.6; }
-.item-btns { grid-row: 1 / span 3; grid-column: 2; display: flex; flex-direction: column; gap: 0.4rem; align-items: center; }
+/* Buttons sit in one row under the text, from the start (right) edge. */
+.item-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.35rem; }
 .item-btns .btn-round { width: 44px; height: 44px; font-size: 1.25rem; }
 .item-btns .btn-round svg { width: 22px; height: 22px; }
+.item-btns .btn-bd { font-size: 1.15rem !important; }
 .btn-learned { font-size: 0.85rem !important; font-weight: 600; color: var(--ink-3); }
 .btn-learned.on { background: var(--olive); color: #fff; border-color: var(--olive); }
 .list-empty { text-align: center; color: var(--ink-2); padding: 2rem 0; }
@@ -283,7 +285,7 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .bd li::before { content: "•"; position: absolute; inset-inline-start: 0; color: var(--amber); }
 .bd .bd-tr { font-family: var(--font-tr); font-weight: 600; color: var(--olive); font-size: 1.12em; }
 .bd-toggle {
-  justify-self: start; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--hl-ink);
+  margin-inline-start: auto; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--hl-ink);
   background: transparent; border: 0; padding: 0.35rem 0; min-height: 36px; cursor: pointer;
 }
 .bd-toggle.on { color: var(--amber); }
