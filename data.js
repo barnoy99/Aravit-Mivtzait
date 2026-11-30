@@ -21,7 +21,7 @@
            Tapping either side highlights the other. */
 
 // Bump when files in audio/ are re-recorded, so phones fetch the new ones.
-var AUDIO_V = 1;
+var AUDIO_V = 2;
 
 var PHRASES = [
   { id: 1, cat: 'שליטה',
@@ -155,9 +155,9 @@ var PHRASES = [
     links: [[[0, 3], [0]], [[1, 2], [1]]] },
 
   { id: 27, cat: 'חיפוש',
-    he: 'תרוקן את הכיסים.', tr: 'פַצִּ\'י ג\'ְיַאבַּכּ',
-    ar: 'فضّي جيابك', say: 'فَضّي جْيابَك',
-    links: [[[0], [0]], [[1, 2], [1]]] },
+    he: 'תרוקן את הכיסים.', tr: 'טַלִּע כֻּל שִׁי מִן ג\'ְווַאבְּתַכּ',
+    ar: 'طلّع كلّ شي من جوابتك', say: 'طَلِّع كُلّ شي مِن جْوابْتَك',
+    links: [[[0], [0, 1, 2]], [[1, 2], [3, 4]]] },
 
   { id: 28, cat: 'רפואי',
     he: 'מישהו פצוע?', tr: 'פִי חַדַא מַג\'ְרוּח?',
