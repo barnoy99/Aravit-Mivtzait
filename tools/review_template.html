@@ -1,0 +1,105 @@
+<title>ערבית מבצעית: כל המשפטים</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;600;700&family=Noto+Serif+Hebrew:wght@500;600;900&display=swap">
+<style>
+/* Layout: the app's sand/olive palette; one column of phrases in final rank order, a sticky play-all bar on top. */
+:root {
+  --bg: #F3F0E6; --surface: #FFFDF7; --ink: #1E2318; --ink-3: #7D8271;
+  --line: #DDD8C8; --olive: #3F4E2A; --olive-soft: #E5E9D8; --amber-soft: #F6E8CC; --amber-ink: #7A4E0C; --hl: #F2D98A;
+  --font: 'Noto Sans Hebrew', 'Segoe UI', Arial, sans-serif;
+  --font-tr: 'Noto Serif Hebrew', 'Noto Sans Hebrew', 'David', serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #171A13; --surface: #21261B; --ink: #ECEADF; --ink-3: #9A9E8E;
+  --line: #353B2C; --olive: #B9CB8F; --olive-soft: #2D3524; --amber-soft: #3B2F17; --amber-ink: #F0C878; --hl: #6B5A1E; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #171A13; --surface: #21261B; --ink: #ECEADF; --ink-3: #9A9E8E;
+  --line: #353B2C; --olive: #B9CB8F; --olive-soft: #2D3524; --amber-soft: #3B2F17; --amber-ink: #F0C878; --hl: #6B5A1E; color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; }
+.wrap { max-width: 560px; margin: 0 auto; direction: rtl;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px; }
+h1 { font-size: 1.6rem; color: var(--olive); margin: 0 0 6px; text-wrap: balance; }
+.intro { color: var(--ink-3); margin: 0 0 12px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  padding-block: 8px 10px; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--line); }
+#play-all { font: inherit; font-weight: 700; flex: 1; min-height: 48px; border-radius: 12px; border: 0; background: var(--olive); color: var(--bg); cursor: pointer; }
+#play-all:disabled { opacity: 0.5; cursor: default; }
+#status { color: var(--ink-3); font-size: 0.9rem; min-width: 5.5em; font-variant-numeric: tabular-nums; }
+ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+#list > li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px;
+  display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; scroll-margin-top: 90px; }
+.bd li { padding: 0; }
+#list > li.now { border-color: var(--olive); box-shadow: 0 0 0 2px var(--olive-soft); }
+.txt { min-width: 0; display: grid; gap: 2px; }
+.play { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--bg); color: var(--olive); font-size: 1.1rem; cursor: pointer; }
+.play.on { background: var(--hl); border-color: var(--hl); }
+.num { color: var(--ink-3); font-size: 0.8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tag { background: var(--olive-soft); color: var(--olive); border-radius: 6px; padding: 0 6px; margin-inline-start: 4px; }
+.tag.new { background: var(--amber-soft); color: var(--amber-ink); }
+.he { font-weight: 600; font-size: 1.05rem; }
+.tr { font-family: var(--font-tr); font-weight: 600; font-size: 1.4rem; color: var(--olive); line-height: 1.55; }
+.tr b { font-weight: 900; color: var(--ink); }
+.bd { list-style: none; margin: 6px 0 2px; padding: 8px 12px; background: var(--amber-soft); border-radius: 10px;
+  display: grid; gap: 4px; font-size: 0.95rem; line-height: 1.55; }
+.bd b { font-family: var(--font-tr); font-weight: 600; color: var(--olive); font-size: 1.08em; }
+button:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
+</style>
+
+<div class="wrap">
+  <h1>{{COUNT}} המשפטים, בקול הסורי</h1>
+  <p class="intro">בדיוק כמו באפליקציה: הסדר, התעתיק, ההקלטה ופירוק המילים (💡). ▶ ליד משפט משמיע אותו; הכפתור למעלה משמיע את כולם ברצף מהמשפט שעל המסך.</p>
+  <div class="bar">
+    <button id="play-all" type="button" disabled>טוען הקלטות…</button>
+    <span id="status" aria-live="polite"></span>
+  </div>
+  <ol id="list">{{ITEMS}}</ol>
+</div>
+
+<script>
+(function () {
+  var audio = new Audio(), clips = null, running = false, token = 0, cur = null;
+  var playAll = document.getElementById('play-all'), status = document.getElementById('status');
+  var items = [].slice.call(document.querySelectorAll('#list > li'));
+  fetch('audio.json').then(function (r) { return r.json(); }).then(function (j) {
+    clips = j; playAll.disabled = false; label();
+  }).catch(function () { playAll.textContent = 'ההקלטות לא נטענו. רעננו את הדף.'; });
+
+  function label() { playAll.textContent = running ? '■ עצור' : '▶ השמע הכל ברצף'; }
+  function mark(b) { if (cur) cur.classList.remove('on'); cur = b; if (b) b.classList.add('on'); }
+  function play(id, btn, done) {
+    if (!clips || !clips[id]) return;
+    mark(btn);
+    audio.onended = function () { mark(null); if (done) done(); };
+    audio.src = 'data:audio/mpeg;base64,' + clips[id];
+    audio.play().catch(function () { mark(null); });
+  }
+  function stop() {
+    running = false; token++; audio.pause(); mark(null);
+    items.forEach(function (li) { li.classList.remove('now'); });
+    status.textContent = ''; label();
+  }
+  document.getElementById('list').addEventListener('click', function (e) {
+    var b = e.target.closest('.play'); if (!b) return;
+    if (running) stop();
+    play(b.closest('li').getAttribute('data-id'), b);
+  });
+  playAll.addEventListener('click', function () {
+    if (running) { stop(); return; }
+    running = true; label();
+    var my = ++token, i = 0;
+    for (var n = 0; n < items.length; n++) { if (items[n].getBoundingClientRect().bottom > 120) { i = n; break; } }
+    (function next() {
+      if (my !== token) return;
+      if (i >= items.length) { stop(); status.textContent = 'סוף הרשימה'; return; }
+      var li = items[i];
+      items.forEach(function (x) { x.classList.toggle('now', x === li); });
+      li.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      status.textContent = 'משפט ' + (i + 1) + ' / ' + items.length;
+      play(li.getAttribute('data-id'), li.querySelector('.play'), function () { i++; setTimeout(next, 1000); });
+    })();
+  });
+})();
+</script>

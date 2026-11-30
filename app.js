@@ -183,6 +183,24 @@
     heEl._phrase = trEl._phrase = p;
     heEl._other = trEl; trEl._other = heEl;
   }
+  // 💡 word breakdown: p.bd lines; pointed (niqqud) words are transliteration → bold.
+  function renderBd(ul, p) {
+    ul.innerHTML = '';
+    (p.bd || []).forEach(function (line) {
+      var li = document.createElement('li');
+      line.split(/(\s+)/).forEach(function (tok) {
+        if (/[ְ-ׇ]/.test(tok)) {
+          var b = document.createElement('b');
+          b.className = 'bd-tr';
+          b.textContent = tok;
+          li.appendChild(b);
+        } else {
+          li.appendChild(document.createTextNode(tok));
+        }
+      });
+      ul.appendChild(li);
+    });
+  }
   function clearHl(el) {
     var ws = el.querySelectorAll('.w.hl');
     for (var i = 0; i < ws.length; i++) ws[i].classList.remove('hl');
@@ -415,6 +433,10 @@
     $('learn-cat').textContent = p.cat + ' · משפט ' + p.rank;
     fillCard($('learn-he'), $('learn-tr'), p);
     setStarBtn($('learn-star'), p.id);
+    $('learn-bd').classList.toggle('hidden', !(p.bd && p.bd.length));
+    $('learn-bd').classList.remove('on');
+    $('learn-bd').setAttribute('aria-expanded', 'false');
+    $('learn-bd-box').classList.add('hidden');
     if (state.learnPos !== p.id) { state.learnPos = p.id; save(); }
   }
   $('learn-prev').addEventListener('click', function () { if (learnIdx > 0) { learnIdx--; showLearn(); } });
@@ -428,6 +450,15 @@
   });
   $('learn-star').addEventListener('click', function () {
     var p = learnList[learnIdx]; if (p) { toggleStar(p.id); setStarBtn(this, p.id); }
+  });
+  $('learn-bd').addEventListener('click', function () {
+    var p = learnList[learnIdx]; if (!p) return;
+    var box = $('learn-bd-box'), open = box.classList.contains('hidden');
+    if (open) renderBd(box, p);
+    box.classList.toggle('hidden', !open);
+    this.classList.toggle('on', open);
+    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) box.scrollIntoView({ block: 'nearest' });
   });
   function learnDropCurrent() {
     learnList.splice(learnIdx, 1);
@@ -711,6 +742,8 @@
       li.innerHTML =
         '<span class="item-num">' + p.cat + ' · משפט ' + p.rank + '</span>' +
         '<span class="item-he"></span><span class="item-tr"></span>' +
+        (p.bd && p.bd.length ? '<button class="bd-toggle" data-act="bd" aria-expanded="false">💡 פירוק המילים</button>' +
+          '<ul class="bd item-bd hidden"></ul>' : '') +
         '<span class="item-btns">' +
           '<button class="btn-round" data-act="play" aria-label="השמע">' + SPEAKER_SVG + '</button>' +
           '<button class="btn-round btn-star" data-act="star" aria-label="כוכב"></button>' +
@@ -733,6 +766,13 @@
     else if (act === 'star') { toggleStar(p.id); setStarBtn(b, p.id); }
     else if (act === 'learned') { setLearned(p.id, !isLearned(p.id)); b.classList.toggle('on', isLearned(p.id)); }
     else if (act === 'bin') { cancelSpeech(); binPhrase(p.id); renderList(); }
+    else if (act === 'bd') {
+      var box = li.querySelector('.item-bd'), open = box.classList.contains('hidden');
+      if (open) renderBd(box, p);
+      box.classList.toggle('hidden', !open);
+      b.classList.toggle('on', open);
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
   });
   $('list-search').addEventListener('input', renderList);
 

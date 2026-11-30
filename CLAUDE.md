@@ -9,8 +9,13 @@ Read before changing anything:
 - **`SPEC.md`**: every product decision the owner made, such as name+PIN users,
   modes, options and display rules.
 - **`DIALECT.md`**: the dialect rules every Arabic phrase must follow.
-- **`PHRASES-DRAFT.md`**: the ranked Hebrew list (55). The first 30 are in
-  `data.js` so far.
+- **`data.js`** has all 105 approved-for-review phrases in rank order, merged
+  2026-11-30 from `NEXT-25.md`, `NEXT-45.md` and `ORDER-V3.md` (kept as history;
+  `PHRASES-DRAFT.md` and `ORDER-V2.md` are older). **`data.js` is now the source.**
+  `BREAKDOWN.md` is the readable copy of the 💡 breakdowns (`bd`); edit both.
+- To give the owner a page to read and hear everything: `python
+  tools/review_page.py . <outdir>` builds it from `data.js` + `audio/`, then
+  publish `<outdir>/index.html` with `audio.json` as an artifact.
 
 ## Content (`data.js`)
 

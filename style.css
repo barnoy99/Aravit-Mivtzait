@@ -181,7 +181,7 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 
 .card-area {
   flex: 1; overflow-y: auto; min-height: 0;
-  display: flex; flex-direction: column; justify-content: center;
+  display: flex; flex-direction: column; justify-content: safe center;
   padding: 0.5rem 0 1rem;
 }
 .cat { margin: 0 0 0.4rem; color: var(--ink-3); font-size: 0.95rem; font-weight: 600; }
@@ -246,6 +246,25 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .btn-learned { font-size: 0.85rem !important; font-weight: 600; color: var(--ink-3); }
 .btn-learned.on { background: var(--olive); color: #fff; border-color: var(--olive); }
 .list-empty { text-align: center; color: var(--ink-2); padding: 2rem 0; }
+
+/* ── 💡 Word breakdown ─────────────────────────────── */
+.btn-bd { font-size: 1.5rem; }
+.btn-bd.on { background: var(--amber-soft); border-color: var(--amber); }
+.bd {
+  list-style: none; margin: 1rem 0 0; padding: 0.8rem 1rem;
+  background: var(--amber-soft); border-radius: 12px;
+  display: flex; flex-direction: column; gap: 0.45rem;
+  font-size: 1.02rem; line-height: 1.55; color: var(--ink);
+}
+.bd li { padding-inline-start: 0.9rem; position: relative; }
+.bd li::before { content: "•"; position: absolute; inset-inline-start: 0; color: var(--amber); }
+.bd .bd-tr { font-family: var(--font-tr); font-weight: 600; color: var(--olive); font-size: 1.12em; }
+.bd-toggle {
+  justify-self: start; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--hl-ink);
+  background: transparent; border: 0; padding: 0.35rem 0; min-height: 36px; cursor: pointer;
+}
+.bd-toggle.on { color: var(--amber); }
+.item-bd { margin-top: 0.3rem; grid-column: 1 / -1; }
 
 /* ── Recycle bin ───────────────────────────────────── */
 .btn-bin svg path:first-child { fill: none; }
