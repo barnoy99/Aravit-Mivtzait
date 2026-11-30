@@ -10,11 +10,15 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
 
 ## Users and progress
 
-- **One shared link.** On first open the soldier enters a **name and a 4-digit
-  PIN**. That pair is his identity, and the same name and PIN on a new phone
-  restores his progress.
+- **One shared link.** Each soldier signs in with a **3-digit user number**
+  (owner, 2026-11-30: no names on the internet). The owner sends the names; each
+  gets a random number, and the name ↔ number list stays with the owner, never in
+  this public repo or in Firebase. The same number on a new phone restores the
+  progress. (Replaced name + 4-digit PIN; a phone signed in the old way asks for
+  the number once and carries its progress over.)
 - Progress is saved on the phone (localStorage) and backed up to a **new,
-  dedicated Firebase project**, separate from the French apps.
+  dedicated Firebase project**, separate from the French apps, at
+  `users/<number>`. Rules: `database.rules.json` (only 3-digit paths, no listing).
 - Up to about 20 users. Android (Chrome) first, iPhone later.
 - Hosting: **GitHub Pages** under the owner's account, like the French apps.
   The content is publicly reachable by anyone who has the URL.
@@ -48,8 +52,12 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
 
 ## Modes and options
 
-- **Home screen** with room to add pages later. The pronunciation page stays
-  **hidden until it exists**.
+- **Home screen** with room to add pages later.
+- **הגייה (sounds page, owner, 2026-11-30):** a deeper look at the letters Hebrew
+  speakers merge: ד / ד' (ذ, said ד here) / צ' (ض), ת / ט, ח / ח' / כּ. Each tab
+  explains the sound, plays syllables and a minimal pair side by side (and "one
+  after the other"), words from the phrases, and a listening quiz. Content in
+  `sounds.js`, recordings in `audio/sounds/` (same Syrian voice).
 - **Learning:** a card with Hebrew and Arabic. The **"I know it"** button marks
   a phrase learned. It can be moved back from the list.
 - **Hands-free:** Hebrew first, a gap to try it aloud, then the Arabic ×N.

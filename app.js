@@ -1,10 +1,10 @@
 /* ערבית מבצעית — app logic. One IIFE, no framework.
-   Screens: signin, home, learn, hf (hands-free), silent, list, help. */
+   Screens: signin, home, learn, hf (hands-free), silent, list, bin, sounds, help. */
 (function () {
   'use strict';
 
   // ── Constants ─────────────────────────────────────────
-  var USER_KEY = 'arabic_user';            // { name, pin } of the signed-in soldier
+  var USER_KEY = 'arabic_user';            // { code } of the signed-in soldier (3 digits; was { name, pin })
   var STATE_PREFIX = 'arabic_state_';      // + user key → that soldier's progress
   var PACE = { 1: 1.6, 2: 1.3, 3: 1, 4: 0.75, 5: 0.55 };   // ⏱ 1–5, copied from Le Français en Débat
   var AR_RATE = 0.8;                       // Arabic voice a little slow, for learners
@@ -26,7 +26,7 @@
     p.imp = k < 0 ? IMP.length + p.rank : k;
   });
 
-  var user = null;       // { name, pin, key }
+  var user = null;       // { code, key }: no names anywhere, only the 3-digit code (owner, 2026-11-30)
   var state = null;
   var db = null;
   var cloudReadOk = false;
@@ -51,7 +51,8 @@
       pace: 3,              // ⏱ 1–5
       hfPos: {},            // pool key → id of the current phrase
       slPos: {},
-      helpSeen: false
+      helpSeen: false,
+      soundsTab: ''         // the sounds page's open section (SOUNDS key)
     };
   }
 
@@ -69,7 +70,8 @@
     return s;
   }
 
-  function userKey(name, pin) {
+  // The old name+PIN identity, kept only to carry its progress over to a code.
+  function oldUserKey(name, pin) {
     var n = name.trim().replace(/\s+/g, ' ').toLowerCase().replace(/[.#$\[\]\/]/g, '_');
     return n + '_' + pin;
   }
@@ -86,11 +88,13 @@
     saveCloud();
   }
 
+  var localFresh = false;   // true = this phone had no progress for this code yet
   function loadState() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(STATE_PREFIX + user.key)); } catch (e) {}
+    localFresh = !s;
     state = normalize(s);
-    state.name = user.name;
+    delete state.name;   // names are not stored (cloud included)
   }
 
   // ── Cloud sync (dormant until firebase-config.js has a config) ──
@@ -101,27 +105,42 @@
       document.head.appendChild(s);
     });
   }
+  // ☁ next to the user number on home once the cloud copy has been read.
+  function setCloudMark() {
+    var el = $('home-cloud');
+    if (el) el.classList.toggle('hidden', !cloudReadOk);
+  }
   function initCloud() {
+    setCloudMark();
     if (LOCAL_ONLY || !window.FIREBASE_CONFIG) return;
+    var key = user.key;
     var base = 'https://www.gstatic.com/firebasejs/9.23.0/';
-    loadScript(base + 'firebase-app-compat.js')
-      .then(function () { return loadScript(base + 'firebase-database-compat.js'); })
+    // Loaded once per page: a second sign-in (user switch) reuses the SDK.
+    (window.firebase && firebase.database ? Promise.resolve() :
+      loadScript(base + 'firebase-app-compat.js')
+        .then(function () { return loadScript(base + 'firebase-database-compat.js'); }))
       .then(function () {
         if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
         db = firebase.database();
-        return db.ref('users/' + user.key).once('value');
+        return db.ref('users/' + key).once('value');
       })
       .then(function (snap) {
+        if (!user || user.key !== key) return;   // switched user while offline
         cloudReadOk = true;
         var cloud = snap.val();
-        // Last write wins, by updatedAt.
-        if (cloud && (cloud.updatedAt || 0) > (state.updatedAt || 0)) {
+        // Last write wins, by updatedAt. A phone that had nothing for this code
+        // always takes the cloud copy: its own updatedAt only says that the help
+        // screen was opened a moment ago, not that it holds newer progress.
+        if (cloud && (localFresh || (cloud.updatedAt || 0) > (state.updatedAt || 0))) {
           state = normalize(cloud);
+          state.helpSeen = true;
           saveLocal();
-          refreshScreen();
+          if (current !== 'hf') refreshScreen();   // hands-free picks it up on the next phrase
         } else if (!cloud || (state.updatedAt || 0) > (cloud.updatedAt || 0)) {
           saveCloud();
         }
+        localFresh = false;
+        setCloudMark();
       })
       .catch(function () { /* offline or blocked: keep working locally */ });
   }
@@ -438,15 +457,30 @@
 
   // ── Sign-in ───────────────────────────────────────────
   function signIn() {
-    var name = $('in-name').value.trim().replace(/\s+/g, ' ');
-    var pin = $('in-pin').value.trim();
+    var code = $('in-code').value.trim();
     var err = $('signin-error');
-    if (name.length < 2) { err.textContent = 'נא לכתוב שם (לפחות 2 אותיות).'; err.classList.remove('hidden'); return; }
-    if (!/^\d{4}$/.test(pin)) { err.textContent = 'הקוד צריך להיות 4 ספרות.'; err.classList.remove('hidden'); return; }
+    if (!/^\d{3}$/.test(code)) { err.textContent = 'מספר המשתמש הוא 3 ספרות.'; err.classList.remove('hidden'); return; }
     err.classList.add('hidden');
-    user = { name: name, pin: pin, key: userKey(name, pin) };
-    try { localStorage.setItem(USER_KEY, JSON.stringify({ name: name, pin: pin })); } catch (e) {}
+    user = { code: code, key: code };
+    migrateOldUser(code);
+    try { localStorage.setItem(USER_KEY, JSON.stringify({ code: code })); } catch (e) {}
     startSession();
+  }
+  // A phone that was signed in by name + PIN carries that progress over to the
+  // first code entered on it, unless the code already has progress here.
+  function migrateOldUser(code) {
+    try {
+      var old = JSON.parse(localStorage.getItem(USER_KEY));
+      if (!old || !old.name || !/^\d{4}$/.test(old.pin)) return;
+      var from = STATE_PREFIX + oldUserKey(old.name, old.pin);
+      var data = localStorage.getItem(from);
+      if (data && !localStorage.getItem(STATE_PREFIX + code)) {
+        var st = JSON.parse(data);
+        delete st.name;
+        localStorage.setItem(STATE_PREFIX + code, JSON.stringify(st));
+      }
+      localStorage.removeItem(from);
+    } catch (e) {}
   }
   function startSession() {
     loadState();
@@ -460,16 +494,16 @@
       // Read it before go('home'), which records 'home' as the last screen.
       var resume = state.lastScreen;
       go('home');
-      if (['learn', 'hf', 'silent', 'list', 'bin'].indexOf(resume) >= 0) go(resume);
+      if (['learn', 'hf', 'silent', 'list', 'bin', 'sounds'].indexOf(resume) >= 0) go(resume);
     }
   }
   $('btn-signin').addEventListener('click', signIn);
-  $('in-pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') signIn(); });
+  $('in-code').addEventListener('keydown', function (e) { if (e.key === 'Enter') signIn(); });
   $('btn-switch-user').addEventListener('click', function () {
-    if (!confirm('להחליף משתמש? ההתקדמות של ' + user.name + ' נשמרת.')) return;
+    if (!confirm('להחליף משתמש? ההתקדמות של משתמש ' + user.code + ' נשמרת.')) return;
     try { localStorage.removeItem(USER_KEY); } catch (e) {}
     user = null; state = null; db = null; cloudReadOk = false;
-    $('in-name').value = ''; $('in-pin').value = '';
+    $('in-code').value = '';
     go('signin');
   });
 
@@ -486,7 +520,8 @@
     var left = total - learned;
     $('count-learn').textContent = left ? 'נשארו ' + left + ' משפטים חדשים' : 'הכל נלמד ✓';
     renderHomeThemes(act);
-    $('home-user').textContent = 'שלום, ' + user.name;
+    $('home-user').textContent = 'משתמש ' + user.code;
+    setCloudMark();
     checkVoices();
   };
 
@@ -929,6 +964,178 @@
   });
   $('list-search').addEventListener('input', renderList);
 
+  // ── Sounds (pronunciation page) ───────────────────────
+  // Letters Hebrew speakers merge (sounds.js): ד / צ', ת / ט, ח / ח' / כּ.
+  // Every tile plays its recording (audio/sounds/<k>.mp3); a group marked `quiz`
+  // is a contrast set, played side by side and used by the listening quiz.
+  var SND = (typeof SOUNDS !== 'undefined') ? SOUNDS : [];
+  var sndQuiz = null;   // { item, group, answered } of the current question
+  var sndScore = { right: 0, total: 0 };
+  var sndSeq = 0;       // bumped to stop a running "one after the other"
+  function soundUrl(it) { return 'audio/sounds/' + it.k + '.mp3?v=' + SOUNDS_V; }
+  function playSound(it, cb) {
+    playFile(soundUrl(it), function (done) { speak(it.say, 'ar', AR_RATE, done); }, cb);
+  }
+  function sndSection() {
+    for (var i = 0; i < SND.length; i++) if (SND[i].key === state.soundsTab) return SND[i];
+    return SND[0];
+  }
+  function sndStop() {
+    sndSeq++;
+    cancelSpeech();
+    var on = $('sounds-body').querySelectorAll('.playing');
+    for (var i = 0; i < on.length; i++) on[i].classList.remove('playing');
+  }
+  ENTER.sounds = function () { sndQuiz = null; sndScore = { right: 0, total: 0 }; renderSounds(); };
+  LEAVE.sounds = function () { sndStop(); };
+
+  function renderSounds() {
+    var sec = sndSection();
+    var tabs = $('sounds-tabs');
+    tabs.innerHTML = '';
+    SND.forEach(function (x) {
+      var b = document.createElement('button');
+      b.className = 'seg-btn' + (x === sec ? ' on' : '');
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', x === sec ? 'true' : 'false');
+      b.setAttribute('data-tab', x.key);
+      b.textContent = x.tab;
+      tabs.appendChild(b);
+    });
+    var body = $('sounds-body');
+    body.innerHTML = '';
+    var h = document.createElement('h2'); h.textContent = sec.title; body.appendChild(h);
+    sec.intro.forEach(function (t) {
+      var p = document.createElement('p'); p.innerHTML = t; body.appendChild(p);   // static text from sounds.js
+    });
+    sec.groups.forEach(function (g, gi) {
+      var box = document.createElement('section');
+      box.className = 'snd-group' + (g.quiz ? ' snd-contrast' : '');
+      var t = document.createElement('h3'); t.textContent = g.title; box.appendChild(t);
+      var row = document.createElement('div'); row.className = 'snd-tiles';
+      g.items.forEach(function (it) { row.appendChild(sndTile(it, 'play')); });
+      box.appendChild(row);
+      if (g.quiz) {
+        var seq = document.createElement('button');
+        seq.className = 'chip snd-seq';
+        seq.setAttribute('data-seq', gi);
+        seq.textContent = '▶ להשוות: אחת אחרי השנייה';
+        box.appendChild(seq);
+      }
+      body.appendChild(box);
+    });
+    var q = document.createElement('section');
+    q.className = 'snd-quiz';
+    q.innerHTML = '<h3>🎧 מבחן שמיעה</h3>' +
+      '<p class="muted">שומעים הברה או מילה ובוחרים איזו אות נשמעה.</p>' +
+      '<div class="snd-q-btns"><button class="btn-primary" data-quiz="new">▶ שאלה</button>' +
+      '<button class="chip" data-quiz="again" disabled>🔁 שוב</button></div>' +
+      '<div class="snd-answers"></div><p class="snd-feedback" aria-live="polite"></p>' +
+      '<p class="snd-score muted" dir="rtl"></p>';
+    body.appendChild(q);
+    renderQuiz();
+  }
+  function sndTile(it, act) {
+    var b = document.createElement('button');
+    b.className = 'snd-tile';
+    b.setAttribute('data-act', act);
+    b.setAttribute('data-k', it.k);
+    b.innerHTML = '<span class="snd-l"></span><span class="snd-tr"></span><span class="snd-he"></span>';
+    b.querySelector('.snd-l').textContent = it.l;
+    appendTr(b.querySelector('.snd-tr'), it.tr);
+    b.querySelector('.snd-he').textContent = it.he || 'הברה';
+    return b;
+  }
+  function sndItem(k) {
+    var found = null;
+    SND.forEach(function (sec) { sec.groups.forEach(function (g) { g.items.forEach(function (it) { if (it.k === k) found = it; }); }); });
+    return found;
+  }
+
+  function renderQuiz() {
+    var body = $('sounds-body');
+    var ans = body.querySelector('.snd-answers');
+    var fb = body.querySelector('.snd-feedback');
+    ans.innerHTML = ''; fb.textContent = ''; fb.className = 'snd-feedback';
+    body.querySelector('[data-quiz="again"]').disabled = !sndQuiz;
+    body.querySelector('[data-quiz="new"]').textContent = sndQuiz ? '▶ שאלה הבאה' : '▶ שאלה';
+    body.querySelector('.snd-score').textContent = sndScore.total ? 'נכון ' + sndScore.right + ' מתוך ' + sndScore.total : '';
+    if (!sndQuiz) return;
+    // One answer per letter in the group (the letters are the choice, not the word).
+    sndQuiz.group.items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.className = 'snd-answer';
+      b.setAttribute('data-answer', it.l);
+      b.textContent = it.l;
+      if (sndQuiz.answered) {
+        b.disabled = true;
+        if (it.l === sndQuiz.item.l) b.classList.add('right');
+        else if (it.l === sndQuiz.picked) b.classList.add('wrong');
+      }
+      ans.appendChild(b);
+    });
+    if (sndQuiz.answered) {
+      var it = sndQuiz.item, ok = sndQuiz.picked === it.l;
+      fb.className = 'snd-feedback ' + (ok ? 'ok' : 'bad');
+      fb.textContent = (ok ? '✓ נכון: ' : '✗ זאת הייתה ' + it.l + ': ');
+      var tr = document.createElement('span'); tr.className = 'snd-fb-tr'; appendTr(tr, it.tr);
+      fb.appendChild(tr);
+      if (it.he) fb.appendChild(document.createTextNode(' (' + it.he + ')'));
+    }
+  }
+  function newQuestion() {
+    var groups = sndSection().groups.filter(function (g) { return g.quiz; });
+    if (!groups.length) return;
+    var last = sndQuiz && sndQuiz.item.k, g, it;
+    do {   // never the same recording twice in a row
+      g = groups[Math.floor(Math.random() * groups.length)];
+      it = g.items[Math.floor(Math.random() * g.items.length)];
+    } while (it.k === last && groups.length * g.items.length > 1);
+    sndQuiz = { item: it, group: g, answered: false, picked: '' };
+    renderQuiz();
+    sndStop();
+    playSound(it);
+  }
+
+  $('sounds-tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]'); if (!b) return;
+    sndStop();
+    state.soundsTab = b.getAttribute('data-tab'); save();
+    sndQuiz = null; sndScore = { right: 0, total: 0 };
+    renderSounds();
+    window.scrollTo(0, 0);
+  });
+  $('sounds-body').addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.getAttribute('data-act') === 'play') {
+      sndStop();
+      t.classList.add('playing');
+      playSound(sndItem(t.getAttribute('data-k')), function () { t.classList.remove('playing'); });
+    } else if (t.hasAttribute('data-seq')) {
+      // A, B, (C,) A, B, (C) with a short gap: the contrast heard back to back.
+      sndStop();
+      var g = sndSection().groups[+t.getAttribute('data-seq')];
+      var order = g.items.concat(g.items), my = sndSeq, tiles = t.parentNode.querySelectorAll('.snd-tile');
+      t.classList.add('playing');
+      (function next(i) {
+        if (my !== sndSeq) return;
+        for (var j = 0; j < tiles.length; j++) tiles[j].classList.toggle('playing', j === i % g.items.length && i < order.length);
+        if (i >= order.length) { t.classList.remove('playing'); return; }
+        playSound(order[i], function () { setTimeout(function () { next(i + 1); }, 450); });
+      })(0);
+    } else if (t.getAttribute('data-quiz') === 'new') {
+      newQuestion();
+    } else if (t.getAttribute('data-quiz') === 'again') {
+      if (sndQuiz) { sndStop(); playSound(sndQuiz.item); }
+    } else if (t.hasAttribute('data-answer') && sndQuiz && !sndQuiz.answered) {
+      sndQuiz.answered = true;
+      sndQuiz.picked = t.getAttribute('data-answer');
+      sndScore.total++;
+      if (sndQuiz.picked === sndQuiz.item.l) sndScore.right++;
+      renderQuiz();
+    }
+  });
+
   // ── Recycle bin ───────────────────────────────────────
   // 🗑 hides a phrase from every mode and the list; the bin screen brings it back.
   var toastTimer = null, toastId = null;
@@ -1001,10 +1208,10 @@
 
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(USER_KEY)); } catch (e) {}
-  if (saved && saved.name && /^\d{4}$/.test(saved.pin)) {
-    user = { name: saved.name, pin: saved.pin, key: userKey(saved.name, saved.pin) };
+  if (saved && /^\d{3}$/.test(saved.code)) {
+    user = { code: saved.code, key: saved.code };
     startSession();
   } else {
-    go('signin');
+    go('signin');   // also a phone still signed in by name + PIN: it asks for the code once
   }
 })();

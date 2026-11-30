@@ -49,6 +49,10 @@ Read before changing anything:
   run the tool (pass ids to re-record), then bump `AUDIO_V` in `data.js`.
   `sw.js` loads `data.js` and precaches every recording for offline use.
   The phone's Arabic voice is only a fallback when a file is missing.
+- **The sounds page (הגייה)** is `sounds.js` (sections, tiles, quiz sets) with
+  recordings in `audio/sounds/<k>.mp3`: `tools/make_audio.py --sounds [keys]`,
+  then bump `SOUNDS_V`. `sw.js` loads `sounds.js` and precaches them too. Its
+  minimal pairs and bare syllables are new Arabic: the owner approves them.
 - **The Hebrew prompt is pre-recorded too**: `audio/he/<id>.mp3` from `he`, in
   Microsoft's Hebrew female voice (`he-IL-HilaNeural`, owner's pick):
   `tools/make_audio.py --he [ids]`. Re-record it whenever a phrase's `he` changes.
@@ -72,11 +76,15 @@ Read before changing anything:
   and the cloud.
 - A plain `/` load registers the service worker, which then serves stale files.
   Unregister it and clear caches before re-testing.
-- State is in localStorage `arabic_state_<name>_<pin>`, and the signed-in user
-  is in `arabic_user`. Per-phrase maps are keyed `'p<id>'`, because Firebase
+- Users are **3-digit numbers**, no names anywhere (owner). The name ↔ number list
+  is the owner's and never goes in the repo (it is public) or Firebase. State is
+  in localStorage `arabic_state_<number>`, the signed-in user in `arabic_user`
+  (`{ code }`). Per-phrase maps are keyed `'p<id>'`, because Firebase
   turns integer-keyed objects into arrays.
 - Cloud sync is dormant while `FIREBASE_CONFIG` is `null`. Once configured it
-  syncs `users/<name>_<pin>`, last write wins on `updatedAt`.
+  syncs `users/<number>`, last write wins on `updatedAt`, except that a phone with
+  no progress for that number always takes the cloud copy. Rules:
+  `database.rules.json`, pasted into the Firebase console.
 
 UI text is Hebrew, RTL, written to fit **both men and women** where it reasonably
 can (infinitives and impersonal forms: "לחזור אחריו…", "✓ למדתי", "לוחצים"). The

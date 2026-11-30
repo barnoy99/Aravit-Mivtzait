@@ -9,16 +9,22 @@
 #   .venv\Scripts\python tools\make_audio.py 5 43         # Arabic, re-record these ids
 #   .venv\Scripts\python tools\make_audio.py --he         # Hebrew, only missing files
 #   .venv\Scripts\python tools\make_audio.py --he 12      # Hebrew, re-record these ids
+#   .venv\Scripts\python tools\make_audio.py --sounds     # sounds page (sounds.js), only missing
+#   .venv\Scripts\python tools\make_audio.py --sounds t-tin d-ard   # re-record these keys
 #
-# After re-recording, bump AUDIO_V in data.js so phones fetch the new files.
+# After re-recording, bump AUDIO_V in data.js (SOUNDS_V in sounds.js for --sounds)
+# so phones fetch the new files.
 import asyncio, os, re, sys
 import edge_tts
 
 args = sys.argv[1:]
 hebrew = '--he' in args
-redo = {int(a) for a in args if a.isdigit()}
+sounds = '--sounds' in args
+redo = {a for a in args if not a.startswith('--')}
 
-if hebrew:
+if sounds:
+    VOICE, RATE, SUBDIR = 'ar-SY-LaithNeural', '-10%', os.path.join('audio', 'sounds')
+elif hebrew:
     VOICE, RATE, FIELD, SUBDIR = 'he-IL-HilaNeural', '+0%', 'he', os.path.join('audio', 'he')
 else:
     VOICE, RATE, FIELD, SUBDIR = 'ar-SY-LaithNeural', '-10%', 'say', 'audio'
@@ -27,15 +33,21 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = os.path.join(root, SUBDIR)
 os.makedirs(out, exist_ok=True)
 
-src = open(os.path.join(root, 'data.js'), encoding='utf-8').read()
 phrases = []
-for m in re.finditer(r"\{ id: (\d+),.*?\b" + FIELD + r": '((?:[^'\\]|\\.)*)'", src, re.S):
-    phrases.append((int(m.group(1)), m.group(2).replace("\\'", "'")))
+if sounds:
+    # One item per line in sounds.js: { k: 'd-da', ..., say: 'دا' }
+    src = open(os.path.join(root, 'sounds.js'), encoding='utf-8').read()
+    for m in re.finditer(r"\{ k: '([^']+)',.*?\bsay: '((?:[^'\\]|\\.)*)'", src):
+        phrases.append((m.group(1), m.group(2).replace("\\'", "'")))
+else:
+    src = open(os.path.join(root, 'data.js'), encoding='utf-8').read()
+    for m in re.finditer(r"\{ id: (\d+),.*?\b" + FIELD + r": '((?:[^'\\]|\\.)*)'", src, re.S):
+        phrases.append((int(m.group(1)), m.group(2).replace("\\'", "'")))
 
 async def main():
     for pid, text in phrases:
         path = os.path.join(out, f'{pid}.mp3')
-        if os.path.exists(path) and pid not in redo:
+        if os.path.exists(path) and str(pid) not in redo:
             continue
         await edge_tts.Communicate(text, VOICE, rate=RATE).save(path)
         print('recorded', pid)
