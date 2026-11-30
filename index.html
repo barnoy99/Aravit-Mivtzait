@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600;700&family=Noto+Serif+Hebrew:wght@500;600;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div id="app">
@@ -43,6 +43,8 @@
     </header>
 
     <p id="voice-warning" class="voice-warning hidden"></p>
+
+    <div id="home-themes" class="home-themes" aria-label="התקדמות לפי נושא"></div>
 
     <nav class="home-rows">
       <button class="row row-learn" data-go="learn">
@@ -99,6 +101,7 @@
         <button id="learn-next" class="btn-nav" aria-label="הבא">⏴</button>
       </div>
     </header>
+    <div id="learn-themes" class="themes" role="group" aria-label="נושא"></div>
     <div id="learn-body" class="card-area">
       <p id="learn-cat" class="cat"></p>
       <div class="card">
@@ -121,7 +124,7 @@
     </div>
     <div id="learn-done" class="done hidden">
       <p class="done-title">כל הכבוד!</p>
-      <p>למדת את כל המשפטים שיש כרגע. אפשר לחזור עליהם ב"ידיים חופשיות" או ב"שקט".</p>
+      <p id="learn-done-text">למדת את כל המשפטים שיש כרגע. אפשר לחזור עליהם ב"ידיים חופשיות" או ב"שקט".</p>
       <button class="btn-primary" data-go="home">לבית</button>
     </div>
     <footer id="learn-footer" class="bar-bottom">
@@ -139,6 +142,7 @@
         <button id="hf-next" class="btn-nav" aria-label="הבא">⏴</button>
       </div>
     </header>
+    <div id="hf-themes" class="themes" role="group" aria-label="נושא"></div>
     <div class="options" id="hf-options">
       <div class="seg" role="group" aria-label="אילו משפטים">
         <button class="seg-btn" data-pool="new">חדשים</button>
@@ -187,6 +191,7 @@
         <button id="sl-next" class="btn-nav" aria-label="הבא">⏴</button>
       </div>
     </header>
+    <div id="sl-themes" class="themes" role="group" aria-label="נושא"></div>
     <div class="options" id="sl-options">
       <div class="seg" role="group" aria-label="אילו משפטים">
         <button class="seg-btn" data-pool="new">חדשים</button>
@@ -258,6 +263,7 @@
       <ul>
         <li><b>חדשים / נלמדו / הכל</b>: על אילו משפטים מתרגלים.</li>
         <li><b>⭐</b>: סמן משפטים שאתה רוצה לשמור. <b>⭐ בלבד</b> מתרגל רק אותם.</li>
+        <li><b>נושאים</b> (רכב, שליטה, שדה…): בשורה למעלה בכל מצב אפשר לבחור נושא אחד ולתרגל רק אותו, למשל רכב לפני משמרת במחסום. "הכל" = כל המשפטים לפי הסדר. בבית רואים כמה למדת בכל נושא, ונגיעה בנושא פותחת אותו בלמידה.</li>
         <li><b>💡</b>: פירוק המילים. מראה מה כל מילה בערבית אומרת ואיך המשפט בנוי, למשל ג'ִיבּ = תביא, ג'ִיבּוֹ = תביא אותו. בלמידה וברשימה.</li>
         <li><b>🗑</b>: משפט קל מדי או לא רלוונטי? 🗑 מעביר אותו ל<b>סל מחזור</b> והוא לא יופיע יותר. מהבית אפשר להיכנס לסל ולהחזיר אותו.</li>
         <li><b>1×–5×</b>: כמה פעמים לשמוע את הערבית בכל משפט.</li>
@@ -283,7 +289,7 @@
 </div>
 
 <script src="firebase-config.js?v=1"></script>
-<script src="data.js?v=10"></script>
-<script src="app.js?v=4"></script>
+<script src="data.js?v=11"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

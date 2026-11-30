@@ -1,21 +1,21 @@
 /* Service worker: offline support.
    IMPORTANT: on every asset change bump CACHE_VERSION here, the file's ?v=N in
    index.html, and the same URL in SHELL below. */
-var CACHE_VERSION = 'v10';
+var CACHE_VERSION = 'v11';
 var CACHE_NAME = 'arabic-' + CACHE_VERSION;
 
 // data.js is loaded here too, so every phrase's recording is cached at install
 // and the app speaks Arabic offline in the field.
-var DATA_JS = 'data.js?v=10';
+var DATA_JS = 'data.js?v=11';
 importScripts(DATA_JS);
 
 var SHELL = [
   './',
   'index.html',
-  'style.css?v=4',
+  'style.css?v=5',
   'firebase-config.js?v=1',
   DATA_JS,
-  'app.js?v=4',
+  'app.js?v=5',
   'manifest.json',
   'icon-192.png',
   'icon-512.png'

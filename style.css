@@ -247,6 +247,29 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .btn-learned.on { background: var(--olive); color: #fff; border-color: var(--olive); }
 .list-empty { text-align: center; color: var(--ink-2); padding: 2rem 0; }
 
+/* ── Themes ────────────────────────────────────────── */
+/* Practice screens: one scrolling row of theme chips. */
+.themes {
+  display: flex; gap: 0.4rem; overflow-x: auto; flex-shrink: 0;
+  padding: 0.35rem 0 0.25rem; scrollbar-width: none;
+  margin-inline: -1.125rem; padding-inline: 1.125rem;
+}
+.themes::-webkit-scrollbar { display: none; }
+.chip-theme { min-height: 36px; padding: 0.3rem 0.75rem; font-size: 0.92rem; flex-shrink: 0; }
+.chip-theme.on { background: var(--olive); border-color: var(--olive); color: #fff; font-weight: 600; }
+/* Home: progress per theme; tap opens Learn on that theme. */
+.home-themes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; margin: 0 0 0.8rem; }
+.theme-chip {
+  display: flex; flex-direction: column; align-items: center; gap: 0.1rem; min-width: 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 0.35rem 0.3rem 0.4rem; min-height: 44px; font: inherit; color: var(--ink); cursor: pointer;
+}
+.theme-name { font-weight: 600; font-size: 0.88rem; line-height: 1.2; }
+.theme-count { font-size: 0.75rem; color: var(--ink-3); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.theme-bar { align-self: stretch; margin-top: 0.15rem; height: 4px; border-radius: 2px; background: var(--olive-soft); overflow: hidden; }
+.theme-bar i { display: block; height: 100%; background: var(--olive); }
+.theme-chip.done { border-color: var(--olive); }
+
 /* ── 💡 Word breakdown ─────────────────────────────── */
 .btn-bd { font-size: 1.5rem; }
 .btn-bd.on { background: var(--amber-soft); border-color: var(--amber); }

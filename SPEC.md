@@ -55,6 +55,12 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
   No sound.
 - **Pool switch** for hands-free and silent: New / Learned / All.
 - **⭐ Keep:** star any phrase. Every mode has a "⭐ only" toggle.
+- **Themes (owner's choice, 2026-11-30):** one ranked list, grouped by situation
+  in order of happening (שליטה, רכב, תנועה, דיבור, שאלות, חיפוש, תיקים, רפואה,
+  שדה, בית); a phrase's `cat` is its theme. A chip row "הכל + themes" on Learn,
+  hands-free and silent filters practice (default הכל, works with the other
+  options). Home shows learned/total per theme; tapping one opens Learn on it.
+- **💡 Word breakdown** under each phrase in Learn and the list (`bd`).
 - **🗑 Recycle bin:** in every mode and the list. A binned phrase (too easy, not
   relevant) disappears everywhere. A "סל מחזור" row on home lists binned phrases
   with ↩ restore. No confirmation: a 5-second "בטל" undo bar instead.

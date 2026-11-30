@@ -13,7 +13,11 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var byId = {};
-  PHRASES.forEach(function (p, i) { p.rank = i + 1; byId[p.id] = p; });
+  var THEMES = [];        // phrase `cat`s in order of first appearance: the theme filter
+  PHRASES.forEach(function (p, i) {
+    p.rank = i + 1; byId[p.id] = p;
+    if (THEMES.indexOf(p.cat) < 0) THEMES.push(p.cat);
+  });
 
   var user = null;       // { name, pin, key }
   var state = null;
@@ -33,7 +37,8 @@
       learnPos: 0,          // id of the card Learn is on
       pool: 'new',          // hands-free + silent: 'new' | 'learned' | 'all'
       starOnly: false,
-      reps: 3,              // 1–5 Arabic repeats per phrase
+      theme: '',            // '' = all themes, else one phrase `cat` (Learn, hands-free, silent)
+      reps: 3,             // 1–5 Arabic repeats per phrase
       pace: 3,              // ⏱ 1–5
       hfPos: {},            // pool key → id of the current phrase
       slPos: {},
@@ -51,6 +56,7 @@
     if (!PACE[s.pace]) s.pace = 3;
     if ([1, 2, 3, 4, 5].indexOf(s.reps) < 0) s.reps = 3;
     if (['new', 'learned', 'all'].indexOf(s.pool) < 0) s.pool = 'new';
+    if (THEMES.indexOf(s.theme) < 0) s.theme = '';
     return s;
   }
 
@@ -132,9 +138,11 @@
   // Every phrase not in the recycle bin, in rank order.
   function active() { return PHRASES.filter(function (p) { return !isBinned(p.id); }); }
 
-  function poolKey() { return state.pool + (state.starOnly ? '*' : ''); }
+  function inTheme(p) { return !state.theme || p.cat === state.theme; }
+  function poolKey() { return state.pool + (state.starOnly ? '*' : '') + (state.theme ? '|' + state.theme : ''); }
   function poolList() {
     return active().filter(function (p) {
+      if (!inTheme(p)) return false;
       if (state.starOnly && !isStar(p.id)) return false;
       if (state.pool === 'new') return !isLearned(p.id);
       if (state.pool === 'learned') return isLearned(p.id);
@@ -400,14 +408,65 @@
       '<span class="sep">·</span><b>' + stars + '</b> ⭐';
     var left = total - learned;
     $('count-learn').textContent = left ? 'נשארו ' + left + ' משפטים חדשים' : 'הכל נלמד ✓';
+    renderHomeThemes(act);
     $('home-user').textContent = 'שלום, ' + user.name;
     checkVoices();
   };
 
+  // Home: learned / total per theme. Tapping a theme opens Learn on it.
+  function renderHomeThemes(act) {
+    var box = $('home-themes');
+    box.innerHTML = '';
+    THEMES.forEach(function (t) {
+      var inT = act.filter(function (p) { return p.cat === t; });
+      if (!inT.length) return;
+      var done = inT.filter(function (p) { return isLearned(p.id); }).length;
+      var b = document.createElement('button');
+      b.className = 'theme-chip' + (done === inT.length ? ' done' : '');
+      b.setAttribute('data-theme', t);
+      b.innerHTML = '<span class="theme-name"></span><span class="theme-count" dir="ltr">' + done + '/' + inT.length + '</span>' +
+        '<span class="theme-bar"><i style="width:' + Math.round(100 * done / inT.length) + '%"></i></span>';
+      b.querySelector('.theme-name').textContent = t;
+      box.appendChild(b);
+    });
+  }
+  $('home-themes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-theme]'); if (!b) return;
+    state.theme = b.getAttribute('data-theme'); save();
+    go('learn');
+  });
+
+  // Theme chips row on Learn / hands-free / silent: "הכל" + every theme.
+  function renderThemes(box) {
+    box.innerHTML = '';
+    [''].concat(THEMES).forEach(function (t) {
+      var b = document.createElement('button');
+      b.className = 'chip chip-theme' + (state.theme === t ? ' on' : '');
+      b.setAttribute('data-theme-pick', t);
+      b.setAttribute('aria-pressed', state.theme === t ? 'true' : 'false');
+      b.textContent = t || 'הכל';
+      box.appendChild(b);
+    });
+    var on = box.querySelector('.on');
+    if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  function bindThemes(box, onChange) {
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-theme-pick]'); if (!b) return;
+      state.theme = b.getAttribute('data-theme-pick'); save();
+      renderThemes(box);
+      onChange();
+    });
+  }
+
   // ── Learn ─────────────────────────────────────────────
   var learnList = [], learnIdx = 0;
   ENTER.learn = function () {
-    learnList = active().filter(function (p) { return !isLearned(p.id); });
+    renderThemes($('learn-themes'));
+    $('learn-done-text').textContent = state.theme
+      ? 'למדת את כל המשפטים בנושא "' + state.theme + '". אפשר לבחור נושא אחר למעלה, או "הכל".'
+      : 'למדת את כל המשפטים שיש כרגע. אפשר לחזור עליהם ב"ידיים חופשיות" או ב"שקט".';
+    learnList = active().filter(function (p) { return !isLearned(p.id) && inTheme(p); });
     learnIdx = 0;
     if (state.learnPos) {
       var at = byId[state.learnPos];
@@ -439,6 +498,7 @@
     $('learn-bd-box').classList.add('hidden');
     if (state.learnPos !== p.id) { state.learnPos = p.id; save(); }
   }
+  bindThemes($('learn-themes'), function () { ENTER.learn(); });
   $('learn-prev').addEventListener('click', function () { if (learnIdx > 0) { learnIdx--; showLearn(); } });
   $('learn-next').addEventListener('click', function () { if (learnIdx < learnList.length - 1) { learnIdx++; showLearn(); } });
   $('learn-play').addEventListener('click', function () {
@@ -503,6 +563,7 @@
     });
   }
   function emptyText() {
+    if (state.theme) return 'אין כאן משפטים בנושא "' + state.theme + '" עם הבחירה הזו. אפשר לבחור נושא אחר, "הכל", או "חדשים / נלמדו / הכל".';
     if (state.starOnly) return 'אין משפטים עם ⭐ בקבוצה הזו. אפשר לסמן ⭐ בלמידה או ברשימה.';
     if (state.pool === 'learned') return 'עדיין אין משפטים שנלמדו. בלמידה, לחץ ✓ אני יודע.';
     if (state.pool === 'new') return 'אין משפטים חדשים, הכל נלמד ✓. אפשר לבחור "נלמדו" או "הכל".';
@@ -519,6 +580,7 @@
   var hfList = [], hfIdx = 0, hfRunning = false, hfSteps = [], hfStep = 0, hfTimer = null, hfToken = 0;
 
   ENTER.hf = function () {
+    renderThemes($('hf-themes'));
     renderOptions($('hf-options'));
     $('hf-pace').textContent = '⏱ ' + state.pace;
     hfStop();
@@ -655,6 +717,7 @@
     state.pace = state.pace % 5 + 1; save();
     this.textContent = '⏱ ' + state.pace;
   });
+  bindThemes($('hf-themes'), function () { hfStop(); hfLoadList(); });
   bindOptions($('hf-options'), function (what) {
     // Reps and pace apply from the next phrase; a pool change reloads the list.
     if (what === 'pool') { hfStop(); hfLoadList(); }
@@ -663,6 +726,7 @@
   // ── Silent ────────────────────────────────────────────
   var slList = [], slIdx = 0, slRevealed = false;
   ENTER.silent = function () {
+    renderThemes($('sl-themes'));
     renderOptions($('sl-options'));
     slLoadList();
   };
@@ -722,6 +786,7 @@
     if (slIdx >= slList.length) slIdx = 0;
     slShow(false);
   });
+  bindThemes($('sl-themes'), function () { slLoadList(); });
   bindOptions($('sl-options'), function () { slLoadList(); });
 
   // ── List ──────────────────────────────────────────────
