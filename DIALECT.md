@@ -56,7 +56,8 @@ Hebrew transliteration) must follow this specification.
 ### Vocabulary preferences (owner's spec)
 
 - **fence vs wall:** سياج **siyāj** = wire / perimeter fence; جدار **jidār** =
-  solid wall.
+  solid wall. **The separation barrier is الجدار il-jidār** (owner's choice for
+  "אסור להתקרב לגדר"), never the political جدار الفصل العنصري.
 - **olive grove:** كرم زيتون **karm zaytūn**.
 - **line, queue:** دور **dōr**.
 - **hat, cap:** طاقيّة **ṭa'iyye**.
