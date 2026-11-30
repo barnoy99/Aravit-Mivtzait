@@ -18,6 +18,13 @@
     p.rank = i + 1; byId[p.id] = p;
     if (THEMES.indexOf(p.cat) < 0) THEMES.push(p.cat);
   });
+  // "לפי חשיבות" (no theme): IMPORTANCE in data.js, most likely to be used first.
+  // With a theme picked, phrases keep the situation order of PHRASES (rank).
+  var IMP = (typeof IMPORTANCE !== 'undefined') ? IMPORTANCE : [];
+  PHRASES.forEach(function (p) {
+    var k = IMP.indexOf(p.id);
+    p.imp = k < 0 ? IMP.length + p.rank : k;
+  });
 
   var user = null;       // { name, pin, key }
   var state = null;
@@ -139,15 +146,19 @@
   function active() { return PHRASES.filter(function (p) { return !isBinned(p.id); }); }
 
   function inTheme(p) { return !state.theme || p.cat === state.theme; }
+  function orderOf(p) { return state.theme ? p.rank : p.imp; }
+  function ordered(list) {
+    return state.theme ? list : list.slice().sort(function (a, b) { return a.imp - b.imp; });
+  }
   function poolKey() { return state.pool + (state.starOnly ? '*' : '') + (state.theme ? '|' + state.theme : ''); }
   function poolList() {
-    return active().filter(function (p) {
+    return ordered(active().filter(function (p) {
       if (!inTheme(p)) return false;
       if (state.starOnly && !isStar(p.id)) return false;
       if (state.pool === 'new') return !isLearned(p.id);
       if (state.pool === 'learned') return isLearned(p.id);
       return true;
-    });
+    }));
   }
   function wordCount(s) { return String(s).trim().split(/\s+/).length; }
   // Also drops the '+' doubling marker used in `tr`.
@@ -500,10 +511,10 @@
     box.innerHTML = '';
     [''].concat(THEMES).forEach(function (t) {
       var b = document.createElement('button');
-      b.className = 'chip chip-theme' + (state.theme === t ? ' on' : '');
+      b.className = 'chip chip-theme' + (t ? '' : ' chip-imp') + (state.theme === t ? ' on' : '');
       b.setAttribute('data-theme-pick', t);
       b.setAttribute('aria-pressed', state.theme === t ? 'true' : 'false');
-      b.textContent = t || 'הכל';
+      b.textContent = t || 'לפי חשיבות';
       box.appendChild(b);
     });
     var on = box.querySelector('.on');
@@ -525,13 +536,13 @@
     $('learn-done-text').textContent = state.theme
       ? 'למדת את כל המשפטים בנושא "' + state.theme + '". אפשר לבחור נושא אחר למעלה, או "הכל".'
       : 'למדת את כל המשפטים שיש כרגע. אפשר לחזור עליהם ב"ידיים חופשיות" או ב"שקט".';
-    learnList = active().filter(function (p) { return !isLearned(p.id) && inTheme(p); });
+    learnList = ordered(active().filter(function (p) { return !isLearned(p.id) && inTheme(p); }));
     learnIdx = 0;
     if (state.learnPos) {
       var at = byId[state.learnPos];
       if (at) {
         // Resume on that card, or on the first unlearned one after it.
-        for (var i = 0; i < learnList.length; i++) if (learnList[i].rank >= at.rank) { learnIdx = i; break; }
+        for (var i = 0; i < learnList.length; i++) if (orderOf(learnList[i]) >= orderOf(at)) { learnIdx = i; break; }
       }
     }
     showLearn();

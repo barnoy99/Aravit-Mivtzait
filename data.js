@@ -27,6 +27,10 @@
 // Bump when files in audio/ are re-recorded, so phones fetch the new ones.
 var AUDIO_V = 12;
 
+// Order for "לפי חשיבות" (all themes): most likely to be used in the field first.
+// Independent of PHRASES order, which groups phrases by situation.
+var IMPORTANCE = [1, 2, 3, 56, 107, 60, 6, 35, 34, 4, 9, 10, 58, 43, 5, 21, 71, 46, 16, 18, 19, 20, 7, 30, 22, 82, 76, 33, 31, 44, 73, 102, 59, 11, 98, 42, 108, 15, 87, 14, 37, 89, 74, 27, 47, 12, 26, 8, 25, 75, 90, 96, 36, 38, 45, 39, 40, 110, 113, 72, 70, 69, 67, 63, 66, 111, 64, 65, 91, 92, 95, 93, 88, 109, 94, 79, 17, 68, 23, 41, 105, 106, 83, 112, 84, 104, 103, 80, 86, 48, 49, 51, 52, 32, 101, 100, 81, 28, 29, 97, 53, 54, 55, 77, 85, 62, 99];
+
 var PHRASES = [
   { id: 1, cat: 'שליטה',
     he: 'ידיים למעלה!', tr: 'אִרְפַע אִידֵיכּ',
