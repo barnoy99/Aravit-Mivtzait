@@ -24,7 +24,7 @@
            Source text with the owner's edits: BREAKDOWN.md. */
 
 // Bump when files in audio/ are re-recorded, so phones fetch the new ones.
-var AUDIO_V = 3;
+var AUDIO_V = 4;
 
 var PHRASES = [
   { id: 1, cat: 'שליטה',
@@ -47,7 +47,7 @@ var PHRASES = [
 
   { id: 56, cat: 'שליטה',
     he: 'תעזוב את זה!', tr: 'נַזִּלוֹ עַלְאַרְץ\'!',
-    ar: 'نزّله عالأرض!', say: 'نَزِّلُه عَالأَرْض!',
+    ar: 'نزّله عالأرض!', say: 'نزّلو عالأرض!',
     links: [[[0, 1, 2], [0, 1]]],
     bd: ['נַזִּל = תוריד · ־וֹ = אותו ← נַזִּלוֹ = תוריד אותו', 'עַ = על · אַרְץ\' = אדמה ← עַלְאַרְץ\' = על הרצפה', 'מילולית: "תוריד אותו לרצפה".'] },
 
