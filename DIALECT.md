@@ -9,7 +9,8 @@ Hebrew transliteration) must follow this specification.
   the **Northern / Galilee & Haifa / Acre** variety: the standard cross-regional
   spoken Arabic of Arab citizens of Israel and urban centres.
 - **Register:** natural, everyday spoken Arabic. **Not** Modern Standard Arabic
-  (Fusha), **not** Lebanese or Syrian.
+  (Fusha), **not** Lebanese or Syrian, **not** rural (Fallahi) or Bedouin
+  (Badawi). The one exception is the owner's own: ق → غ in قدر (see below).
 - **Audience:** addressed to **males**. Use masculine singular, or masculine
   plural (-u) for groups. No feminine forms for now.
 
@@ -26,8 +27,10 @@ Hebrew transliteration) must follow this specification.
   - ذ becomes **d** (*hāda*, this), or **z**.
   - ظ becomes emphatic **ḍ** or **ẓ**. Never an English "th".
 - **Emphatics (ض ط ص ظ)** are heavy, pharyngealised: ḍ, ṭ, ṣ, ẓ.
+- **Gutturals:** keep ح ḥ (Hebrew ח) apart from خ kh (Hebrew ח'), and mark ع
+  'ayn with '. In the Hebrew transliteration: ح = ח, خ = ח', ع = ע, غ = ע'.
 - **Final tāʾ marbūṭa (ة):** **-e** after front / non-emphatic consonants
-  (*khamse, jeybe, madīne*); **-a** after emphatic or guttural consonants
+  (*khamse, jeybe, adwiye*); **-a** after emphatic or guttural consonants
   (*sā'a, marīḍa*).
 
 ## Words and grammar
@@ -43,8 +46,32 @@ Hebrew transliteration) must follow this specification.
 
 - **Present tense:** always the **b-** prefix for the indicative (*btiḥtāj*,
   *btista'mil*). Drop it after modals like *lāzim* and *biddi* (*lāzim tākhud*).
+- **"I want / I'm going to":** **biddi** + the verb without b- (*biddi afḥaṣak*,
+  "I'm going to search you").
 - **Negation:** **mish** (مِش) for nouns, adjectives and participles;
-  **mā … (-sh)** for verbs (*mā ba'raf* / *mā ba'rafsh*).
+  **mā … (-sh)** for verbs (*mā ba'raf* / *mā ba'rafsh*). The owner's spec also
+  allows *lā titḥarrak*, but in the app the owner chose *mā titḥarrakish*: use
+  **mā…-sh** for commands.
+
+### Vocabulary preferences (owner's spec)
+
+- **fence vs wall:** سياج **siyāj** = wire / perimeter fence; جدار **jidār** =
+  solid wall.
+- **olive grove:** كرم زيتون **karm zaytūn**.
+- **line, queue:** دور **dōr**.
+- **hat, cap:** طاقيّة **ṭa'iyye**.
+- **turn the light on / off:** ضوّي / طفّي الضوّ **ḍawwi / ṭaffi iḍ-ḍaww**.
+- **turn around:** لفّ **liff**, or دير ضهرك **dīr ḍahrak** ("turn your back").
+
+### How to propose new Arabic to the owner
+
+For every drafted phrase, show:
+1. **Arabic script with full tashkīl** (shadda, sukun and short vowels placed
+   carefully).
+2. **English transliteration** with long-vowel macrons (ā ī ū ē ō) and ' ḥ kh ḍ
+   ṭ ṣ ẓ.
+3. **The Hebrew transliteration** the app will show (`tr`), following the
+   transliteration rules below.
 
 ## The owner's Arabic: what the corrections show (2026-11-29/30)
 
