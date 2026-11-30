@@ -78,4 +78,11 @@ Read before changing anything:
 - Cloud sync is dormant while `FIREBASE_CONFIG` is `null`. Once configured it
   syncs `users/<name>_<pin>`, last write wins on `updatedAt`.
 
-UI text is Hebrew, RTL. Code comments are English.
+UI text is Hebrew, RTL, written to fit **both men and women** where it reasonably
+can (infinitives and impersonal forms: "לחזור אחריו…", "✓ למדתי", "לוחצים"). The
+app is for female soldiers too; the Arabic phrases themselves stay masculine.
+Code comments are English.
+
+Back / next sit in a row right above the bottom bar: › (right) = next, ‹ (left)
+= back, and both stop at the ends. The app reopens on the last screen and phrase
+(`lastScreen`, `learnPosBy` per theme, `hfPos` / `slPos` per pool).

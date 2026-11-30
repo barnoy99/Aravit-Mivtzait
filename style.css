@@ -152,7 +152,14 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
   gap: 0.5rem; min-height: 48px; flex-shrink: 0;
 }
 .bar-sticky { position: sticky; top: 0; background: var(--bg); z-index: 5; padding-bottom: 0.5rem; }
-.nav-group { display: flex; align-items: center; gap: 0.25rem; }
+/* Back / next + counter, right above the bottom bar. In this RTL row the first
+   button (next, ›) is on the right and back (‹) on the left. */
+.nav-row {
+  display: flex; align-items: center; justify-content: center; gap: 1.5rem;
+  flex-shrink: 0; padding: 0.4rem 0;
+}
+.nav-row .btn-nav { width: 52px; height: 52px; }
+.nav-row .btn-nav svg { width: 26px; height: 26px; }
 .counter {
   font-weight: 700; font-size: 1.25rem; color: var(--olive);
   font-variant-numeric: tabular-nums; min-width: 4.2em; text-align: center;

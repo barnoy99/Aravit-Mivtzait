@@ -41,7 +41,9 @@
       learned: {},          // 'p<id>' → timestamp
       star: {},             // 'p<id>' → timestamp
       bin: {},              // 'p<id>' → timestamp: in the recycle bin, hidden everywhere else
-      learnPos: 0,          // id of the card Learn is on
+      learnPos: 0,          // id of the card Learn is on (old single position; fallback)
+      learnPosBy: {},       // theme ('' → '*') → id of the card Learn is on in that theme
+      lastScreen: 'home',   // reopening the app returns here
       pool: 'new',          // hands-free + silent: 'new' | 'learned' | 'all'
       starOnly: false,
       theme: '',            // '' = all themes, else one phrase `cat` (Learn, hands-free, silent)
@@ -57,7 +59,7 @@
     var d = defaults();
     s = s || {};
     for (var k in d) if (s[k] === undefined || s[k] === null) s[k] = d[k];
-    ['learned', 'star', 'bin', 'hfPos', 'slPos'].forEach(function (k) {
+    ['learned', 'star', 'bin', 'hfPos', 'slPos', 'learnPosBy'].forEach(function (k) {
       if (typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {};
     });
     if (!PACE[s.pace]) s.pace = 3;
@@ -419,6 +421,7 @@
     current = name;
     window.scrollTo(0, 0);
     if (!fromPop && name !== 'home' && name !== 'signin' && from === 'home') history.pushState({ s: name }, '');
+    if (state && name !== 'signin' && name !== 'help' && state.lastScreen !== name) { state.lastScreen = name; save(); }
     if (ENTER[name]) ENTER[name]();
   }
   function refreshScreen() { if (ENTER[current]) ENTER[current](); }
@@ -453,7 +456,11 @@
       go('home');
       go('help');
     } else {
+      // Reopen where the soldier left off (home stays underneath for the back button).
+      // Read it before go('home'), which records 'home' as the last screen.
+      var resume = state.lastScreen;
       go('home');
+      if (['learn', 'hf', 'silent', 'list', 'bin'].indexOf(resume) >= 0) go(resume);
     }
   }
   $('btn-signin').addEventListener('click', signIn);
@@ -534,12 +541,14 @@
   ENTER.learn = function () {
     renderThemes($('learn-themes'));
     $('learn-done-text').textContent = state.theme
-      ? 'למדת את כל המשפטים בנושא "' + state.theme + '". אפשר לבחור נושא אחר למעלה, או "הכל".'
-      : 'למדת את כל המשפטים שיש כרגע. אפשר לחזור עליהם ב"ידיים חופשיות" או ב"שקט".';
+      ? 'כל המשפטים בנושא "' + state.theme + '" נלמדו. אפשר לבחור נושא אחר למעלה, או "לפי חשיבות".'
+      : 'כל המשפטים נלמדו. אפשר לחזור עליהם ב"ידיים חופשיות" או ב"שקט".';
     learnList = ordered(active().filter(function (p) { return !isLearned(p.id) && inTheme(p); }));
     learnIdx = 0;
-    if (state.learnPos) {
-      var at = byId[state.learnPos];
+    // Each theme (and "by importance") remembers its own place.
+    var pos = state.learnPosBy[themeKey()] || (state.theme ? 0 : state.learnPos);
+    if (pos) {
+      var at = byId[pos];
       if (at) {
         // Resume on that card, or on the first unlearned one after it.
         for (var i = 0; i < learnList.length; i++) if (orderOf(learnList[i]) >= orderOf(at)) { learnIdx = i; break; }
@@ -566,8 +575,9 @@
     $('learn-bd').classList.remove('on');
     $('learn-bd').setAttribute('aria-expanded', 'false');
     $('learn-bd-box').classList.add('hidden');
-    if (state.learnPos !== p.id) { state.learnPos = p.id; save(); }
+    if (state.learnPosBy[themeKey()] !== p.id) { state.learnPosBy[themeKey()] = p.id; state.learnPos = p.id; save(); }
   }
+  function themeKey() { return state.theme || '*'; }
   bindThemes($('learn-themes'), function () { ENTER.learn(); });
   $('learn-prev').addEventListener('click', function () { if (learnIdx > 0) { learnIdx--; showLearn(); } });
   $('learn-next').addEventListener('click', function () { if (learnIdx < learnList.length - 1) { learnIdx++; showLearn(); } });
@@ -635,7 +645,7 @@
   function emptyText() {
     if (state.theme) return 'אין כאן משפטים בנושא "' + state.theme + '" עם הבחירה הזו. אפשר לבחור נושא אחר, "הכל", או "חדשים / נלמדו / הכל".';
     if (state.starOnly) return 'אין משפטים עם ⭐ בקבוצה הזו. אפשר לסמן ⭐ בלמידה או ברשימה.';
-    if (state.pool === 'learned') return 'עדיין אין משפטים שנלמדו. בלמידה, לחץ ✓ אני יודע.';
+    if (state.pool === 'learned') return 'עדיין אין משפטים שנלמדו. בלמידה, לוחצים על ✓ למדתי.';
     if (state.pool === 'new') return 'אין משפטים חדשים, הכל נלמד ✓. אפשר לבחור "נלמדו" או "הכל".';
     return 'אין משפטים.';
   }
@@ -675,8 +685,8 @@
   function hfShow(reveal) {
     var empty = !hfList.length;
     $('hf-counter').textContent = empty ? '' : (hfIdx + 1) + ' / ' + hfList.length;
-    $('hf-prev').disabled = empty;
-    $('hf-next').disabled = empty;
+    $('hf-prev').disabled = empty || hfIdx === 0;
+    $('hf-next').disabled = empty || hfIdx >= hfList.length - 1;
     if (empty) return;
     var p = hfList[hfIdx];
     $('hf-cat').textContent = p.cat + ' · משפט ' + p.rank;
@@ -694,10 +704,10 @@
   }
   function buildSteps(p) {
     var gap = Math.round((3000 + wordCount(p.tr) * 700) * PACE[state.pace]);
-    var s = [{ t: 'beep' }, { t: 'he', cap: 'שמע בעברית…' }, { t: 'wait', ms: gap, cap: 'נסה להגיד בערבית…' }, { t: 'reveal' }];
+    var s = [{ t: 'beep' }, { t: 'he', cap: 'בעברית…' }, { t: 'wait', ms: gap, cap: 'עכשיו להגיד בערבית…' }, { t: 'reveal' }];
     for (var r = 1; r <= state.reps; r++) {
       s.push({ t: 'ar', cap: 'בערבית' + (state.reps > 1 ? ' (' + r + '/' + state.reps + ')' : '') });
-      s.push({ t: 'wait', ms: gap, cap: 'חזור אחריו…' });
+      s.push({ t: 'wait', ms: gap, cap: 'לחזור אחריו…' });
     }
     s.push({ t: 'next' });
     return s;
@@ -766,13 +776,13 @@
   $('hf-toggle').addEventListener('click', hfToggle);
   $('hf-body').addEventListener('click', hfToggle);
   $('hf-prev').addEventListener('click', function () {
-    if (!hfList.length) return;
-    hfIdx = hfIdx > 0 ? hfIdx - 1 : hfList.length - 1;
+    if (hfIdx <= 0) return;   // stops at the first phrase, no wrap
+    hfIdx--;
     hfStartPhrase();
   });
   $('hf-next').addEventListener('click', function () {
-    if (!hfList.length) return;
-    hfIdx = hfIdx < hfList.length - 1 ? hfIdx + 1 : 0;
+    if (hfIdx >= hfList.length - 1) return;
+    hfIdx++;
     hfStartPhrase();
   });
   $('hf-star').addEventListener('click', function () {
@@ -822,8 +832,8 @@
     slRevealed = reveal;
     var empty = !slList.length;
     $('sl-counter').textContent = empty ? '' : (slIdx + 1) + ' / ' + slList.length;
-    $('sl-prev').disabled = empty;
-    $('sl-next').disabled = empty;
+    $('sl-prev').disabled = empty || slIdx === 0;
+    $('sl-next').disabled = empty || slIdx >= slList.length - 1;
     if (empty) return;
     var p = slList[slIdx];
     $('sl-cat').textContent = p.cat + ' · משפט ' + p.rank;
@@ -845,12 +855,12 @@
   $('sl-advance').addEventListener('click', slAdvance);
   $('sl-body').addEventListener('click', slAdvance);
   $('sl-prev').addEventListener('click', function () {
-    if (!slList.length) return;
-    slIdx = slIdx > 0 ? slIdx - 1 : slList.length - 1; slShow(false);
+    if (slIdx <= 0) return;   // stops at the first card, no wrap
+    slIdx--; slShow(false);
   });
   $('sl-next').addEventListener('click', function () {
-    if (!slList.length) return;
-    slIdx = slIdx < slList.length - 1 ? slIdx + 1 : 0; slShow(false);
+    if (slIdx >= slList.length - 1) return;
+    slIdx++; slShow(false);
   });
   $('sl-star').addEventListener('click', function () {
     var p = slList[slIdx]; if (p) { toggleStar(p.id); setStarBtn(this, p.id); }
@@ -886,7 +896,7 @@
         '<span class="item-num">' + p.cat + ' · משפט ' + p.rank + '</span>' +
         '<span class="item-he"></span><span class="item-tr"></span>' +
         '<span class="item-btns">' +
-          '<button class="btn-round" data-act="play" aria-label="השמע">' + SPEAKER_SVG + '</button>' +
+          '<button class="btn-round" data-act="play" aria-label="השמעה">' + SPEAKER_SVG + '</button>' +
           '<button class="btn-round btn-star" data-act="star" aria-label="כוכב"></button>' +
           '<button class="btn-round btn-learned" data-act="learned" aria-label="נלמד">✓</button>' +
           (p.bd && p.bd.length ? '<button class="btn-round btn-bd" data-act="bd" aria-label="פירוק המילים" aria-expanded="false">💡</button>' : '') +
@@ -936,7 +946,7 @@
     if (id == null) return;
     restorePhrase(id);
     // Come back to the restored phrase in the mode it was deleted from.
-    if (current === 'learn') state.learnPos = id;
+    if (current === 'learn') { state.learnPosBy[themeKey()] = id; state.learnPos = id; }
     else if (current === 'hf') state.hfPos[poolKey()] = id;
     else if (current === 'silent') state.slPos[poolKey()] = id;
     save();
@@ -958,7 +968,7 @@
         '<span class="item-num">' + p.cat + ' · משפט ' + p.rank + '</span>' +
         '<span class="item-he"></span><span class="item-tr"></span>' +
         '<span class="item-btns">' +
-          '<button class="btn-round" data-act="play" aria-label="השמע">' + SPEAKER_SVG + '</button>' +
+          '<button class="btn-round" data-act="play" aria-label="השמעה">' + SPEAKER_SVG + '</button>' +
           '<button class="btn-restore" data-act="restore">↩ החזר</button>' +
         '</span>';
       fillCard(li.querySelector('.item-he'), li.querySelector('.item-tr'), p);
