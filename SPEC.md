@@ -62,6 +62,11 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
   שדה, בית); a phrase's `cat` is its theme. A chip row "הכל + themes" on Learn,
   hands-free and silent filters practice (default הכל, works with the other
   options). Home shows learned/total per theme; tapping one opens Learn on it.
+- **"לפי חשיבות"** (owner, 2026-11-30) replaces "הכל" as the first theme chip, in
+  amber: every phrase ordered by how likely it is to be used, ignoring ease
+  (`IMPORTANCE` in data.js). Control commands, then car checks, then search and
+  questioning pressure, then field, house, medical, and friendly phrases last.
+  Approved by the owner as listed.
 - **💡 Word breakdown** under each phrase in Learn and the list (`bd`).
 - **🗑 Recycle bin:** in every mode and the list. A binned phrase (too easy, not
   relevant) disappears everywhere. A "סל מחזור" row on home lists binned phrases
