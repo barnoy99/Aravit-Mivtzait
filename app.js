@@ -29,6 +29,7 @@
       v: 1, updatedAt: 0, name: '',
       learned: {},          // 'p<id>' → timestamp
       star: {},             // 'p<id>' → timestamp
+      bin: {},              // 'p<id>' → timestamp: in the recycle bin, hidden everywhere else
       learnPos: 0,          // id of the card Learn is on
       pool: 'new',          // hands-free + silent: 'new' | 'learned' | 'all'
       starOnly: false,
@@ -44,7 +45,7 @@
     var d = defaults();
     s = s || {};
     for (var k in d) if (s[k] === undefined || s[k] === null) s[k] = d[k];
-    ['learned', 'star', 'hfPos', 'slPos'].forEach(function (k) {
+    ['learned', 'star', 'bin', 'hfPos', 'slPos'].forEach(function (k) {
       if (typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {};
     });
     if (!PACE[s.pace]) s.pace = 3;
@@ -123,9 +124,17 @@
     save();
     return isStar(id);
   }
+  function isBinned(id) { return !!state.bin[pk(id)]; }
+  function setBinned(id, on) {
+    if (on) state.bin[pk(id)] = Date.now(); else delete state.bin[pk(id)];
+    save();
+  }
+  // Every phrase not in the recycle bin, in rank order.
+  function active() { return PHRASES.filter(function (p) { return !isBinned(p.id); }); }
+
   function poolKey() { return state.pool + (state.starOnly ? '*' : ''); }
   function poolList() {
-    return PHRASES.filter(function (p) {
+    return active().filter(function (p) {
       if (state.starOnly && !isStar(p.id)) return false;
       if (state.pool === 'new') return !isLearned(p.id);
       if (state.pool === 'learned') return isLearned(p.id);
@@ -245,16 +254,26 @@
     waiting.push(entry);
   }
   // The Arabic: the owner's recording if there is one, else the voice reads `say`.
+  // Recorded file first (owner's recording, else audio/<id>.mp3 in the chosen
+  // voice); if it can't play, fall back to the phone's Arabic voice.
+  function audioUrl(p) { return p.audio || ('audio/' + p.id + '.mp3?v=' + AUDIO_V); }
   function speakArabic(p, cb) {
     cb = cb || function () {};
-    if (p.audio) {
-      var a = new Audio(p.audio);
-      audioEl = a;
-      a.onended = a.onerror = function () { if (audioEl === a) audioEl = null; cb(); };
-      a.play().catch(function () { cb(); });
-      return;
+    var a = new Audio(audioUrl(p)), done = false;
+    audioEl = a;
+    function finish() { if (done) return; done = true; if (audioEl === a) audioEl = null; cb(); }
+    function fallback() {
+      if (done) return;
+      if (audioEl !== a) { finish(); return; }   // cancelled meanwhile
+      done = true; audioEl = null;
+      speak(p.say || p.ar, 'ar', AR_RATE, cb);
     }
-    speak(p.say || p.ar, 'ar', AR_RATE, cb);
+    a.onended = finish;
+    a.onerror = fallback;
+    a.play().catch(function (e) {
+      // NotAllowedError = autoplay blocked (no fallback would play either); else a load failure.
+      if (e && e.name === 'NotAllowedError') finish(); else fallback();
+    });
   }
 
   var actx = null;
@@ -282,8 +301,8 @@
   function checkVoices() {
     loadVoices();
     if (!voices.length) return;   // not loaded yet: voiceschanged will call again
+    // Arabic comes from recordings (audio/), so only the Hebrew voice is needed.
     var missing = [];
-    if (!pickVoice('ar')) missing.push('ערבית');
     if (!pickVoice('he')) missing.push('עברית');
     var el = $('voice-warning');
     if (!missing.length) { el.classList.add('hidden'); return; }
@@ -296,6 +315,7 @@
   var LEAVE = {};
   function go(name, fromPop) {
     if (LEAVE[current]) LEAVE[current]();
+    hideToast();   // "undo" belongs to the screen the phrase was deleted on
     var screens = document.querySelectorAll('.screen');
     for (var i = 0; i < screens.length; i++) screens[i].classList.add('hidden');
     $('screen-' + name).classList.remove('hidden');
@@ -352,9 +372,12 @@
 
   // ── Home ──────────────────────────────────────────────
   ENTER.home = function () {
-    var total = PHRASES.length;
-    var learned = PHRASES.filter(function (p) { return isLearned(p.id); }).length;
-    var stars = PHRASES.filter(function (p) { return isStar(p.id); }).length;
+    var act = active();
+    var total = act.length;
+    var learned = act.filter(function (p) { return isLearned(p.id); }).length;
+    var stars = act.filter(function (p) { return isStar(p.id); }).length;
+    var binned = PHRASES.length - total;
+    $('count-bin').textContent = binned ? binned + ' משפטים · אפשר להחזיר' : 'ריק';
     $('home-stats').innerHTML = '<span dir="ltr"><b>' + learned + '</b> / ' + total + '</span> נלמדו' +
       '<span class="sep">·</span><b>' + stars + '</b> ⭐';
     var left = total - learned;
@@ -366,7 +389,7 @@
   // ── Learn ─────────────────────────────────────────────
   var learnList = [], learnIdx = 0;
   ENTER.learn = function () {
-    learnList = PHRASES.filter(function (p) { return !isLearned(p.id); });
+    learnList = active().filter(function (p) { return !isLearned(p.id); });
     learnIdx = 0;
     if (state.learnPos) {
       var at = byId[state.learnPos];
@@ -406,12 +429,20 @@
   $('learn-star').addEventListener('click', function () {
     var p = learnList[learnIdx]; if (p) { toggleStar(p.id); setStarBtn(this, p.id); }
   });
-  $('learn-know').addEventListener('click', function () {
-    var p = learnList[learnIdx]; if (!p) return;
-    setLearned(p.id, true);
+  function learnDropCurrent() {
     learnList.splice(learnIdx, 1);
     if (learnIdx >= learnList.length) learnIdx = Math.max(0, learnList.length - 1);
     showLearn();
+  }
+  $('learn-know').addEventListener('click', function () {
+    var p = learnList[learnIdx]; if (!p) return;
+    setLearned(p.id, true);
+    learnDropCurrent();
+  });
+  $('learn-bin').addEventListener('click', function () {
+    var p = learnList[learnIdx]; if (!p) return;
+    binPhrase(p.id);
+    learnDropCurrent();
   });
 
   function setStarBtn(btn, id) {
@@ -473,6 +504,7 @@
     $('hf-empty-text').textContent = empty ? emptyText() : '';
     $('hf-toggle').disabled = empty;
     $('hf-star').disabled = empty;
+    $('hf-bin').disabled = empty;
     hfShow(false);
   }
   function hfShow(reveal) {
@@ -580,6 +612,14 @@
   $('hf-star').addEventListener('click', function () {
     var p = hfList[hfIdx]; if (p) { toggleStar(p.id); setStarBtn(this, p.id); }
   });
+  $('hf-bin').addEventListener('click', function () {
+    var p = hfList[hfIdx]; if (!p) return;
+    binPhrase(p.id);
+    hfList.splice(hfIdx, 1);
+    if (!hfList.length) { hfStop(); hfLoadList(); return; }
+    if (hfIdx >= hfList.length) hfIdx = 0;
+    hfStartPhrase();   // keeps playing if it was playing
+  });
   $('hf-pace').addEventListener('click', function () {
     state.pace = state.pace % 5 + 1; save();
     this.textContent = '⏱ ' + state.pace;
@@ -604,6 +644,7 @@
     $('sl-empty-text').textContent = empty ? emptyText() : '';
     $('sl-advance').disabled = empty;
     $('sl-star').disabled = empty;
+    $('sl-bin').disabled = empty;
     slShow(false);
   }
   function slShow(reveal) {
@@ -642,18 +683,27 @@
   $('sl-star').addEventListener('click', function () {
     var p = slList[slIdx]; if (p) { toggleStar(p.id); setStarBtn(this, p.id); }
   });
+  $('sl-bin').addEventListener('click', function () {
+    var p = slList[slIdx]; if (!p) return;
+    binPhrase(p.id);
+    slList.splice(slIdx, 1);
+    if (!slList.length) { slLoadList(); return; }
+    if (slIdx >= slList.length) slIdx = 0;
+    slShow(false);
+  });
   bindOptions($('sl-options'), function () { slLoadList(); });
 
   // ── List ──────────────────────────────────────────────
   ENTER.list = function () { renderList(); };
   LEAVE.list = function () { cancelSpeech(); };
   var SPEAKER_SVG = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  var BIN_SVG = '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>';
   function renderList() {
     var q = stripNiqqud($('list-search').value.trim());
     var ol = $('list');
     ol.innerHTML = '';
     var shown = 0;
-    PHRASES.forEach(function (p) {
+    active().forEach(function (p) {
       if (q && stripNiqqud(p.he).indexOf(q) < 0 && stripNiqqud(p.tr).indexOf(q) < 0 && String(p.rank) !== q) return;
       shown++;
       var li = document.createElement('li');
@@ -665,6 +715,7 @@
           '<button class="btn-round" data-act="play" aria-label="השמע">' + SPEAKER_SVG + '</button>' +
           '<button class="btn-round btn-star" data-act="star" aria-label="כוכב"></button>' +
           '<button class="btn-round btn-learned" data-act="learned" aria-label="נלמד">✓</button>' +
+          '<button class="btn-round btn-bin" data-act="bin" aria-label="לסל המחזור">' + BIN_SVG + '</button>' +
         '</span>';
       fillCard(li.querySelector('.item-he'), li.querySelector('.item-tr'), p);
       setStarBtn(li.querySelector('[data-act="star"]'), p.id);
@@ -681,8 +732,67 @@
     if (act === 'play') { cancelSpeech(); b.classList.add('playing'); speakArabic(p, function () { b.classList.remove('playing'); }); }
     else if (act === 'star') { toggleStar(p.id); setStarBtn(b, p.id); }
     else if (act === 'learned') { setLearned(p.id, !isLearned(p.id)); b.classList.toggle('on', isLearned(p.id)); }
+    else if (act === 'bin') { cancelSpeech(); binPhrase(p.id); renderList(); }
   });
   $('list-search').addEventListener('input', renderList);
+
+  // ── Recycle bin ───────────────────────────────────────
+  // 🗑 hides a phrase from every mode and the list; the bin screen brings it back.
+  var toastTimer = null, toastId = null;
+  function binPhrase(id) {
+    setBinned(id, true);
+    toastId = id;
+    $('toast-text').textContent = 'המשפט עבר לסל המחזור';
+    $('toast').classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 5000);
+  }
+  function hideToast() { clearTimeout(toastTimer); toastId = null; $('toast').classList.add('hidden'); }
+  $('toast-undo').addEventListener('click', function () {
+    var id = toastId; hideToast();
+    if (id == null) return;
+    restorePhrase(id);
+    // Come back to the restored phrase in the mode it was deleted from.
+    if (current === 'learn') state.learnPos = id;
+    else if (current === 'hf') state.hfPos[poolKey()] = id;
+    else if (current === 'silent') state.slPos[poolKey()] = id;
+    save();
+    refreshScreen();
+  });
+  function restorePhrase(id) { setBinned(id, false); }
+
+  ENTER.bin = function () { renderBin(); };
+  LEAVE.bin = function () { cancelSpeech(); };
+  function renderBin() {
+    var ol = $('bin-list');
+    ol.innerHTML = '';
+    var items = PHRASES.filter(function (p) { return isBinned(p.id); });
+    $('bin-empty').classList.toggle('hidden', items.length > 0);
+    items.forEach(function (p) {
+      var li = document.createElement('li');
+      li.className = 'item';
+      li.innerHTML =
+        '<span class="item-num">' + p.cat + ' · משפט ' + p.rank + '</span>' +
+        '<span class="item-he"></span><span class="item-tr"></span>' +
+        '<span class="item-btns">' +
+          '<button class="btn-round" data-act="play" aria-label="השמע">' + SPEAKER_SVG + '</button>' +
+          '<button class="btn-restore" data-act="restore">↩ החזר</button>' +
+        '</span>';
+      fillCard(li.querySelector('.item-he'), li.querySelector('.item-tr'), p);
+      li._id = p.id;
+      ol.appendChild(li);
+    });
+  }
+  $('bin-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var p = byId[b.closest('.item')._id];
+    if (b.getAttribute('data-act') === 'play') {
+      cancelSpeech(); b.classList.add('playing');
+      speakArabic(p, function () { b.classList.remove('playing'); });
+    } else {
+      cancelSpeech(); restorePhrase(p.id); renderBin();
+    }
+  });
 
   // ── Boot ──────────────────────────────────────────────
   if ('speechSynthesis' in window) {

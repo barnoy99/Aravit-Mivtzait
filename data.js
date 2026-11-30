@@ -11,11 +11,18 @@
      ar    the Arabic in Arabic script: NOT shown, kept as the reference spelling
      say   what the Arabic voice actually reads: Arabic script with vowel marks,
            respelled as pronounced where the voice would get it wrong (ق → ء)
-     audio optional path to the owner's own recording; overrides the voice
+     audio optional path to the owner's own recording. Without it the app plays
+           audio/<id>.mp3, recorded from `say` by tools/make_audio.py in the
+           chosen voice (Microsoft Syrian, ar-SY-LaithNeural). If that file is
+           missing, the phone's own Arabic voice reads `say`.
      cat   category label (shown above the card)
      links word alignment: [[hebrew word indexes], [transliteration word indexes]],
            counted on the space-separated words of `he` and `tr`.
            Tapping either side highlights the other. */
+
+// Bump when files in audio/ are re-recorded, so phones fetch the new ones.
+var AUDIO_V = 1;
+
 var PHRASES = [
   { id: 1, cat: 'שליטה',
     he: 'ידיים למעלה!', tr: 'אִרְפַע אִידֵיכּ',

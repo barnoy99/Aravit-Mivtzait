@@ -1,16 +1,21 @@
 /* Service worker: offline support.
    IMPORTANT: on every asset change bump CACHE_VERSION here, the file's ?v=N in
    index.html, and the same URL in SHELL below. */
-var CACHE_VERSION = 'v4';
+var CACHE_VERSION = 'v5';
 var CACHE_NAME = 'arabic-' + CACHE_VERSION;
+
+// data.js is loaded here too, so every phrase's recording is cached at install
+// and the app speaks Arabic offline in the field.
+var DATA_JS = 'data.js?v=5';
+importScripts(DATA_JS);
 
 var SHELL = [
   './',
   'index.html',
-  'style.css?v=2',
+  'style.css?v=3',
   'firebase-config.js?v=1',
-  'data.js?v=4',
-  'app.js?v=2',
+  DATA_JS,
+  'app.js?v=3',
   'manifest.json',
   'icon-192.png',
   'icon-512.png'
@@ -22,8 +27,14 @@ var RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.c
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
-    caches.open(CACHE_NAME).then(function (cache) { return cache.addAll(SHELL); })
-      .then(function () { return self.skipWaiting(); })
+    caches.open(CACHE_NAME).then(function (cache) {
+      return cache.addAll(SHELL).then(function () {
+        // Recordings one by one: a missing file must not break the install.
+        return Promise.all(PHRASES.map(function (p) {
+          return cache.add(p.audio || ('audio/' + p.id + '.mp3?v=' + AUDIO_V)).catch(function () {});
+        }));
+      });
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 

@@ -35,13 +35,19 @@ Read before changing anything:
 - Masculine forms only. Every new Arabic phrase needs the owner's approval.
 - `links` index the space-separated words of `he` and `tr`. Recheck them
   whenever either string changes.
-- When the Arabic voice gets a phrase wrong, respell `say` as pronounced first,
-  e.g. ق → ء. If that fails, ask the owner to record it into `audio/`.
+- **Arabic audio is pre-recorded**, not the phone's voice: `audio/<id>.mp3`,
+  made from `say` by `tools/make_audio.py` in Microsoft's Syrian male voice
+  (`ar-SY-LaithNeural`, the owner's pick). After adding or changing a phrase,
+  run the tool (pass ids to re-record), then bump `AUDIO_V` in `data.js`.
+  `sw.js` loads `data.js` and precaches every recording for offline use.
+  The phone's Arabic voice is only a fallback when a file is missing.
+- When a recording sounds wrong, respell `say` as pronounced first, e.g.
+  ق → ء, and re-record. If that fails, ask the owner to record it and set `audio`.
 
 ## Cache-busting (every asset change)
 
 1. Bump that file's `?v=N` in `index.html`.
-2. Update the same URL in `SHELL` in `sw.js`.
+2. Update the same URL in `SHELL` in `sw.js` (for `data.js`, it's `DATA_JS`).
 3. Bump `CACHE_VERSION` in `sw.js`.
 
 ## Running and testing

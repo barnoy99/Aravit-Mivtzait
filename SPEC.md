@@ -36,9 +36,13 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
 
 ## Audio
 
-- Built-in phone voices: Hebrew for the prompt, Arabic for the answer.
-- Phrases the built-in Arabic voice gets wrong are flagged to the owner, who
-  records them personally. A recording overrides the voice for that phrase.
+- Hebrew prompt: the phone's own Hebrew voice.
+- Arabic answer: **pre-recorded files** in Microsoft's **Syrian** male voice
+  (ar-SY-LaithNeural). The owner picked it on 2026-11-30 after comparing
+  Google Translate (female only) and Microsoft's Jordanian, Syrian and Lebanese
+  voices on all 55 phrases. The phone's built-in Arabic voice was "awful".
+- Phrases the recording gets wrong are flagged to the owner, who records them
+  personally. The owner's recording overrides the file for that phrase.
 
 ## Modes and options
 
@@ -51,6 +55,9 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
   No sound.
 - **Pool switch** for hands-free and silent: New / Learned / All.
 - **⭐ Keep:** star any phrase. Every mode has a "⭐ only" toggle.
+- **🗑 Recycle bin:** in every mode and the list. A binned phrase (too easy, not
+  relevant) disappears everywhere. A "סל מחזור" row on home lists binned phrases
+  with ↩ restore. No confirmation: a 5-second "בטל" undo bar instead.
 - **Options copied from Le Français en Débat:** number of repeats **1×–5×** and
   pace **⏱ 1–5**, the time left to repeat (1 slow, 5 fast).
 - Progress means **new → learned**, plus stars. Home shows e.g. "12 / 55".
