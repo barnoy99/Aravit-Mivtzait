@@ -209,6 +209,26 @@
       ul.appendChild(li);
     });
   }
+  // 💡 button + box pair (hands-free, silent): reset on every new phrase.
+  function resetBd(btn, box, p) {
+    btn.classList.toggle('hidden', !(p && p.bd && p.bd.length));
+    btn.classList.remove('on');
+    btn.setAttribute('aria-expanded', 'false');
+    box.classList.add('hidden');
+  }
+  function bindBd(btn, box, current) {
+    btn.addEventListener('click', function () {
+      var p = current(); if (!p) return;
+      var open = box.classList.contains('hidden');
+      if (open) renderBd(box, p);
+      box.classList.toggle('hidden', !open);
+      btn.classList.toggle('on', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) box.scrollIntoView({ block: 'nearest' });
+    });
+    // The box sits inside the tap-to-pause / tap-to-reveal area: reading it is not a tap.
+    box.addEventListener('click', function (e) { e.stopPropagation(); });
+  }
   function clearHl(el) {
     var ws = el.querySelectorAll('.w.hl');
     for (var i = 0; i < ws.length; i++) ws[i].classList.remove('hl');
@@ -637,6 +657,8 @@
     $('hf-toggle').disabled = empty;
     $('hf-star').disabled = empty;
     $('hf-bin').disabled = empty;
+    $('hf-bd').disabled = empty;
+    if (empty) $('hf-bd-box').classList.add('hidden');
     hfShow(false);
   }
   function hfShow(reveal) {
@@ -650,6 +672,7 @@
     fillCard($('hf-he'), $('hf-tr'), p);
     $('hf-tr').style.visibility = reveal ? 'visible' : 'hidden';
     setStarBtn($('hf-star'), p.id);
+    resetBd($('hf-bd'), $('hf-bd-box'), p);
     state.hfPos[poolKey()] = p.id; save();
     if (!hfRunning) setCaption('');
   }
@@ -744,6 +767,7 @@
   $('hf-star').addEventListener('click', function () {
     var p = hfList[hfIdx]; if (p) { toggleStar(p.id); setStarBtn(this, p.id); }
   });
+  bindBd($('hf-bd'), $('hf-bd-box'), function () { return hfList[hfIdx]; });
   $('hf-bin').addEventListener('click', function () {
     var p = hfList[hfIdx]; if (!p) return;
     binPhrase(p.id);
@@ -779,6 +803,8 @@
     $('sl-advance').disabled = empty;
     $('sl-star').disabled = empty;
     $('sl-bin').disabled = empty;
+    $('sl-bd').disabled = empty;
+    if (empty) $('sl-bd-box').classList.add('hidden');
     slShow(false);
   }
   function slShow(reveal) {
@@ -793,6 +819,7 @@
     fillCard($('sl-he'), $('sl-tr'), p);
     $('sl-tr').classList.toggle('hidden', !reveal);
     $('sl-hidden').classList.toggle('hidden', reveal);
+    resetBd($('sl-bd'), $('sl-bd-box'), p);
     $('sl-advance').textContent = reveal ? 'הבא' : 'גלה';
     $('sl-hint').textContent = reveal ? 'נגיעה במסך = הכרטיס הבא' : 'נגיעה במסך = גלה את הערבית';
     setStarBtn($('sl-star'), p.id);
@@ -817,6 +844,7 @@
   $('sl-star').addEventListener('click', function () {
     var p = slList[slIdx]; if (p) { toggleStar(p.id); setStarBtn(this, p.id); }
   });
+  bindBd($('sl-bd'), $('sl-bd-box'), function () { return slList[slIdx]; });
   $('sl-bin').addEventListener('click', function () {
     var p = slList[slIdx]; if (!p) return;
     binPhrase(p.id);

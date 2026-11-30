@@ -32,7 +32,8 @@ Read before changing anything:
   - ك → כּ, even at the end of a word, never ך
   - consonant w → וו
   - tāʾ marbūṭa → ה
-  - خ → ח', ج → ג', غ → ע'
+  - خ → ח', ج → ג', غ → ע'. **Vowel marks go on the letter, before the
+    geresh** (`גְ'`, not `ג'ְ`): a mark on the apostrophe shows as a box on Android.
   - b → בּ, always with a dagesh, so it isn't read as v
   - doubling (shadda) → **every** doubled letter gets a `+` before it
     (`וַ+קִּף`, `קַ+רִב`) and the app renders it bold (`appendTr` in `app.js`);

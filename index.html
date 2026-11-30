@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600;700&family=Noto+Serif+Hebrew:wght@500;600;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div id="app">
@@ -96,9 +96,9 @@
     <header class="bar-top">
       <button class="btn-back" data-go="home">→ בית</button>
       <div class="nav-group">
-        <button id="learn-prev" class="btn-nav" aria-label="הקודם">⏵</button>
+        <button id="learn-prev" class="btn-nav" aria-label="הקודם"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         <span id="learn-counter" class="counter"></span>
-        <button id="learn-next" class="btn-nav" aria-label="הבא">⏴</button>
+        <button id="learn-next" class="btn-nav" aria-label="הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       </div>
     </header>
     <div id="learn-themes" class="themes" role="group" aria-label="נושא"></div>
@@ -137,9 +137,9 @@
     <header class="bar-top">
       <button class="btn-back" data-go="home">→ בית</button>
       <div class="nav-group">
-        <button id="hf-prev" class="btn-nav" aria-label="הקודם">⏵</button>
+        <button id="hf-prev" class="btn-nav" aria-label="הקודם"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         <span id="hf-counter" class="counter"></span>
-        <button id="hf-next" class="btn-nav" aria-label="הבא">⏴</button>
+        <button id="hf-next" class="btn-nav" aria-label="הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       </div>
     </header>
     <div id="hf-themes" class="themes" role="group" aria-label="נושא"></div>
@@ -168,12 +168,14 @@
       </div>
       <p id="hf-caption" class="caption"></p>
       <p class="tap-hint">נגיעה במסך = עצירה / המשך</p>
+      <ul id="hf-bd-box" class="bd hidden"></ul>
     </div>
     <div id="hf-empty" class="done hidden">
       <p id="hf-empty-text"></p>
     </div>
     <footer class="bar-bottom bar-split">
       <button id="hf-star" class="btn-round btn-star" aria-label="סמן בכוכב">☆</button>
+      <button id="hf-bd" class="btn-round btn-bd" aria-label="פירוק המילים" aria-expanded="false">💡</button>
       <button id="hf-toggle" class="btn-primary">▶ התחל</button>
       <button id="hf-bin" class="btn-round btn-bin" aria-label="לסל המחזור">
         <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>
@@ -186,9 +188,9 @@
     <header class="bar-top">
       <button class="btn-back" data-go="home">→ בית</button>
       <div class="nav-group">
-        <button id="sl-prev" class="btn-nav" aria-label="הקודם">⏵</button>
+        <button id="sl-prev" class="btn-nav" aria-label="הקודם"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         <span id="sl-counter" class="counter"></span>
-        <button id="sl-next" class="btn-nav" aria-label="הבא">⏴</button>
+        <button id="sl-next" class="btn-nav" aria-label="הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       </div>
     </header>
     <div id="sl-themes" class="themes" role="group" aria-label="נושא"></div>
@@ -209,12 +211,14 @@
         <p id="sl-hidden" class="tr-hidden">תגיד בערבית, ואז תיגע לגלות</p>
       </div>
       <p id="sl-hint" class="tap-hint"></p>
+      <ul id="sl-bd-box" class="bd hidden"></ul>
     </div>
     <div id="sl-empty" class="done hidden">
       <p id="sl-empty-text"></p>
     </div>
     <footer class="bar-bottom bar-split">
       <button id="sl-star" class="btn-round btn-star" aria-label="סמן בכוכב">☆</button>
+      <button id="sl-bd" class="btn-round btn-bd" aria-label="פירוק המילים" aria-expanded="false">💡</button>
       <button id="sl-advance" class="btn-primary">גלה</button>
       <button id="sl-bin" class="btn-round btn-bin" aria-label="לסל המחזור">
         <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>
@@ -264,7 +268,7 @@
         <li><b>חדשים / נלמדו / הכל</b>: על אילו משפטים מתרגלים.</li>
         <li><b>⭐</b>: סמן משפטים שאתה רוצה לשמור. <b>⭐ בלבד</b> מתרגל רק אותם.</li>
         <li><b>נושאים</b> (רכב, שליטה, שדה…): בשורה למעלה בכל מצב אפשר לבחור נושא אחד ולתרגל רק אותו, למשל רכב לפני משמרת במחסום. "הכל" = כל המשפטים לפי הסדר. בבית רואים כמה למדת בכל נושא, ונגיעה בנושא פותחת אותו בלמידה.</li>
-        <li><b>💡</b>: פירוק המילים. מראה מה כל מילה בערבית אומרת ואיך המשפט בנוי, למשל ג'ִיבּ = תביא, ג'ִיבּוֹ = תביא אותו. בלמידה וברשימה.</li>
+        <li><b>💡</b>: פירוק המילים. מראה מה כל מילה בערבית אומרת ואיך המשפט בנוי, למשל גִ'יבּ = תביא, גִ'יבּוֹ = תביא אותו. בכל המצבים וברשימה.</li>
         <li><b>🗑</b>: משפט קל מדי או לא רלוונטי? 🗑 מעביר אותו ל<b>סל מחזור</b> והוא לא יופיע יותר. מהבית אפשר להיכנס לסל ולהחזיר אותו.</li>
         <li><b>1×–5×</b>: כמה פעמים לשמוע את הערבית בכל משפט.</li>
         <li><b>⏱ 1–5</b>: כמה זמן יש לך לחזור: 1 = הכי הרבה זמן, 5 = הכי מהיר.</li>
@@ -289,7 +293,7 @@
 </div>
 
 <script src="firebase-config.js?v=1"></script>
-<script src="data.js?v=20"></script>
-<script src="app.js?v=8"></script>
+<script src="data.js?v=21"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
