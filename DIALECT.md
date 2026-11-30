@@ -46,62 +46,103 @@ Hebrew transliteration) must follow this specification.
 - **Negation:** **mish** (مِش) for nouns, adjectives and participles;
   **mā … (-sh)** for verbs (*mā ba'raf* / *mā ba'rafsh*).
 
-## Learned from the owner's corrections (2026-11-29/30)
+## The owner's Arabic: what the corrections show (2026-11-29/30)
 
-Every choice below is the owner's, from reviewing drafts. Treat them as rules;
-when drafting something new, offer these forms first.
+Derived from every correction and choice the owner made on the drafts. These are
+the forms of the owner's dialect; draft new phrases with them first. Each line
+gives the form used, then what it replaced or must not be confused with.
 
-### Words the owner chose (use these)
+### Verbs
 
-| Meaning | Owner's form | Instead of (rejected or replaced) |
+- **Stand / stop / stand up = one verb: وقّف wa''if** (Form II). Used for
+  "stop the car" (وقّف السيارة), "pull over" (وقّف عَ جنب), "stand there",
+  "stand by the wall", "stand in line" (وقّف بالدّور) and "stand up".
+  Not اوقف ū'af, not قوم 'ūm.
+- **Turn off:** اطفي iṭfi (Form I) for the engine; طفّي ṭaffi (Form II) for the
+  light. **Turn on the light:** ضوّي ḍawwi, with الضوّ iḍ-ḍaww (not ولّع النور).
+- **Put:** حطّ ḥuṭṭ. **Don't touch it:** ما تحطّش إيدك عليه ("don't put your hand
+  on it"). لمس is not in the owner's dialect.
+- **Take out:** طلّع ṭalli'. **Put down / lower:** نزّل nazzil (also "put it
+  down": نزّلو). **Raise:** ارفع irfa'. **Get out of the car:** انزل inzal.
+- **Search / check a person:** فحص (بدّي أفحصك afḥaṣak). Not فتّش.
+- **Continue:** كمل Form I (تكملو tkamlu). Not كمّل Form II (tkammlu).
+- **Can:** قدر, with ق said as غ: بتغدر btighdar, بتغدروا btighdaru.
+- **Need:** the participle محتاج miḥtāj ("need a doctor"). بدّك biddak = "want"
+  (بدّك ميّ؟ "want water?"), not "need".
+- **Take (medicine):** بتوخد btōkhod.
+- **Move:** تحرّك (ما تتحرّكش). **Turn around:** لفّ liff (not دور).
+
+### Commands and negation
+
+- **Positive command:** Form I verbs take i-: irfa', inzal, iftaḥ, irja', ilbas.
+  Form II verbs have no prefix: wa''if, nazzil, ṭalli', ḥuṭṭ, sakkir, ḍawwi.
+- **Negative command = mā + you-verb + -sh:** ما تتحرّكش، ما تخافش، ما تحطّش،
+  ما تصوّرش. **Not لا** (لا تتحرّك was rejected).
+- **Short and complete:** "hands up" is ارفع ايديك, without لفوق.
+
+### Pronoun endings
+
+- **your (one man):** -ak after a consonant (اسمك ismak, ايدك īdak, جوابتك
+  jwābtak); -k after a vowel (ابوك abūk, ايديك īdēk).
+- **him / it:** -o (نزّلو nazzlo, جيبو jībo, بتعرفو bti'rfo, وينو wēno).
+- **your (several people):** **-ku**, not -kum: كلّكو kullku, شغلكو shughulku.
+- **me:** -ni (فرجيني farjīni, اسمعني isma'ni, جاوبني jāwibni, اعطيني a'ṭīni).
+
+### Prepositions
+
+- **in = في fi**, contracted with "the": فِالبيت fil-bēt, فِالسيارة fis-sayyāra;
+  and شو في ايدك shū fi īdak ("what's in your hand"). **Not بـ** for "in".
+- **on / to = عَ 'a**, contracted with "the": عالأرض 'al-arḍ, عالسيارة
+  'as-sayyāra, عالجدار 'al-jidār; عَ جنب 'a janb. Before a word without "the":
+  على 'ala (على مهلك).
+- **to (towards) = لَـ la-:** لهون la-hūn, لوين la-wēn, لورا la-wara.
+  **whose = لمين la-mīn.**
+- **from = من min. with = مع ma'a** (معك ma'ak, معنا ma'na).
+
+### Question words and "this"
+
+- **this (m) = هادا hāda**, full form, not هاد hād. **this (f) = هاي hāy**
+  (هاي السيارة، هاي الشنطة).
+- شو shū (what) · مين mīn (who) · وين wēn (where) · لوين la-wēn (where to) ·
+  من وين min wēn (where from) · إيمتى ēmta (when) · لإيمتى la-ēmta (until
+  when) · من إيمتى min ēmta (since when) · كيف kīf (how) · قدّيش 'addēsh (how
+  much / how old) · كم kam (how many) · من أيّ بلد min ayy balad (which village).
+
+### Words
+
+| Meaning | Owner's word | Not |
 |---|---|---|
-| don't move | **mā titḥarrakish** (ما تتحرّكش), mā…-sh | lā titḥarrak, wala ḥarake |
-| engine | **il-mōtōr** (الموتور) | il-māṭōr |
-| turn around | **liff** (لفّ) | dūr, liff la-wara |
-| hands up | **irfa' īdēk** (ارفع ايديك), no "up" word | irfa' īdēk la-fō' |
-| turn off (engine) | **iṭfi** (اطفي) | ṭaffi |
-| turn on / off (light) | **ḍawwi iḍ-ḍaww / ṭaffi iḍ-ḍaww** (ضوّي/طفّي الضوّ), the owner's own | walli' in-nūr |
-| stand up | **wa''if** (وقّف) | 'ūm (قوم) |
-| stand in line | **wa''if bid-dōr** (وقّف بالدّور) | ū'af bid-dōr (اوقف) |
-| Hebrew (language) | **'ibrāni** (عبراني) | 'ibri |
-| sick | **marīḍ** (مريض) | 'ayyān |
-| need (a doctor) | **miḥtāj** (محتاج) | biddak ("you want") |
-| medicine (do you take) | **dawa** (دوا) | adwiye (kept only in "bring all the medicines") |
-| you all (suffix) | **-ku**: kullku (كلّكو), shughulku | -kum (كلّكم) |
-| this | **hāda** (هادا): shū hāda, mīn hāda | hād (هاد) |
-| pockets | **jwābtak** (جوابتك) | jyābak (جيابك) |
-| empty your pockets | **ṭalli' kull shī min jwābtak**, the owner's own | faḍḍi jyābak |
-| search / check you | **afḥaṣak** (أفحصك) | afattshak (أفتّشك) |
-| in the house / car | **fi** contracted with the article: **fil-bēt**, **fis-sayyāra** | bil-bēt, bis-sayyāra |
-| don't touch it | **mā tḥuṭṭish īdak 'alē** (don't put your hand on it) | mā tilmasūsh: the owner doesn't know لمس |
-| can (قدر) | **btighdar**, ق said as غ (see Pronunciation) | bti'dar |
-| continue (you pl.) | **tkamlu** (form I, no doubled m) | tkammlu |
+| Hebrew (language) | عبراني 'ibrāni | عبري 'ibri |
+| sick | مريض marīḍ | عيّان 'ayyān |
+| medicine | دوا dawa; أدوية adwiye only for "all the medicines" | |
+| pocket(s) | جوابتك jwābtak | جيابك jyābak |
+| everything | كل شي kull shī | |
+| engine | الموتور il-mōtōr | الماطور il-māṭōr |
+| light | الضوّ iḍ-ḍaww (with ضوّي / طفّي) | النور in-nūr (with ولّع) |
+| ID | الهويّة il-hawiyye | |
+| car | السيارة is-sayyāra | |
+| bag | الشنطة ish-shanṭa | |
+| shirt | البلوزة il-blūze | قميص |
+| window | الشبّاك ish-shubbāk | |
+| trunk / hood | الصندوق iṣ-ṣandū' / الكبّوت il-kabbūt | |
+| steering wheel | الستيرنج (said with g) | |
+| the separation wall / a house wall | الجدار il-jidār / الحيط il-ḥēṭ | |
+| road | الشارع ish-shāri' | |
+| village | بلد balad | |
+| work (noun) | شغل shughul | |
+| doctor | دكتور daktōr | |
+| water | ميّ mayy | |
+| place (your place) | محلّك maḥallak | |
+| something / someone | إشي ishi / حدا ḥada | |
+| line, queue | الدّور id-dōr | |
 
-### Patterns behind those choices
+### Sounds
 
-- **Everyday verbs over rarer ones.** The owner rejected لمس because they don't
-  know it, and kept حطّ / طلّع / نزّل / وقّف, which soldiers meet again and
-  again. Prefer the verb a soldier already learned elsewhere in the list.
-- **The owner's own phrasing wins.** When the owner writes a phrase themselves
-  (ضوّي الضوّ, طلّع كل شي من جوابتك), use it as given, even where it differs
-  from an earlier choice (طفّي for the light vs اطفي for the engine).
-- **Full, slightly longer forms where they help clarity:** hāda, not hād.
-- **Concrete, physical wording for commands:** "put it down on the ground"
-  (نزّلو عالأرض) rather than an abstract "leave it"; "stay where you are"
-  rather than a negative "don't come closer".
-- **Galilee forms:** inti for "you", -ku for "your (pl.)", fi + article
-  contracted, issa, hūn.
-- **Fewer, sharper phrases.** Removed by the owner: עצור!, תשכב על הבטן,
-  עצור או שאני יורה, תדבר לאט, תחזור על זה, תודה, בוקר טוב, אל תרוץ, תרד על
-  הברכיים, שקט!, יש לך נשק?, תוריד את הנעליים, תתרחק מהגדר, יש לך אישור?, ראית
-  מישהו עובר כאן?. Avoid escalation, filler politeness, and near-duplicates.
-
-### Still to ask the owner (inconsistent with the patterns above)
-
-- "stand there" and "stand by the wall" still use **ū'af** (اوقف), while the owner
-  changed "stand up" and "stand in line" to **wa''if**. Switch these too?
-- "is there a weapon in the car" still says **bis-sayyāra**; the owner changed two
-  others to **fi**. Same here? And "what's in your hand": **fi b-īdak** or **fi īdak**?
+- ق is a glottal stop everywhere (وقّف wa''if, فوق fō', صندوق ṣandū'), except in
+  قدر, where it is غ (btighdar).
+- ذ is d: هادا hāda.
+- Participles carry a lot of meaning: رايح rāyiḥ (going), جاي jāy (coming),
+  فاهم fāhim (understand), سايق sāyi' (driving), محتاج miḥtāj (need).
 
 ## Transliteration (owner's rules)
 
