@@ -36,8 +36,9 @@ Read before changing anything:
   - b → בּ, always with a dagesh, so it isn't read as v
   - doubling (shadda) → **every** doubled letter gets a `+` before it
     (`וַ+קִּף`, `קַ+רִב`) and the app renders it bold (`appendTr` in `app.js`);
-    the owner's rule, 2026-11-30: bold = hold the letter longer. Keep the
-    dagesh too where it shows (not on ר ח ע א ה; on פ it would mean p).
+    the owner's rule, 2026-11-30: bold = hold the letter longer. **Except י**:
+    a doubled י keeps only its dagesh, no bold (owner). Keep the dagesh too
+    where it shows (not on ר ח ע א ה; on פ it would mean p).
 - Masculine forms only. Every new Arabic phrase needs the owner's approval.
 - `links` index the space-separated words of `he` and `tr`. Recheck them
   whenever either string changes.
