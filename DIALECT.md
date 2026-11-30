@@ -63,16 +63,6 @@ Hebrew transliteration) must follow this specification.
 - **turn the light on / off:** ضوّي / طفّي الضوّ **ḍawwi / ṭaffi iḍ-ḍaww**.
 - **turn around:** لفّ **liff**, or دير ضهرك **dīr ḍahrak** ("turn your back").
 
-### How to propose new Arabic to the owner
-
-For every drafted phrase, show:
-1. **Arabic script with full tashkīl** (shadda, sukun and short vowels placed
-   carefully).
-2. **English transliteration** with long-vowel macrons (ā ī ū ē ō) and ' ḥ kh ḍ
-   ṭ ṣ ẓ.
-3. **The Hebrew transliteration** the app will show (`tr`), following the
-   transliteration rules below.
-
 ## The owner's Arabic: what the corrections show (2026-11-29/30)
 
 Derived from every correction and choice the owner made on the drafts. These are
