@@ -48,6 +48,10 @@ Read before changing anything:
   run the tool (pass ids to re-record), then bump `AUDIO_V` in `data.js`.
   `sw.js` loads `data.js` and precaches every recording for offline use.
   The phone's Arabic voice is only a fallback when a file is missing.
+- **iPhone (Safari):** all recordings play through one shared `<audio>` player
+  that the first tap unlocks (`unlockAudio` in `app.js`), so hands-free can play
+  from timers. `sw.js` answers `Range` requests with 206 slices of the cached
+  file, which Safari needs for audio. Untested on a real iPhone so far.
 - When a recording sounds wrong, respell `say` as pronounced first, e.g.
   ق → ء, and re-record. If that fails, ask the owner to record it and set `audio`.
 

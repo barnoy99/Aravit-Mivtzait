@@ -279,33 +279,63 @@
     }, lead);
     waiting.push(entry);
   }
-  // The Arabic: the owner's recording if there is one, else the voice reads `say`.
-  // Recorded file first (owner's recording, else audio/<id>.mp3 in the chosen
-  // voice); if it can't play, fall back to the phone's Arabic voice.
+  // The Arabic: recorded file first (owner's recording, else audio/<id>.mp3 in the
+  // chosen voice); if it can't play, fall back to the phone's Arabic voice.
+  // iPhone: one shared <audio> player, unlocked by the first tap (see unlockAudio),
+  // because Safari blocks a new player started from a timer, as in hands-free.
   function audioUrl(p) { return p.audio || ('audio/' + p.id + '.mp3?v=' + AUDIO_V); }
+  var player = new Audio();
+  player.preload = 'auto';
+  var playToken = 0;
   function speakArabic(p, cb) {
     cb = cb || function () {};
-    var a = new Audio(audioUrl(p)), done = false;
-    audioEl = a;
-    function finish() { if (done) return; done = true; if (audioEl === a) audioEl = null; cb(); }
+    var my = ++playToken, done = false;
+    audioEl = player;
+    function finish() { if (done) return; done = true; if (my === playToken && audioEl === player) audioEl = null; cb(); }
     function fallback() {
       if (done) return;
-      if (audioEl !== a) { finish(); return; }   // cancelled meanwhile
+      if (my !== playToken || audioEl !== player) { finish(); return; }   // cancelled or replaced
       done = true; audioEl = null;
       speak(p.say || p.ar, 'ar', AR_RATE, cb);
     }
-    a.onended = finish;
-    a.onerror = fallback;
-    a.play().catch(function (e) {
-      // NotAllowedError = autoplay blocked (no fallback would play either); else a load failure.
-      if (e && e.name === 'NotAllowedError') finish(); else fallback();
+    player.onended = function () { if (my === playToken) finish(); };
+    player.onerror = function () { if (my === playToken) fallback(); };
+    player.src = audioUrl(p);
+    var pr = player.play();
+    if (pr && pr.catch) pr.catch(function (e) {
+      // NotAllowedError = autoplay blocked; AbortError = paused/replaced; else a load failure.
+      if (e && (e.name === 'NotAllowedError' || e.name === 'AbortError')) finish(); else fallback();
     });
   }
+
+  // First tap anywhere unlocks sound for the rest of the session (iPhone Safari):
+  // a silent clip on the shared player, an empty utterance, and the beep's AudioContext.
+  var SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+  var audioUnlocked = false;
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    try { if (!player.src) { player.src = SILENT; var pr = player.play(); if (pr && pr.catch) pr.catch(function () {}); } } catch (e) {}
+    try {
+      if ('speechSynthesis' in window) {
+        var u = new SpeechSynthesisUtterance(' ');
+        u.volume = 0;
+        speechSynthesis.speak(u);
+      }
+    } catch (e) {}
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+    } catch (e) {}
+  }
+  document.addEventListener('touchend', unlockAudio, true);
+  document.addEventListener('click', unlockAudio, true);
 
   var actx = null;
   function beep(cb) {
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
       var o = actx.createOscillator(), g = actx.createGain();
       o.frequency.value = 880; g.gain.value = 0.06;
       o.connect(g); g.connect(actx.destination);
