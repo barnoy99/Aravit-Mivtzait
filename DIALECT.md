@@ -79,10 +79,10 @@ when drafting something new, offer these forms first.
 
 ### Patterns behind those choices
 
-- **Everyday verbs over rarer ones.** The owner rejected لمس because he doesn't
+- **Everyday verbs over rarer ones.** The owner rejected لمس because they don't
   know it, and kept حطّ / طلّع / نزّل / وقّف, which soldiers meet again and
   again. Prefer the verb a soldier already learned elsewhere in the list.
-- **The owner's own phrasing wins.** When he writes a phrase himself
+- **The owner's own phrasing wins.** When the owner writes a phrase themselves
   (ضوّي الضوّ, طلّع كل شي من جوابتك), use it as given, even where it differs
   from an earlier choice (طفّي for the light vs اطفي for the engine).
 - **Full, slightly longer forms where they help clarity:** hāda, not hād.
@@ -98,9 +98,9 @@ when drafting something new, offer these forms first.
 
 ### Still to ask the owner (inconsistent with the patterns above)
 
-- "stand there" and "stand by the wall" still use **ū'af** (اوقف), while he
+- "stand there" and "stand by the wall" still use **ū'af** (اوقف), while the owner
   changed "stand up" and "stand in line" to **wa''if**. Switch these too?
-- "is there a weapon in the car" still says **bis-sayyāra**; he changed two
+- "is there a weapon in the car" still says **bis-sayyāra**; the owner changed two
   others to **fi**. Same here? And "what's in your hand": **fi b-īdak** or **fi īdak**?
 
 ## Transliteration (owner's rules)
