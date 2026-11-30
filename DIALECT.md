@@ -17,6 +17,9 @@ Hebrew transliteration) must follow this specification.
 
 - **ق (qaf)** is a glottal stop `'` (alef): *'ahwe* (coffee), *bti'dar* (you can),
   *twa''i'* (sign). Never a hard q, k or g.
+  - **Exception (owner's dialect):** in the verb قدر (can), ق is said as **غ**:
+    *btighdar*, not *bti'dar*. Transliterated with ע' (בְּתִע'ְדַר), and `say`
+    spells it غ (بْتِغْدَر).
 - **ك (kaf)** is always a hard k: *kalb*, never *chalb*.
 - **Interdentals:**
   - ث becomes **t** (*talāte*, three), or **s** in learned words.
