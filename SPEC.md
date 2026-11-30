@@ -36,7 +36,9 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
 
 ## Audio
 
-- Hebrew prompt: the phone's own Hebrew voice.
+- Hebrew prompt: **pre-recorded** in Microsoft's Hebrew female voice
+  (he-IL-HilaNeural), the owner's pick on 2026-11-30, because the phone's own
+  Hebrew voice sounded poor. The phone's voice is only a fallback.
 - Arabic answer: **pre-recorded files** in Microsoft's **Syrian** male voice
   (ar-SY-LaithNeural). The owner picked it on 2026-11-30 after comparing
   Google Translate (female only) and Microsoft's Jordanian, Syrian and Lebanese

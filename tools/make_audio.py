@@ -1,29 +1,43 @@
-# Record each phrase's `say` text in the app's Arabic voice into audio/<id>.mp3.
-# The owner chose Microsoft's Syrian male voice (ar-SY-LaithNeural), 2026-11-30.
+# Record the app's audio from data.js.
+#   Arabic: each phrase's `say` in Microsoft's Syrian male voice (ar-SY-LaithNeural)
+#           → audio/<id>.mp3   (owner's pick, 2026-11-30)
+#   Hebrew: each phrase's `he` in Microsoft's Hebrew female voice (he-IL-HilaNeural)
+#           → audio/he/<id>.mp3 (owner's pick, 2026-11-30)
 #
 #   python -m venv .venv && .venv\Scripts\pip install edge-tts
-#   .venv\Scripts\python tools\make_audio.py            # only missing files
-#   .venv\Scripts\python tools\make_audio.py 5 43       # re-record these ids
+#   .venv\Scripts\python tools\make_audio.py              # Arabic, only missing files
+#   .venv\Scripts\python tools\make_audio.py 5 43         # Arabic, re-record these ids
+#   .venv\Scripts\python tools\make_audio.py --he         # Hebrew, only missing files
+#   .venv\Scripts\python tools\make_audio.py --he 12      # Hebrew, re-record these ids
 #
-# After recording, bump AUDIO_V in data.js so phones fetch the new files.
+# After re-recording, bump AUDIO_V in data.js so phones fetch the new files.
 import asyncio, os, re, sys
 import edge_tts
 
-VOICE, RATE = 'ar-SY-LaithNeural', '-10%'
+args = sys.argv[1:]
+hebrew = '--he' in args
+redo = {int(a) for a in args if a.isdigit()}
+
+if hebrew:
+    VOICE, RATE, FIELD, SUBDIR = 'he-IL-HilaNeural', '+0%', 'he', os.path.join('audio', 'he')
+else:
+    VOICE, RATE, FIELD, SUBDIR = 'ar-SY-LaithNeural', '-10%', 'say', 'audio'
+
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-out = os.path.join(root, 'audio')
+out = os.path.join(root, SUBDIR)
 os.makedirs(out, exist_ok=True)
 
 src = open(os.path.join(root, 'data.js'), encoding='utf-8').read()
-phrases = [(int(m.group(1)), m.group(2)) for m in re.finditer(r"id: (\d+),.*?say: '([^']*)'", src, re.S)]
-redo = {int(a) for a in sys.argv[1:]}
+phrases = []
+for m in re.finditer(r"\{ id: (\d+),.*?\b" + FIELD + r": '((?:[^'\\]|\\.)*)'", src, re.S):
+    phrases.append((int(m.group(1)), m.group(2).replace("\\'", "'")))
 
 async def main():
-    for pid, say in phrases:
+    for pid, text in phrases:
         path = os.path.join(out, f'{pid}.mp3')
         if os.path.exists(path) and pid not in redo:
             continue
-        await edge_tts.Communicate(say, VOICE, rate=RATE).save(path)
+        await edge_tts.Communicate(text, VOICE, rate=RATE).save(path)
         print('recorded', pid)
 
 asyncio.run(main())

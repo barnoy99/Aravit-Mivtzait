@@ -284,10 +284,13 @@
   // iPhone: one shared <audio> player, unlocked by the first tap (see unlockAudio),
   // because Safari blocks a new player started from a timer, as in hands-free.
   function audioUrl(p) { return p.audio || ('audio/' + p.id + '.mp3?v=' + AUDIO_V); }
+  // The Hebrew prompt is recorded too (Microsoft's Hila voice): audio/he/<id>.mp3.
+  function hebrewUrl(p) { return 'audio/he/' + p.id + '.mp3?v=' + AUDIO_V; }
   var player = new Audio();
   player.preload = 'auto';
   var playToken = 0;
-  function speakArabic(p, cb) {
+  // Play a recording on the shared player; if it can't play, call fallbackSpeak(cb).
+  function playFile(url, fallbackSpeak, cb) {
     cb = cb || function () {};
     var my = ++playToken, done = false;
     audioEl = player;
@@ -296,16 +299,22 @@
       if (done) return;
       if (my !== playToken || audioEl !== player) { finish(); return; }   // cancelled or replaced
       done = true; audioEl = null;
-      speak(p.say || p.ar, 'ar', AR_RATE, cb);
+      fallbackSpeak(cb);
     }
     player.onended = function () { if (my === playToken) finish(); };
     player.onerror = function () { if (my === playToken) fallback(); };
-    player.src = audioUrl(p);
+    player.src = url;
     var pr = player.play();
     if (pr && pr.catch) pr.catch(function (e) {
       // NotAllowedError = autoplay blocked; AbortError = paused/replaced; else a load failure.
       if (e && (e.name === 'NotAllowedError' || e.name === 'AbortError')) finish(); else fallback();
     });
+  }
+  function speakArabic(p, cb) {
+    playFile(audioUrl(p), function (done) { speak(p.say || p.ar, 'ar', AR_RATE, done); }, cb);
+  }
+  function speakHebrew(p, cb) {
+    playFile(hebrewUrl(p), function (done) { speak(p.he, 'he', HE_RATE, done); }, cb);
   }
 
   // First tap anywhere unlocks sound for the rest of the session (iPhone Safari):
@@ -357,9 +366,9 @@
   function checkVoices() {
     loadVoices();
     if (!voices.length) return;   // not loaded yet: voiceschanged will call again
-    // Arabic comes from recordings (audio/), so only the Hebrew voice is needed.
+    // Both languages come from recordings (audio/, audio/he/); the phone's voices
+    // are only a fallback, so nothing needs installing.
     var missing = [];
-    if (!pickVoice('he')) missing.push('עברית');
     var el = $('voice-warning');
     if (!missing.length) { el.classList.add('hidden'); return; }
     el.innerHTML = '<b>לא נמצא קול ב' + missing.join(' וב') + ' בטלפון.</b> כדי לשמוע: הגדרות ← ניהול כללי ← המרת טקסט לדיבור ← מנוע Google ← הגדרות ← התקנת נתוני קול ← ' + missing.join(' ו') + '.';
@@ -667,7 +676,7 @@
     function next() { if (tok !== hfToken) return; hfStep++; hfRun(); }
     if (st.cap) setCaption(st.cap);
     if (st.t === 'beep') beep(next);
-    else if (st.t === 'he') speak(p.he, 'he', HE_RATE, next);
+    else if (st.t === 'he') speakHebrew(p, next);
     else if (st.t === 'ar') speakArabic(p, function () { if (tok === hfToken) setTimeout(next, 250); });
     else if (st.t === 'wait') hfTimer = setTimeout(next, st.ms);
     else if (st.t === 'reveal') { $('hf-tr').style.visibility = 'visible'; next(); }

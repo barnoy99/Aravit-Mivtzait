@@ -1,7 +1,7 @@
 /* Service worker: offline support.
    IMPORTANT: on every asset change bump CACHE_VERSION here, the file's ?v=N in
    index.html, and the same URL in SHELL below. */
-var CACHE_VERSION = 'v22';
+var CACHE_VERSION = 'v23';
 var CACHE_NAME = 'arabic-' + CACHE_VERSION;
 
 // data.js is loaded here too, so every phrase's recording is cached at install
@@ -15,7 +15,7 @@ var SHELL = [
   'style.css?v=6',
   'firebase-config.js?v=1',
   DATA_JS,
-  'app.js?v=7',
+  'app.js?v=8',
   'manifest.json',
   'icon-192.png',
   'icon-512.png'
@@ -30,9 +30,12 @@ self.addEventListener('install', function (e) {
     caches.open(CACHE_NAME).then(function (cache) {
       return cache.addAll(SHELL).then(function () {
         // Recordings one by one: a missing file must not break the install.
-        return Promise.all(PHRASES.map(function (p) {
-          return cache.add(p.audio || ('audio/' + p.id + '.mp3?v=' + AUDIO_V)).catch(function () {});
-        }));
+        var files = [];
+        PHRASES.forEach(function (p) {
+          files.push(p.audio || ('audio/' + p.id + '.mp3?v=' + AUDIO_V));   // Arabic
+          files.push('audio/he/' + p.id + '.mp3?v=' + AUDIO_V);              // Hebrew prompt
+        });
+        return Promise.all(files.map(function (f) { return cache.add(f).catch(function () {}); }));
       });
     }).then(function () { return self.skipWaiting(); })
   );

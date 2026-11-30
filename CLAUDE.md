@@ -48,6 +48,9 @@ Read before changing anything:
   run the tool (pass ids to re-record), then bump `AUDIO_V` in `data.js`.
   `sw.js` loads `data.js` and precaches every recording for offline use.
   The phone's Arabic voice is only a fallback when a file is missing.
+- **The Hebrew prompt is pre-recorded too**: `audio/he/<id>.mp3` from `he`, in
+  Microsoft's Hebrew female voice (`he-IL-HilaNeural`, owner's pick):
+  `tools/make_audio.py --he [ids]`. Re-record it whenever a phrase's `he` changes.
 - **iPhone (Safari):** all recordings play through one shared `<audio>` player
   that the first tap unlocks (`unlockAudio` in `app.js`), so hands-free can play
   from timers. `sw.js` answers `Range` requests with 206 slices of the cached
