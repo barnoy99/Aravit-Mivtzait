@@ -70,11 +70,11 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
   tasks, each with its own phrase list that works like a theme in every mode
   (Learn, hands-free, silent, ⭐). `TASKS` in data.js, in stage order; home shows
   them in their own row and colour, the chip row puts them right after "לפי
-  חשיבות", and the card names the task and stage. **Built so far: מחסום** (66
-  phrases: 30 existing + 36 new, ids 114–149). Tasks: מחסום (a snap checkpoint on a road),
+  חשיבות", and the card names the task and stage. **Built so far: מחסום** (65
+  phrases: 30 existing + 35 new, ids 114–149; 135 dropped) יזומות (75: 36 existing + 39 new, ids 150–188) and סיור מול הגדר (44: 27 existing + 17 new, ids 189–205). Tasks: מחסום (a snap checkpoint on a road),
   יזומות (road block, arresting a wanted man at home, searching for weapons),
-  סיור מול הגדר (farmers and shepherds, people and cars on the patrol road),
-  ליווי מסיק. A task reuses existing phrases where they fit, and every new task
+  סיור מול הגדר (farmers and shepherds, people and cars on the patrol road).
+  ליווי מסיק was dropped (owner, 2026-12-01: not relevant to the unit). A task reuses existing phrases where they fit, and every new task
   phrase also joins the main list under a fitting theme and in the importance
   order. The owner picks each task's phrases on a review page with ✓ / ✗.
 - **Learning:** a card with Hebrew and Arabic. The **"I know it"** button marks

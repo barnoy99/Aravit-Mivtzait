@@ -5,13 +5,14 @@
 #
 #   .venv\Scripts\python tools\draft_page.py NEXT-CHECKPOINT.md <outdir>          # record missing
 #   .venv\Scripts\python tools\draft_page.py NEXT-CHECKPOINT.md <outdir> 5 12     # re-record rows
+#   python tools/draft_page.py NEXT-RAID.md <outdir> --no-audio   # text only (no voice service)
 #
 # Table rows: | # | stage | he | tr | ar | say | bd (lines split by ‖) |
 import asyncio, base64, html, json, os, re, sys
-import edge_tts
 
 md, outdir = sys.argv[1], sys.argv[2]
-redo = set(sys.argv[3:])
+no_audio = '--no-audio' in sys.argv
+redo = {a for a in sys.argv[3:] if not a.startswith('--')}
 title = open(md, encoding='utf-8').readline().lstrip('# ').strip()
 rows = []
 for line in open(md, encoding='utf-8'):
@@ -26,15 +27,18 @@ adir = os.path.join(outdir, 'audio')
 os.makedirs(adir, exist_ok=True)
 
 async def record():
+    import edge_tts
     for r in rows:
         p = os.path.join(adir, r['n'] + '.mp3')
         if os.path.exists(p) and r['n'] not in redo:
             continue
         await edge_tts.Communicate(r['say'], 'ar-SY-LaithNeural', rate='-10%').save(p)
         print('recorded', r['n'])
-asyncio.run(record())
-
-audio = {r['n']: base64.b64encode(open(os.path.join(adir, r['n'] + '.mp3'), 'rb').read()).decode() for r in rows}
+if no_audio:
+    audio = {}
+else:
+    asyncio.run(record())
+    audio = {r['n']: base64.b64encode(open(os.path.join(adir, r['n'] + '.mp3'), 'rb').read()).decode() for r in rows}
 json.dump(audio, open(os.path.join(outdir, 'audio.json'), 'w'))
 
 def trh(s):  # '+' before a letter = doubled, bold like the app
@@ -65,5 +69,17 @@ page = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'draft_temp
 key = re.sub(r'\W+', '-', os.path.basename(md).lower())
 page = (page.replace('{{TITLE}}', html.escape(title)).replace('{{NAME}}', html.escape(title.split(':')[0])).replace('{{COUNT}}', str(len(rows)))
             .replace('{{KEY}}', key).replace('{{ROWS}}', ''.join(parts)))
+# "- stage: id phrase · id phrase" lines = existing phrases proposed for the task.
+existing = [l[2:].strip() for l in open(md, encoding='utf-8') if l.startswith('- ') and ':' in l]
+if existing:
+    box = ('<section class="stage"><h2>משפטים קיימים למשימה</h2><p style="padding:0 12px">כבר מאושרים. '
+           'אם אחד מהם לא מתאים, כותבים את המספר שלו בהערה בצ\'אט.</p><ul style="padding:0 28px 12px">' +
+           ''.join(f'<li><b>{html.escape(e.split(":")[0])}</b>: {html.escape(e.split(":", 1)[1].strip())}</li>' for e in existing) +
+           '</ul></section>')
+    page = page.replace('<main><div class="wrap">', '<main><div class="wrap">' + box, 1)
+if no_audio:   # no ▶: the page is for reading the Arabic; recordings come after approval
+    page = page.replace('</style>', '.play, #playall { display: none !important; } li.row { grid-template-columns: 1fr auto !important; } '
+                        '@media (max-width: 480px) { .btns { grid-column: 2 !important; } }</style>', 1)
+    page = page.replace("לוחצים ▶ ושומעים את ליית'. ", 'בלי שמע בשלב הזה: ההקלטות נעשות אחרי האישור. ', 1)
 open(os.path.join(outdir, 'index.html'), 'w', encoding='utf-8').write(page)
 print(len(rows), 'rows ->', outdir)

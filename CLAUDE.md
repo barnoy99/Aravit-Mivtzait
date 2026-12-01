@@ -9,7 +9,8 @@ Read before changing anything:
 - **`SPEC.md`**: every product decision the owner made, such as name+PIN users,
   modes, options and display rules.
 - **`DIALECT.md`**: the dialect rules every Arabic phrase must follow.
-- **`data.js`** has all 105 approved-for-review phrases in rank order, merged
+- **`data.js`** has every phrase in rank order (195 on 2026-12-01, after the
+  owner's full review and the יזומות / סיור tasks; dropped ids are never reused). The first 105 were merged
   2026-11-30 from `NEXT-25.md`, `NEXT-45.md` and `ORDER-V3.md` (kept as history;
   `PHRASES-DRAFT.md` and `ORDER-V2.md` are older). **`data.js` is now the source.**
   `BREAKDOWN.md` is the readable copy of the 💡 breakdowns (`bd`); edit both.
@@ -18,9 +19,10 @@ Read before changing anything:
   a listen page: `.venv\Scripts\python tools\draft_page.py NEXT-<TASK>.md <outdir>`
   (records each row's `say`), published with `audio.json`. The owner's ✗ there
   means "drop the phrase".
-- To give the owner a page to read and hear everything: `python
-  tools/review_page.py . <outdir>` builds it from `data.js` + `audio/`, then
-  publish `<outdir>/index.html` with `audio.json` as an artifact.
+- To give the owner a page to read and hear everything, and mark each phrase
+  ✓ / ✗ / ✎ (copied back to chat): `python tools/review_page.py . <outdir>`
+  builds it from `data.js` + `audio/`, then publish `<outdir>/index.html` with
+  `audio.json` as an artifact.
 
 ## Content (`data.js`)
 

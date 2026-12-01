@@ -2,24 +2,28 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;600;700&family=Noto+Serif+Hebrew:wght@500;600;900&display=swap">
 <style>
-/* Layout: the app's sand/olive palette; one column of phrases in final rank order, a sticky play-all bar on top. */
+/* Layout: the app's sand/olive palette; one column of phrases in final rank order, a sticky play-all bar on top,
+   ✓ / ✗ / ✎ under each phrase, a fixed tally + copy bar at the bottom. */
 :root {
   --bg: #F3F0E6; --surface: #FFFDF7; --ink: #1E2318; --ink-3: #7D8271;
   --line: #DDD8C8; --olive: #3F4E2A; --olive-soft: #E5E9D8; --amber-soft: #F6E8CC; --amber-ink: #7A4E0C; --hl: #F2D98A;
+  --ok: #3E7B3A; --ok-soft: #DCEBD6; --no: #A23B2A; --no-soft: #F3DCD6; --on-olive: #FFFDF7;
   --font: 'Noto Sans Hebrew', 'Segoe UI', Arial, sans-serif;
   --font-tr: 'Noto Serif Hebrew', 'Noto Sans Hebrew', 'David', serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #171A13; --surface: #21261B; --ink: #ECEADF; --ink-3: #9A9E8E;
-  --line: #353B2C; --olive: #B9CB8F; --olive-soft: #2D3524; --amber-soft: #3B2F17; --amber-ink: #F0C878; --hl: #6B5A1E; color-scheme: dark } }
+  --line: #353B2C; --olive: #B9CB8F; --olive-soft: #2D3524; --amber-soft: #3B2F17; --amber-ink: #F0C878; --hl: #6B5A1E;
+  --ok: #8CC57F; --ok-soft: #22351F; --no: #E58B78; --no-soft: #3D231D; --on-olive: #171A13; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #171A13; --surface: #21261B; --ink: #ECEADF; --ink-3: #9A9E8E;
-  --line: #353B2C; --olive: #B9CB8F; --olive-soft: #2D3524; --amber-soft: #3B2F17; --amber-ink: #F0C878; --hl: #6B5A1E; color-scheme: dark }
+  --line: #353B2C; --olive: #B9CB8F; --olive-soft: #2D3524; --amber-soft: #3B2F17; --amber-ink: #F0C878; --hl: #6B5A1E;
+  --ok: #8CC57F; --ok-soft: #22351F; --no: #E58B78; --no-soft: #3D231D; --on-olive: #171A13; color-scheme: dark }
 
 body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; }
 .wrap { max-width: 560px; margin: 0 auto; direction: rtl;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 20px 48px; }
+  padding-block: 20px 130px; }
 h1 { font-size: 1.6rem; color: var(--olive); margin: 0 0 6px; text-wrap: balance; }
 .intro { color: var(--ink-3); margin: 0 0 12px; line-height: 1.5; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
@@ -30,7 +34,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 #status { color: var(--ink-3); font-size: 0.9rem; min-width: 5.5em; font-variant-numeric: tabular-nums; }
 ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
 #list > li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px;
-  display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; scroll-margin-top: 90px; }
+  display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: start; scroll-margin-top: 90px; }
+#list > li.keep { background: var(--ok-soft); } #list > li.drop { background: var(--no-soft); }
 .bd li { padding: 0; }
 #list > li.now { border-color: var(--olive); box-shadow: 0 0 0 2px var(--olive-soft); }
 .txt { min-width: 0; display: grid; gap: 2px; }
@@ -45,18 +50,38 @@ ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
 .bd { list-style: none; margin: 6px 0 2px; padding: 8px 12px; background: var(--amber-soft); border-radius: 10px;
   display: grid; gap: 4px; font-size: 0.95rem; line-height: 1.55; }
 .bd b { font-family: var(--font-tr); font-weight: 600; color: var(--olive); font-size: 1.08em; }
+.btns { grid-column: 2; display: flex; gap: 6px; }
+.btns button { min-width: 48px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-3); font: inherit; font-size: 1.05rem; cursor: pointer; }
+.btns .b-keep[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: var(--on-olive); }
+.btns .b-drop[aria-pressed="true"] { background: var(--no); border-color: var(--no); color: var(--on-olive); }
+.btns .b-note[aria-pressed="true"] { background: var(--amber-soft); border-color: var(--amber-ink); color: var(--amber-ink); }
+.note { grid-column: 1 / -1; }
+.note input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+footer { position: fixed; inset: auto 0 0 0; z-index: 6; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); direction: rtl; }
+footer .in { max-width: 560px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px max(16px, env(safe-area-inset-left, 0px)); }
+.tally { font-variant-numeric: tabular-nums; color: var(--ink-3); display: flex; gap: 14px; }
+.tally .k { color: var(--ok); font-weight: 700; } .tally .d { color: var(--no); font-weight: 700; } .tally .c { color: var(--amber-ink); font-weight: 700; }
+#copy { background: var(--olive); color: var(--bg); border: 0; border-radius: 10px; min-height: 44px; padding: 0 18px; font: inherit; font-weight: 700; cursor: pointer; }
+#out { width: 100%; height: 150px; font: inherit; font-size: 0.85rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
 button:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
 </style>
 
 <div class="wrap">
   <h1>{{COUNT}} המשפטים, בקול הסורי</h1>
   <p class="intro">בדיוק כמו באפליקציה: הסדר, התעתיק, ההקלטה ופירוק המילים (💡). ▶ ליד משפט משמיע אותו; הכפתור למעלה משמיע את כולם ברצף מהמשפט שעל המסך.</p>
+  <p class="intro">לכל משפט: <b>✓</b> מאשר, <b>✗</b> לא מאשר, <b>✎</b> הערה (מילה, הגייה, תעתיק, תרגום, פירוק). הסימונים נשמרים בדפדפן הזה, אפשר לעצור ולחזור. בסוף לוחצים "העתק" ומדביקים לי בצ'אט.</p>
   <div class="bar">
     <button id="play-all" type="button" disabled>טוען הקלטות…</button>
     <span id="status" aria-live="polite"></span>
   </div>
   <ol id="list">{{ITEMS}}</ol>
 </div>
+<footer><div class="in">
+  <div class="tally" id="tally"></div>
+  <button id="copy" type="button">העתק את הסימונים</button>
+  <textarea id="out" hidden readonly aria-label="הטקסט להעתקה"></textarea>
+</div></footer>
 
 <script>
 (function () {
@@ -86,6 +111,50 @@ button:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
     if (running) stop();
     play(b.closest('li').getAttribute('data-id'), b);
   });
+  // Verdicts: S[id] = { s: 'keep' | 'drop' | '', n: note, open: bool }, kept in localStorage.
+  var SKEY = 'arabic-review-all', S = {};
+  try { S = JSON.parse(localStorage.getItem(SKEY) || '{}'); } catch (e) {}
+  function save() { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} }
+  function paint(li) {
+    var st = S[li.getAttribute('data-id')] || {}, open = !!(st.n || st.open), note = li.querySelector('.note');
+    li.classList.toggle('keep', st.s === 'keep'); li.classList.toggle('drop', st.s === 'drop');
+    li.querySelector('.b-keep').setAttribute('aria-pressed', String(st.s === 'keep'));
+    li.querySelector('.b-drop').setAttribute('aria-pressed', String(st.s === 'drop'));
+    li.querySelector('.b-note').setAttribute('aria-pressed', String(open));
+    note.hidden = !open; note.querySelector('input').value = st.n || '';
+  }
+  function tally() {
+    var k = 0, d = 0, c = 0;
+    items.forEach(function (li) { var st = S[li.getAttribute('data-id')] || {}; if (st.s === 'keep') k++; if (st.s === 'drop') d++; if (st.n) c++; });
+    document.getElementById('tally').innerHTML = '<span class="k">✓ ' + k + '</span><span class="d">✗ ' + d + '</span><span class="c">✎ ' + c +
+      '</span><span>לא סומנו ' + (items.length - k - d) + '</span>';
+  }
+  items.forEach(function (li) {
+    var id = li.getAttribute('data-id');
+    function st() { return (S[id] = S[id] || {}); }
+    function set(v) { st().s = st().s === v ? '' : v; save(); paint(li); tally(); }
+    li.querySelector('.b-keep').addEventListener('click', function () { set('keep'); });
+    li.querySelector('.b-drop').addEventListener('click', function () { set('drop'); });
+    li.querySelector('.b-note').addEventListener('click', function () {
+      st().open = !(st().n || st().open); save(); paint(li); if (st().open) li.querySelector('.note input').focus();
+    });
+    li.querySelector('.note input').addEventListener('input', function (e) { st().n = e.target.value; save(); tally(); });
+    paint(li);
+  });
+  tally();
+  document.getElementById('copy').addEventListener('click', function () {
+    var lines = ['כל המשפטים: סימונים'];
+    items.forEach(function (li) {
+      var st = S[li.getAttribute('data-id')] || {}, m = st.s === 'keep' ? '✓' : st.s === 'drop' ? '✗' : '?';
+      lines.push(m + ' ' + li.getAttribute('data-n') + '. ' + li.getAttribute('data-he') + ' [id ' + li.getAttribute('data-id') + ']' + (st.n ? '  ✎ ' + st.n : ''));
+    });
+    var txt = lines.join('\n'), ta = document.getElementById('out'), btn = document.getElementById('copy');
+    function fallback() { ta.hidden = false; ta.value = txt; ta.focus(); ta.select(); btn.textContent = 'מסמנים את הטקסט ומעתיקים'; }
+    try { navigator.clipboard.writeText(txt).then(function () {
+      btn.textContent = 'הועתק ✓ עכשיו להדביק בצ\'אט'; setTimeout(function () { btn.textContent = 'העתק את הסימונים'; }, 3000); }, fallback);
+    } catch (e) { fallback(); }
+  });
+
   playAll.addEventListener('click', function () {
     if (running) { stop(); return; }
     running = true; label();

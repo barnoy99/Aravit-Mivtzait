@@ -86,9 +86,15 @@ gives the form used, then what it replaced or must not be confused with.
 - **Continue:** كمل Form I (تكملو tkamlu). Not كمّل Form II (tkammlu).
 - **Can:** قدر, with ق said as غ: بتغدر btighdar, بتغدروا btighdaru.
 - **Need:** the participle محتاج miḥtāj ("need a doctor"). بدّك biddak = "want"
-  (بدّك ميّ؟ "want water?"), not "need".
+  (بدّك ميّ؟ "want water?"), not "need". But "do you need help?" is بدّك
+  مساعدة؟ (owner, 2026-12-01).
 - **Take (medicine):** بتوخد btōkhod.
 - **Move:** تحرّك (ما تتحرّكش). **Turn around:** لفّ liff (not دور).
+- **Move something / move it aside:** زيح zīḥ (زيحو, زيح السيارة). Prefer it
+  to شيل whenever both fit (owner, 2026-12-01).
+- **"We" in the present / future: mn-** (منكسر الباب mniksir il-bāb, "we'll
+  break the door"), the owner's form, instead of bn-. And "if you don't open":
+  إذا ما تفتح iza mā tiftaḥ (present after إذا).
 
 ### Commands and negation
 
@@ -109,7 +115,8 @@ gives the form used, then what it replaced or must not be confused with.
 ### Prepositions
 
 - **in = في fi**, contracted with "the": فِالبيت fil-bēt, فِالسيارة fis-sayyāra;
-  and شو في ايدك shū fi īdak ("what's in your hand"). **Not بـ** for "in".
+  **Not بـ** for "in", with one exception the owner chose (2026-12-01): "what's
+  in your hand" is شو في بإيدك shū fi b-īdak (في = there is, بـ = in).
 - **on / to = عَ 'a**, contracted with "the": عالأرض 'al-arḍ, عالسيارة
   'as-sayyāra, عالجدار 'al-jidār; عَ جنب 'a janb. Before a word without "the":
   على 'ala (على مهلك).
@@ -152,6 +159,7 @@ gives the form used, then what it replaced or must not be confused with.
 | doctor | دكتور daktōr | |
 | water | ميّ mayy | |
 | place (your place) | محلّك maḥallak | |
+| room | غرفة ghurfe (الغرفة il-ghurfe, غرفتو ghurftu), always (owner, 2026-12-01) | أوضة ōḍa |
 | something / someone | إشي ishi / حدا ḥada | |
 | line, queue | الدّور id-dōr | |
 
