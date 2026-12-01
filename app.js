@@ -1086,17 +1086,17 @@
     });
     sec.groups.forEach(function (g, gi) {
       var box = document.createElement('section');
-      box.className = 'snd-group' + (g.quiz && !sec.quizBy ? ' snd-contrast' : '');
+      box.className = 'snd-group' + (g.quiz && !sec.quizBy && !g.wide ? ' snd-contrast' : '');
       var t = document.createElement('h3'); t.textContent = g.title; box.appendChild(t);
       if (g.text) { var p = document.createElement('p'); p.className = 'snd-text'; p.innerHTML = g.text; box.appendChild(p); }
-      var row = document.createElement('div'); row.className = 'snd-tiles';
+      var row = document.createElement('div'); row.className = 'snd-tiles' + (g.wide ? ' wide' : '');   // wide: one row per item
       g.items.forEach(function (it) { row.appendChild(sndTile(it, 'play')); });
       box.appendChild(row);
-      if (g.quiz && !sec.quizBy) {
+      if ((g.quiz && !sec.quizBy) || g.wide) {
         var seq = document.createElement('button');
         seq.className = 'chip snd-seq';
         seq.setAttribute('data-seq', gi);
-        seq.textContent = '▶ להשוות: אחת אחרי השנייה';
+        seq.textContent = g.wide ? '▶ הכל ברצף' : '▶ להשוות: אחת אחרי השנייה';
         box.appendChild(seq);
       }
       body.appendChild(box);
@@ -1135,6 +1135,8 @@
     var ans = body.querySelector('.snd-answers');
     var fb = body.querySelector('.snd-feedback');
     var byWord = sndSection().quizBy === 'tr';
+    // Answers that are words (אני, אתה…) rather than one letter get a smaller font
+    var byLabel = !byWord && !!sndQuiz && sndQuiz.group.items.some(function (x) { return x.l.length > 2; });
     ans.innerHTML = ''; fb.textContent = ''; fb.className = 'snd-feedback';
     body.querySelector('[data-quiz="again"]').disabled = !sndQuiz;
     body.querySelector('[data-quiz="new"]').textContent = sndQuiz ? '▶ שאלה הבאה' : '▶ שאלה';
@@ -1143,7 +1145,7 @@
     // One answer per item in the group: its letter (הגייה) or its written word (quizBy 'tr').
     sndQuiz.group.items.forEach(function (it) {
       var b = document.createElement('button');
-      b.className = 'snd-answer' + (byWord ? ' by-word' : '');
+      b.className = 'snd-answer' + (byWord ? ' by-word' : byLabel ? ' by-label' : '');
       b.setAttribute('data-answer', ansKey(it));
       if (byWord) appendTr(b, it.tr); else b.textContent = it.l;
       if (sndQuiz.answered) {
@@ -1156,7 +1158,7 @@
     if (sndQuiz.answered) {
       var it = sndQuiz.item, ok = sndQuiz.picked === ansKey(it);
       fb.className = 'snd-feedback ' + (ok ? 'ok' : 'bad');
-      fb.textContent = ok ? '✓ נכון: ' : (byWord ? '✗ שמעת: ' : '✗ זאת הייתה ' + it.l + ': ');
+      fb.textContent = ok ? '✓ נכון: ' : (byWord ? '✗ שמעת: ' : byLabel ? '✗ התשובה: ' + it.l + '. ' : '✗ זאת הייתה ' + it.l + ': ');
       var tr = document.createElement('span'); tr.className = 'snd-fb-tr'; appendTr(tr, it.tr);
       fb.appendChild(tr);
       if (it.he) fb.appendChild(document.createTextNode(' (' + it.he + ')'));
@@ -1192,9 +1194,10 @@
       playSound(sndItem(t.getAttribute('data-k')), function () { t.classList.remove('playing'); });
     } else if (t.hasAttribute('data-seq')) {
       // A, B, (C,) A, B, (C) with a short gap: the contrast heard back to back.
+      // A wide group (a table: אני, אתה, הוא…) plays once, top to bottom.
       sndStop();
       var g = sndSection().groups[+t.getAttribute('data-seq')];
-      var order = g.items.concat(g.items), my = sndSeq, tiles = t.parentNode.querySelectorAll('.snd-tile');
+      var order = g.wide ? g.items : g.items.concat(g.items), my = sndSeq, tiles = t.parentNode.querySelectorAll('.snd-tile');
       t.classList.add('playing');
       (function next(i) {
         if (my !== sndSeq) return;

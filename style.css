@@ -395,7 +395,7 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .snd-q-btns { display: flex; gap: 0.5rem; margin: 0.6rem 0; }
 .snd-q-btns .btn-primary { flex: 1; }
 .snd-q-btns .chip:disabled { opacity: 0.45; }
-.snd-answers { display: flex; gap: 0.5rem; }
+.snd-answers { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .snd-answer {
   flex: 1 1 0; min-height: 64px; font-family: var(--font-tr); font-size: 2rem; font-weight: 700;
   background: var(--surface); border: 2px solid var(--line); border-radius: 12px; color: var(--ink);
@@ -414,6 +414,16 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 /* a vowel sign and its sound, kept together so Hebrew and Latin don't reorder */
 .vw { display: inline-block; white-space: nowrap; margin-inline-end: 0.9rem; }
 .vw b { font-family: var(--font-tr); font-size: 1.25em; color: var(--olive); }
+/* a group as a table: one row per item (badge, word, meaning) */
+.snd-tiles.wide { flex-direction: column; gap: 0.4rem; }
+.snd-tiles.wide .snd-tile { flex: none; flex-direction: row; align-items: center; gap: 0.6rem; min-height: 0; padding: 0.4rem 0.6rem; }
+.snd-tiles.wide .snd-l { flex: none; min-width: 3.2em; text-align: center; }
+.snd-tiles.wide .snd-tr { flex: 1 1 auto; font-size: 1.35rem; text-align: start; }
+.snd-tiles.wide .snd-he { flex: 0 1 auto; min-width: 0; max-width: 36%; margin-inline-start: auto; text-align: end; font-size: 0.8rem; }
+.snd-l { white-space: nowrap; }
+/* answers that are words wrap two to a row */
+.snd-answer.by-word, .snd-answer.by-label { flex: 1 1 40%; }
+.snd-answer.by-label { font-family: inherit; font-size: 1.15rem; min-height: 52px; }
 .snd-answer.by-word { font-size: 1.35rem; font-weight: 600; color: var(--olive); padding: 0.3rem; line-height: 1.4; }
 .snd-answer.by-word .dbl { font-weight: 900; color: var(--ink); }
 .snd-answer.by-word.right { color: var(--ok); }

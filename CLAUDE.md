@@ -71,8 +71,12 @@ Read before changing anything:
   home tile opens `screen-dive`; a chapter renders on `screen-sounds`, which
   also shows הגייה. Recordings in `audio/dive/<k>.mp3`, Laith's voice (owner):
   `tools/make_audio.py --dive [keys]`, then bump `DIVE_V`. `sw.js` precaches
-  them. Built one chapter at a time; the owner approves each chapter's new
-  Arabic before the next (SPEC.md).
+  them. Each item's comment says where its Arabic comes from (`= phrase N`:
+  copy `audio/N.mp3` instead of recording; `from phrase N`; `new`). New Arabic
+  is approved on `python tools/dive_review.py . <outdir> [chapter keys]`,
+  published with `audio.json` like the other review pages. A group with
+  `wide: true` is a table (one row per item); in a letter quiz the badges are
+  the answers, so they differ within a quiz group.
 - **The Hebrew prompt is pre-recorded too**: `audio/he/<id>.mp3` from `he`, in
   Microsoft's Hebrew female voice (`he-IL-HilaNeural`, owner's pick):
   `tools/make_audio.py --he [ids]`. Re-record it whenever a phrase's `he` changes.
