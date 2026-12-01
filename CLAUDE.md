@@ -60,7 +60,9 @@ Read before changing anything:
   The phone's Arabic voice is only a fallback when a file is missing.
 - **The sounds page (הגייה)** is `sounds.js` (sections, tiles, quiz sets) with
   recordings in `audio/sounds/<k>.mp3`: `tools/make_audio.py --sounds [keys]`,
-  then bump `SOUNDS_V`. `sw.js` loads `sounds.js` and precaches them too. Its
+  then bump `SOUNDS_V`. These use the Jordanian voice `ar-JO-TaimNeural` at -35%,
+  not Laith: Laith barely makes ض / ط heavy, so every pair sounded the same
+  (owner's pick, 2026-12-01). `sw.js` loads `sounds.js` and precaches them too. Its
   minimal pairs and bare syllables are new Arabic: the owner approves them.
 - **The Hebrew prompt is pre-recorded too**: `audio/he/<id>.mp3` from `he`, in
   Microsoft's Hebrew female voice (`he-IL-HilaNeural`, owner's pick):

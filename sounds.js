@@ -19,7 +19,7 @@
    bare syllables and the minimal pairs (درب/ضرب, تين/طين, حال/خال) are new. */
 
 // Bump when files in audio/sounds/ are re-recorded.
-var SOUNDS_V = 1;
+var SOUNDS_V = 2;
 
 var SOUNDS = [
   { key: 'd', tab: 'ד · צ\'', title: 'ד, ד\' ו־צ\'',

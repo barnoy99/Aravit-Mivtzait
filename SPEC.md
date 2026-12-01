@@ -57,7 +57,7 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
   speakers merge: ד / ד' (ذ, said ד here) / צ' (ض), ת / ט, ח / ח' / כּ. Each tab
   explains the sound, plays syllables and a minimal pair side by side (and "one
   after the other"), words from the phrases, and a listening quiz. Content in
-  `sounds.js`, recordings in `audio/sounds/` (same Syrian voice).
+  `sounds.js`, recordings in `audio/sounds/` (Jordanian voice ar-JO-TaimNeural, slower: owner, 2026-12-01; Laith made the pairs sound alike).
 - **צלילה לעומק (Dive In, owner, 2026-12-01, not built yet):** one home tile
   replaces הגייה and opens a list of chapters, each entered on its own:
   הגייה (today's page and its three tabs); the article אל and the sun letters

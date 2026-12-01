@@ -23,7 +23,8 @@ sounds = '--sounds' in args
 redo = {a for a in args if not a.startswith('--')}
 
 if sounds:
-    VOICE, RATE, SUBDIR = 'ar-SY-LaithNeural', '-10%', os.path.join('audio', 'sounds')
+    # Jordanian voice, slower: Laith barely makes the heavy letters heavy (owner, 2026-12-01)
+    VOICE, RATE, SUBDIR = 'ar-JO-TaimNeural', '-35%', os.path.join('audio', 'sounds')
 elif hebrew:
     VOICE, RATE, FIELD, SUBDIR = 'he-IL-HilaNeural', '+0%', 'he', os.path.join('audio', 'he')
 else:
