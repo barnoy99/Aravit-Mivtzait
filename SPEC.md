@@ -58,6 +58,25 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
   explains the sound, plays syllables and a minimal pair side by side (and "one
   after the other"), words from the phrases, and a listening quiz. Content in
   `sounds.js`, recordings in `audio/sounds/` (same Syrian voice).
+- **צלילה לעומק (Dive In, owner, 2026-12-01, not built yet):** one home tile
+  replaces הגייה and opens a list of chapters, each entered on its own:
+  הגייה (today's page and its three tabs); the article אל and the sun letters
+  (אַ+סַּיָּארַה, no ל); לאישה ולקבוצה (the same app phrase in masculine,
+  feminine and plural, plus the suffixes ‎-ak / -ik / -kum); עבר, הווה, עתיד
+  (8-10 key verbs in command, present, past and future, for אני, אתה, הוא, אתם,
+  each from an app phrase); שלילה ושאלות; מספרים וזמן. Feminine forms appear
+  only here; the phrases stay masculine.
+- **הכנה למשימה (tasks, owner, 2026-12-01):** a separate set of
+  tasks, each with its own phrase list that works like a theme in every mode
+  (Learn, hands-free, silent, ⭐). `TASKS` in data.js, in stage order; home shows
+  them in their own row and colour, the chip row puts them right after "לפי
+  חשיבות", and the card names the task and stage. **Built so far: מחסום** (66
+  phrases: 30 existing + 36 new, ids 114–149). Tasks: מחסום (a snap checkpoint on a road),
+  יזומות (road block, arresting a wanted man at home, searching for weapons),
+  סיור מול הגדר (farmers and shepherds, people and cars on the patrol road),
+  ליווי מסיק. A task reuses existing phrases where they fit, and every new task
+  phrase also joins the main list under a fitting theme and in the importance
+  order. The owner picks each task's phrases on a review page with ✓ / ✗.
 - **Learning:** a card with Hebrew and Arabic. The **"I know it"** button marks
   a phrase learned. It can be moved back from the list.
 - **Hands-free:** Hebrew first, a gap to try it aloud, then the Arabic ×N.

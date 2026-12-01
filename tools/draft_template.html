@@ -1,0 +1,133 @@
+<title>{{NAME}}</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;700;800&family=Noto+Serif+Hebrew:wght@500;700&display=swap">
+<style>
+/* Layout: the app's sand + olive look; one RTL column of phrase rows grouped by stage,
+   ▶ on the start side, ✓ / ✗ / ✎ on the end side; sticky tally + copy bar at the bottom.
+   Built by tools/draft_page.py from a draft table. */
+:root {
+  --bg: #F3F0E6; --surface: #FFFDF7; --ink: #1E2318; --ink-2: #565C4C; --ink-3: #8A8F7E;
+  --line: #DDD8C8; --olive: #3F4E2A; --olive-soft: #E5E9D8; --amber: #C2841F; --amber-soft: #F6E8CC;
+  --ok: #3E7B3A; --ok-soft: #DCEBD6; --no: #A23B2A; --no-soft: #F3DCD6; --on-olive: #FFFDF7;
+  --font: 'Noto Sans Hebrew', 'Segoe UI', Arial, sans-serif;
+  --font-tr: 'Noto Serif Hebrew', 'Noto Sans Hebrew', 'David', serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #171A13; --surface: #20251B; --ink: #E9E6DA; --ink-2: #B5B5A4; --ink-3: #85887A;
+  --line: #353B2D; --olive: #A9BD84; --olive-soft: #2C3424; --amber: #E0A643; --amber-soft: #3A2F19;
+  --ok: #8CC57F; --ok-soft: #22351F; --no: #E58B78; --no-soft: #3D231D; --on-olive: #171A13; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #171A13; --surface: #20251B; --ink: #E9E6DA; --ink-2: #B5B5A4; --ink-3: #85887A;
+  --line: #353B2D; --olive: #A9BD84; --olive-soft: #2C3424; --amber: #E0A643; --amber-soft: #3A2F19;
+  --ok: #8CC57F; --ok-soft: #22351F; --no: #E58B78; --no-soft: #3D231D; --on-olive: #171A13; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.5; direction: rtl; }
+.wrap { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { padding-block: 28px 4px; }
+h1 { font-size: 1.6rem; font-weight: 800; margin: 0 0 6px; color: var(--olive); text-wrap: balance; }
+header p { margin: 0 0 8px; color: var(--ink-2); max-width: 62ch; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.mini { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 0.9rem; cursor: pointer; }
+main { padding-block: 8px 130px; }
+section.stage { margin-top: 22px; }
+h2 { font-size: 1.1rem; margin: 0 0 8px; color: var(--olive); }
+ul.rows { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+li.row { border-top: 1px solid var(--line); padding: 10px 12px; display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: start; }
+li.row:first-child { border-top: 0; }
+li.row.keep { background: var(--ok-soft); } li.row.drop { background: var(--no-soft); }
+li.row.playing .play { background: var(--amber); border-color: var(--amber); color: var(--on-olive); }
+.play { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--olive); background: var(--surface); color: var(--olive); font-size: 0.95rem; cursor: pointer; margin-top: 2px; }
+.txt { min-width: 0; }
+.he { font-weight: 500; }
+.num { display: inline-block; min-width: 1.8em; color: var(--ink-3); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.tr { font-family: var(--font-tr); color: var(--olive); font-size: 1.4rem; line-height: 1.7; }
+.tr b { font-weight: 800; }
+ul.bd { list-style: none; margin: 2px 0 0; padding: 0; color: var(--ink-2); font-size: 0.88rem; }
+ul.bd b { font-family: var(--font-tr); color: var(--olive); font-weight: 700; }
+.btns { display: flex; gap: 4px; }
+.btns button { width: 36px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-3); font: inherit; cursor: pointer; }
+.btns .b-keep[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: var(--on-olive); }
+.btns .b-drop[aria-pressed="true"] { background: var(--no); border-color: var(--no); color: var(--on-olive); }
+.btns .b-note[aria-pressed="true"] { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.note { grid-column: 1 / -1; }
+.note input { width: 100%; font: inherit; font-size: 0.95rem; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+footer { position: fixed; inset: auto 0 0 0; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 10px; flex-wrap: wrap; }
+.tally { font-variant-numeric: tabular-nums; color: var(--ink-2); display: flex; gap: 14px; }
+.tally .k { color: var(--ok); font-weight: 700; } .tally .d { color: var(--no); font-weight: 700; }
+.copybtn { background: var(--olive); color: var(--on-olive); border: 0; border-radius: 10px; padding: 10px 18px; font: inherit; font-weight: 700; cursor: pointer; }
+#out { width: 100%; height: 150px; font: inherit; font-size: 0.85rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+@media (max-width: 480px) { li.row { grid-template-columns: auto 1fr; } .btns { grid-column: 2; } .tr { font-size: 1.25rem; } }
+</style>
+
+<header><div class="wrap">
+  <h1>{{TITLE}}</h1>
+  <p>{{COUNT}} משפטים. לוחצים ▶ ושומעים את ליית'. <b>✓</b> = הערבית נכונה, <b>✗</b> = לא נכון, <b>✎</b> = מה לתקן (מילה, הגייה, ניסוח). בסוף "העתק" ומדביקים לי בצ'אט. הסימונים נשמרים בדפדפן הזה.</p>
+  <div class="tools"><button class="mini" id="playall" type="button">▶ להשמיע הכל ברצף</button><button class="mini" id="allok" type="button">כל מה שלא סומן ✓</button></div>
+</div></header>
+<main><div class="wrap">{{ROWS}}</div></main>
+<footer><div class="wrap">
+  <div class="tally" id="tally"></div>
+  <button class="copybtn" id="copy" type="button">העתק את הבחירות</button>
+  <textarea id="out" hidden readonly aria-label="הטקסט להעתקה"></textarea>
+</div></footer>
+
+<script>
+const SKEY = 'arabic-draft-{{KEY}}';
+let S = {};
+try { S = JSON.parse(localStorage.getItem(SKEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
+const rows = [...document.querySelectorAll('li.row')];
+let AUDIO = null;
+const audioReady = fetch('audio.json').then(r => r.json()).then(j => AUDIO = j).catch(() => {});
+const player = new Audio();
+let queue = [];
+
+function paint(li) {
+  const st = S[li.dataset.n] || {};
+  li.classList.toggle('keep', st.s === 'keep'); li.classList.toggle('drop', st.s === 'drop');
+  li.querySelector('.b-keep').setAttribute('aria-pressed', String(st.s === 'keep'));
+  li.querySelector('.b-drop').setAttribute('aria-pressed', String(st.s === 'drop'));
+  const note = li.querySelector('.note'), open = !!(st.n || st.open);
+  li.querySelector('.b-note').setAttribute('aria-pressed', String(open));
+  note.hidden = !open; note.querySelector('input').value = st.n || '';
+}
+function tally() {
+  let k = 0, d = 0; rows.forEach(li => { const s = (S[li.dataset.n] || {}).s; if (s === 'keep') k++; if (s === 'drop') d++; });
+  document.getElementById('tally').innerHTML = `<span class="k">✓ ${k}</span><span class="d">✗ ${d}</span><span>פתוחים ${rows.length - k - d}</span>`;
+}
+async function play(li) {
+  await audioReady; if (!AUDIO) return;
+  rows.forEach(r => r.classList.remove('playing')); li.classList.add('playing');
+  player.src = 'data:audio/mpeg;base64,' + AUDIO[li.dataset.n];
+  player.play().catch(() => {});
+}
+player.addEventListener('ended', () => {
+  rows.forEach(r => r.classList.remove('playing'));
+  if (queue.length) { const next = queue.shift(); next.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => play(next), 900); }
+});
+rows.forEach(li => {
+  const n = li.dataset.n, st = () => (S[n] = S[n] || {});
+  li.querySelector('.play').addEventListener('click', () => { queue = []; play(li); });
+  const set = v => { st().s = st().s === v ? '' : v; save(); paint(li); tally(); };
+  li.querySelector('.b-keep').addEventListener('click', () => set('keep'));
+  li.querySelector('.b-drop').addEventListener('click', () => set('drop'));
+  li.querySelector('.b-note').addEventListener('click', () => { st().open = !st().open; save(); paint(li); if (st().open) li.querySelector('.note input').focus(); });
+  li.querySelector('.note input').addEventListener('input', e => { st().n = e.target.value; save(); });
+  paint(li);
+});
+document.getElementById('playall').addEventListener('click', () => { queue = rows.slice(1); play(rows[0]); });
+document.getElementById('allok').addEventListener('click', () => { rows.forEach(li => { const n = li.dataset.n; S[n] = S[n] || {}; if (!S[n].s) S[n].s = 'keep'; paint(li); }); save(); tally(); });
+document.getElementById('copy').addEventListener('click', () => {
+  const lines = [document.querySelector('h1').textContent];
+  rows.forEach(li => { const st = S[li.dataset.n] || {}; const m = st.s === 'keep' ? '✓' : st.s === 'drop' ? '✗' : '?';
+    lines.push(`${m} ${li.dataset.n}. ${li.dataset.he}` + (st.n ? `  ✎ ${st.n}` : '')); });
+  const txt = lines.join('\n'), ta = document.getElementById('out'), btn = document.getElementById('copy');
+  const fallback = () => { ta.hidden = false; ta.value = txt; ta.focus(); ta.select(); btn.textContent = 'מסמנים את הטקסט ומעתיקים'; };
+  try { navigator.clipboard.writeText(txt).then(() => { btn.textContent = 'הועתק ✓ עכשיו להדביק בצ\'אט'; setTimeout(() => btn.textContent = 'העתק את הבחירות', 3000); }, fallback); } catch (e) { fallback(); }
+});
+tally();
+</script>

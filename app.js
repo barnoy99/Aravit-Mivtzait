@@ -25,6 +25,17 @@
     var k = IMP.indexOf(p.id);
     p.imp = k < 0 ? IMP.length + p.rank : k;
   });
+  // Tasks (הכנה למשימה): picked like a theme, stored in state.theme as 'task:<key>'.
+  // A task keeps its own order (stage by stage) and names the stage on the card.
+  var TASK_BY = {};
+  (typeof TASKS !== 'undefined' ? TASKS : []).forEach(function (t) {
+    var o = { key: 'task:' + t.key, name: t.name, order: {}, stage: {}, n: 0 };
+    t.stages.forEach(function (s) {
+      s.ids.forEach(function (id) { if (byId[id] && o.order[id] === undefined) { o.order[id] = o.n++; o.stage[id] = s.t; } });
+    });
+    TASK_BY[o.key] = o;
+  });
+  var TASK_KEYS = Object.keys(TASK_BY);
 
   var user = null;       // { code, key }: no names anywhere, only the 3-digit code (owner, 2026-11-30)
   var state = null;
@@ -66,7 +77,7 @@
     if (!PACE[s.pace]) s.pace = 3;
     if ([1, 2, 3, 4, 5].indexOf(s.reps) < 0) s.reps = 3;
     if (['new', 'learned', 'all'].indexOf(s.pool) < 0) s.pool = 'new';
-    if (THEMES.indexOf(s.theme) < 0) s.theme = '';
+    if (THEMES.indexOf(s.theme) < 0 && !TASK_BY[s.theme]) s.theme = '';
     return s;
   }
 
@@ -166,10 +177,23 @@
   // Every phrase not in the recycle bin, in rank order.
   function active() { return PHRASES.filter(function (p) { return !isBinned(p.id); }); }
 
-  function inTheme(p) { return !state.theme || p.cat === state.theme; }
-  function orderOf(p) { return state.theme ? p.rank : p.imp; }
+  function curTask() { return TASK_BY[state.theme] || null; }
+  function inTheme(p) {
+    var t = curTask();
+    if (t) return t.order[p.id] !== undefined;
+    return !state.theme || p.cat === state.theme;
+  }
+  function orderOf(p) { var t = curTask(); return t ? t.order[p.id] : state.theme ? p.rank : p.imp; }
   function ordered(list) {
-    return state.theme ? list : list.slice().sort(function (a, b) { return a.imp - b.imp; });
+    if (state.theme && !curTask()) return list;
+    return list.slice().sort(function (a, b) { return orderOf(a) - orderOf(b); });
+  }
+  // What the picked theme is called in messages: 'בנושא "רכב"' / 'במשימה "מחסום"'.
+  function themePhrase() { var t = curTask(); return t ? 'במשימה "' + t.name + '"' : 'בנושא "' + state.theme + '"'; }
+  // Label above a card: the task and stage while practising a task, else theme + rank.
+  function cardLabel(p) {
+    var t = curTask();
+    return t ? t.name + ' · ' + t.stage[p.id] : p.cat + ' · משפט ' + p.rank;
   }
   function poolKey() { return state.pool + (state.starOnly ? '*' : '') + (state.theme ? '|' + state.theme : ''); }
   function poolList() {
@@ -525,38 +549,50 @@
     checkVoices();
   };
 
-  // Home: learned / total per theme. Tapping a theme opens Learn on it.
+  // Home: learned / total per task and per theme. Tapping one opens Learn on it.
+  function homeChip(box, key, name, list, cls) {
+    if (!list.length) return;
+    var done = list.filter(function (p) { return isLearned(p.id); }).length;
+    var b = document.createElement('button');
+    b.className = 'theme-chip' + (cls ? ' ' + cls : '') + (done === list.length ? ' done' : '');
+    b.setAttribute('data-theme', key);
+    b.innerHTML = '<span class="theme-name"></span><span class="theme-count" dir="ltr">' + done + '/' + list.length + '</span>' +
+      '<span class="theme-bar"><i style="width:' + Math.round(100 * done / list.length) + '%"></i></span>';
+    b.querySelector('.theme-name').textContent = name;
+    box.appendChild(b);
+  }
   function renderHomeThemes(act) {
     var box = $('home-themes');
     box.innerHTML = '';
     THEMES.forEach(function (t) {
-      var inT = act.filter(function (p) { return p.cat === t; });
-      if (!inT.length) return;
-      var done = inT.filter(function (p) { return isLearned(p.id); }).length;
-      var b = document.createElement('button');
-      b.className = 'theme-chip' + (done === inT.length ? ' done' : '');
-      b.setAttribute('data-theme', t);
-      b.innerHTML = '<span class="theme-name"></span><span class="theme-count" dir="ltr">' + done + '/' + inT.length + '</span>' +
-        '<span class="theme-bar"><i style="width:' + Math.round(100 * done / inT.length) + '%"></i></span>';
-      b.querySelector('.theme-name').textContent = t;
-      box.appendChild(b);
+      homeChip(box, t, t, act.filter(function (p) { return p.cat === t; }));
     });
+    var tbox = $('home-tasks');
+    tbox.innerHTML = '';
+    TASK_KEYS.forEach(function (k) {
+      var t = TASK_BY[k];
+      homeChip(tbox, k, t.name, act.filter(function (p) { return t.order[p.id] !== undefined; }), 'task-chip');
+    });
+    $('home-tasks-wrap').classList.toggle('hidden', !tbox.children.length);
   }
-  $('home-themes').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-theme]'); if (!b) return;
-    state.theme = b.getAttribute('data-theme'); save();
-    go('learn');
+  ['home-themes', 'home-tasks'].forEach(function (id) {
+    $(id).addEventListener('click', function (e) {
+      var b = e.target.closest('[data-theme]'); if (!b) return;
+      state.theme = b.getAttribute('data-theme'); save();
+      go('learn');
+    });
   });
 
-  // Theme chips row on Learn / hands-free / silent: "הכל" + every theme.
+  // Chip row on Learn / hands-free / silent: "לפי חשיבות", the tasks, then every theme.
   function renderThemes(box) {
     box.innerHTML = '';
-    [''].concat(THEMES).forEach(function (t) {
+    [''].concat(TASK_KEYS, THEMES).forEach(function (t) {
       var b = document.createElement('button');
-      b.className = 'chip chip-theme' + (t ? '' : ' chip-imp') + (state.theme === t ? ' on' : '');
+      var task = TASK_BY[t];
+      b.className = 'chip chip-theme' + (t ? '' : ' chip-imp') + (task ? ' chip-task' : '') + (state.theme === t ? ' on' : '');
       b.setAttribute('data-theme-pick', t);
       b.setAttribute('aria-pressed', state.theme === t ? 'true' : 'false');
-      b.textContent = t || 'לפי חשיבות';
+      b.textContent = task ? task.name : (t || 'לפי חשיבות');
       box.appendChild(b);
     });
     var on = box.querySelector('.on');
@@ -576,7 +612,7 @@
   ENTER.learn = function () {
     renderThemes($('learn-themes'));
     $('learn-done-text').textContent = state.theme
-      ? 'כל המשפטים בנושא "' + state.theme + '" נלמדו. אפשר לבחור נושא אחר למעלה, או "לפי חשיבות".'
+      ? 'כל המשפטים ' + themePhrase() + ' נלמדו. אפשר לבחור נושא אחר למעלה, או "לפי חשיבות".'
       : 'כל המשפטים נלמדו. אפשר לחזור עליהם ב"ידיים חופשיות" או ב"שקט".';
     learnList = ordered(active().filter(function (p) { return !isLearned(p.id) && inTheme(p); }));
     learnIdx = 0;
@@ -603,7 +639,7 @@
     $('learn-next').disabled = empty || learnIdx >= learnList.length - 1;
     if (empty) return;
     var p = learnList[learnIdx];
-    $('learn-cat').textContent = p.cat + ' · משפט ' + p.rank;
+    $('learn-cat').textContent = cardLabel(p);
     fillCard($('learn-he'), $('learn-tr'), p);
     setStarBtn($('learn-star'), p.id);
     $('learn-bd').classList.toggle('hidden', !(p.bd && p.bd.length));
@@ -678,7 +714,7 @@
     });
   }
   function emptyText() {
-    if (state.theme) return 'אין כאן משפטים בנושא "' + state.theme + '" עם הבחירה הזו. אפשר לבחור נושא אחר, "הכל", או "חדשים / נלמדו / הכל".';
+    if (state.theme) return 'אין כאן משפטים ' + themePhrase() + ' עם הבחירה הזו. אפשר לבחור נושא אחר, "לפי חשיבות", או "חדשים / נלמדו / הכל".';
     if (state.starOnly) return 'אין משפטים עם ⭐ בקבוצה הזו. אפשר לסמן ⭐ בלמידה או ברשימה.';
     if (state.pool === 'learned') return 'עדיין אין משפטים שנלמדו. בלמידה, לוחצים על ✓ למדתי.';
     if (state.pool === 'new') return 'אין משפטים חדשים, הכל נלמד ✓. אפשר לבחור "נלמדו" או "הכל".';
@@ -724,7 +760,7 @@
     $('hf-next').disabled = empty || hfIdx >= hfList.length - 1;
     if (empty) return;
     var p = hfList[hfIdx];
-    $('hf-cat').textContent = p.cat + ' · משפט ' + p.rank;
+    $('hf-cat').textContent = cardLabel(p);
     fillCard($('hf-he'), $('hf-tr'), p);
     $('hf-tr').style.visibility = reveal ? 'visible' : 'hidden';
     setStarBtn($('hf-star'), p.id);
@@ -871,7 +907,7 @@
     $('sl-next').disabled = empty || slIdx >= slList.length - 1;
     if (empty) return;
     var p = slList[slIdx];
-    $('sl-cat').textContent = p.cat + ' · משפט ' + p.rank;
+    $('sl-cat').textContent = cardLabel(p);
     fillCard($('sl-he'), $('sl-tr'), p);
     $('sl-tr').classList.toggle('hidden', !reveal);
     $('sl-hidden').classList.toggle('hidden', reveal);

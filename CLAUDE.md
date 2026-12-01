@@ -13,6 +13,11 @@ Read before changing anything:
   2026-11-30 from `NEXT-25.md`, `NEXT-45.md` and `ORDER-V3.md` (kept as history;
   `PHRASES-DRAFT.md` and `ORDER-V2.md` are older). **`data.js` is now the source.**
   `BREAKDOWN.md` is the readable copy of the 💡 breakdowns (`bd`); edit both.
+- **Tasks** (הכנה למשימה) are `TASKS` in `data.js`: stages of phrase ids, existing
+  and new. New task phrases are drafted in a `NEXT-<TASK>.md` table and approved on
+  a listen page: `.venv\Scripts\python tools\draft_page.py NEXT-<TASK>.md <outdir>`
+  (records each row's `say`), published with `audio.json`. The owner's ✗ there
+  means "drop the phrase".
 - To give the owner a page to read and hear everything: `python
   tools/review_page.py . <outdir>` builds it from `data.js` + `audio/`, then
   publish `<outdir>/index.html` with `audio.json` as an artifact.
@@ -40,6 +45,10 @@ Read before changing anything:
     the owner's rule, 2026-11-30: bold = hold the letter longer. **Except י**:
     a doubled י keeps only its dagesh, no bold (owner). Keep the dagesh too
     where it shows (not on ר ח ע א ה; on פ it would mean p).
+- The 💡 breakdown explains every ending and prefix on **every** card where it
+  appears, not only the first time (owner, 2026-12-01): `־ַכּ / ־כּ = שלך`, the
+  ת before it (`גְ'ווַאבְּתַכּ`, `סַיָּארְתַכּ`), and `אִלְ־` whose ל is swallowed
+  before ת ט ד צ צ' ס ז שׁ נ ר ל, doubling the letter (`אִצַּנְדוּק`). No `+` in `bd`.
 - Masculine forms only. Every new Arabic phrase needs the owner's approval.
 - `links` index the space-separated words of `he` and `tr`. Recheck them
   whenever either string changes.

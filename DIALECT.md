@@ -134,6 +134,7 @@ gives the form used, then what it replaced or must not be confused with.
 | sick | مريض marīḍ | عيّان 'ayyān |
 | medicine | دوا dawa; أدوية adwiye only for "all the medicines" | |
 | pocket(s) | جوابتك jwābtak | جيابك jyābak |
+| I don't understand | ما بفهمش mā bafhamish (2026-12-01) | مش فاهم mish fāhim |
 | everything | كل شي kull shī | |
 | engine | الموتور il-mōtōr | الماطور il-māṭōr |
 | light | الضوّ iḍ-ḍaww (with ضوّي / طفّي) | النور in-nūr (with ولّع) |
