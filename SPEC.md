@@ -58,7 +58,8 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
   explains the sound, plays syllables and a minimal pair side by side (and "one
   after the other"), words from the phrases, and a listening quiz. Content in
   `sounds.js`, recordings in `audio/sounds/` (Jordanian voice ar-JO-TaimNeural, slower: owner, 2026-12-01; Laith made the pairs sound alike).
-- **צלילה לעומק (Dive In, owner, 2026-12-01, not built yet):** one home tile
+- **צלילה לעומק (Dive In, owner, 2026-12-01; built so far: איך קוראים את
+  התעתיק and הגייה, the rest listed as "בקרוב"):** one home tile
   replaces הגייה and opens a list of chapters, each entered on its own:
   הגייה (today's page and its three tabs); the article אל and the sun letters
   (אַ+סַּיָּארַה, no ל); לאישה ולקבוצה (the same app phrase in masculine,
@@ -66,6 +67,13 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
   (8-10 key verbs in command, present, past and future, for אני, אתה, הוא, אתם,
   each from an app phrase); שלילה ושאלות; מספרים וזמן. Feminine forms appear
   only here; the phrases stay masculine.
+  Owner's choices (2026-12-01): two more chapters, **איך קוראים את התעתיק**
+  (first: ק / ע' / ח', bold = doubled, no Arabic script) and **כינויי גוף**
+  (pronouns and their endings, before the verbs chapter). Each chapter is a
+  short explanation, example tables with ▶, and a small quiz at the end, like
+  הגייה. Built **one chapter at a time**: the owner approves each chapter's new
+  Arabic on a listening page before the next. Examples in Laith's voice, like
+  the phrases.
 - **הכנה למשימה (tasks, owner, 2026-12-01):** a separate set of
   tasks, each with its own phrase list that works like a theme in every mode
   (Learn, hands-free, silent, ⭐). `TASKS` in data.js, in stage order; home shows

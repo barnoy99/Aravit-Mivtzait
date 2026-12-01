@@ -1,5 +1,6 @@
 /* ערבית מבצעית — app logic. One IIFE, no framework.
-   Screens: signin, home, learn, hf (hands-free), silent, list, bin, sounds, help. */
+   Screens: signin, home, learn, hf (hands-free), silent, list, bin, dive (צלילה לעומק),
+   sounds (one Dive In chapter, הגייה included), help. */
 (function () {
   'use strict';
 
@@ -63,7 +64,8 @@
       hfPos: {},            // pool key → id of the current phrase
       slPos: {},
       helpSeen: false,
-      soundsTab: ''         // the sounds page's open section (SOUNDS key)
+      soundsTab: '',        // the open chapter's section (tab key)
+      chapter: 'tr'         // the Dive In chapter last opened (dive.js key)
     };
   }
 
@@ -518,7 +520,7 @@
       // Read it before go('home'), which records 'home' as the last screen.
       var resume = state.lastScreen;
       go('home');
-      if (['learn', 'hf', 'silent', 'list', 'bin', 'sounds'].indexOf(resume) >= 0) go(resume);
+      if (['learn', 'hf', 'silent', 'list', 'bin', 'dive', 'sounds'].indexOf(resume) >= 0) go(resume);
     }
   }
   $('btn-signin').addEventListener('click', signIn);
@@ -1000,36 +1002,74 @@
   });
   $('list-search').addEventListener('input', renderList);
 
-  // ── Sounds (pronunciation page) ───────────────────────
-  // Letters Hebrew speakers merge (sounds.js): ד / צ', ת / ט, ח / ח' / כּ.
-  // Every tile plays its recording (audio/sounds/<k>.mp3); a group marked `quiz`
-  // is a contrast set, played side by side and used by the listening quiz.
-  var SND = (typeof SOUNDS !== 'undefined') ? SOUNDS : [];
+  // ── Dive In (צלילה לעומק): the chapter list ───────────
+  // Chapters live in dive.js. A built chapter opens on the "sounds" screen, which
+  // renders any chapter: its sections (tabs when more than one), tile groups with
+  // ▶, and a listening quiz.
+  var CHAPTERS = (typeof DIVE !== 'undefined') ? DIVE : [];
+  function chapterOf(key) {
+    for (var i = 0; i < CHAPTERS.length; i++) if (CHAPTERS[i].key === key && !CHAPTERS[i].soon) return CHAPTERS[i];
+    for (i = 0; i < CHAPTERS.length; i++) if (!CHAPTERS[i].soon) return CHAPTERS[i];
+    return { key: 'sounds', dir: 'sounds', v: SOUNDS_V, sections: SOUNDS };
+  }
+  ENTER.dive = function () {
+    var ol = $('dive-list');
+    ol.innerHTML = '';
+    CHAPTERS.forEach(function (c, i) {
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.className = 'dive-row' + (c.soon ? ' soon' : '');
+      b.disabled = !!c.soon;
+      b.setAttribute('data-chapter', c.key);
+      b.innerHTML = '<span class="dive-n"></span><span class="dive-text"><span class="dive-title"></span><span class="dive-sub"></span></span>';
+      b.querySelector('.dive-n').textContent = i + 1;
+      b.querySelector('.dive-title').textContent = c.title;
+      b.querySelector('.dive-sub').textContent = c.soon ? 'בקרוב · ' + c.sub : c.sub;
+      li.appendChild(b);
+      ol.appendChild(li);
+    });
+  };
+  $('dive-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-chapter]'); if (!b || b.disabled) return;
+    state.chapter = b.getAttribute('data-chapter'); save();
+    go('sounds');
+  });
+
+  // ── A chapter (the "sounds" screen) ───────────────────
+  // הגייה = sounds.js: letters Hebrew speakers merge (ד / צ', ת / ט, ח / ח' / כּ).
+  // Every tile plays its recording (audio/<chapter dir>/<k>.mp3); a group marked
+  // `quiz` is used by the listening quiz (in הגייה it is also a contrast set,
+  // played side by side). quizBy 'tr': the answers are the group's written words.
+  var chap = null;      // the open chapter (dive.js)
   var sndQuiz = null;   // { item, group, answered } of the current question
   var sndScore = { right: 0, total: 0 };
   var sndSeq = 0;       // bumped to stop a running "one after the other"
-  function soundUrl(it) { return 'audio/sounds/' + it.k + '.mp3?v=' + SOUNDS_V; }
+  function soundUrl(it) { return 'audio/' + chap.dir + '/' + it.k + '.mp3?v=' + chap.v; }
   function playSound(it, cb) {
     playFile(soundUrl(it), function (done) { speak(it.say, 'ar', AR_RATE, done); }, cb);
   }
   function sndSection() {
-    for (var i = 0; i < SND.length; i++) if (SND[i].key === state.soundsTab) return SND[i];
-    return SND[0];
+    var S = chap.sections;
+    for (var i = 0; i < S.length; i++) if (S[i].key === state.soundsTab) return S[i];
+    return S[0];
   }
+  // What a quiz answer is: the letter (הגייה) or the word itself (quizBy 'tr').
+  function ansKey(it) { return sndSection().quizBy === 'tr' ? it.k : it.l; }
   function sndStop() {
     sndSeq++;
     cancelSpeech();
     var on = $('sounds-body').querySelectorAll('.playing');
     for (var i = 0; i < on.length; i++) on[i].classList.remove('playing');
   }
-  ENTER.sounds = function () { sndQuiz = null; sndScore = { right: 0, total: 0 }; renderSounds(); };
+  ENTER.sounds = function () { chap = chapterOf(state.chapter); sndQuiz = null; sndScore = { right: 0, total: 0 }; renderSounds(); };
   LEAVE.sounds = function () { sndStop(); };
 
   function renderSounds() {
     var sec = sndSection();
     var tabs = $('sounds-tabs');
     tabs.innerHTML = '';
-    SND.forEach(function (x) {
+    tabs.classList.toggle('hidden', chap.sections.length < 2);
+    chap.sections.forEach(function (x) {
       var b = document.createElement('button');
       b.className = 'seg-btn' + (x === sec ? ' on' : '');
       b.setAttribute('role', 'tab');
@@ -1042,16 +1082,17 @@
     body.innerHTML = '';
     var h = document.createElement('h2'); h.textContent = sec.title; body.appendChild(h);
     sec.intro.forEach(function (t) {
-      var p = document.createElement('p'); p.innerHTML = t; body.appendChild(p);   // static text from sounds.js
+      var p = document.createElement('p'); p.innerHTML = t; body.appendChild(p);   // static text from sounds.js / dive.js
     });
     sec.groups.forEach(function (g, gi) {
       var box = document.createElement('section');
-      box.className = 'snd-group' + (g.quiz ? ' snd-contrast' : '');
+      box.className = 'snd-group' + (g.quiz && !sec.quizBy ? ' snd-contrast' : '');
       var t = document.createElement('h3'); t.textContent = g.title; box.appendChild(t);
+      if (g.text) { var p = document.createElement('p'); p.className = 'snd-text'; p.innerHTML = g.text; box.appendChild(p); }
       var row = document.createElement('div'); row.className = 'snd-tiles';
       g.items.forEach(function (it) { row.appendChild(sndTile(it, 'play')); });
       box.appendChild(row);
-      if (g.quiz) {
+      if (g.quiz && !sec.quizBy) {
         var seq = document.createElement('button');
         seq.className = 'chip snd-seq';
         seq.setAttribute('data-seq', gi);
@@ -1062,12 +1103,13 @@
     });
     var q = document.createElement('section');
     q.className = 'snd-quiz';
-    q.innerHTML = '<h3>🎧 מבחן שמיעה</h3>' +
-      '<p class="muted">שומעים הברה או מילה ובוחרים איזו אות נשמעה.</p>' +
+    q.innerHTML = '<h3></h3><p class="muted"></p>' +
       '<div class="snd-q-btns"><button class="btn-primary" data-quiz="new">▶ שאלה</button>' +
       '<button class="chip" data-quiz="again" disabled>🔁 שוב</button></div>' +
       '<div class="snd-answers"></div><p class="snd-feedback" aria-live="polite"></p>' +
       '<p class="snd-score muted" dir="rtl"></p>';
+    q.querySelector('h3').textContent = sec.quizTitle || '🎧 מבחן שמיעה';
+    q.querySelector('p').textContent = sec.quizHint || 'שומעים הברה או מילה ובוחרים איזו אות נשמעה.';
     body.appendChild(q);
     renderQuiz();
   }
@@ -1084,7 +1126,7 @@
   }
   function sndItem(k) {
     var found = null;
-    SND.forEach(function (sec) { sec.groups.forEach(function (g) { g.items.forEach(function (it) { if (it.k === k) found = it; }); }); });
+    chap.sections.forEach(function (sec) { sec.groups.forEach(function (g) { g.items.forEach(function (it) { if (it.k === k) found = it; }); }); });
     return found;
   }
 
@@ -1092,28 +1134,29 @@
     var body = $('sounds-body');
     var ans = body.querySelector('.snd-answers');
     var fb = body.querySelector('.snd-feedback');
+    var byWord = sndSection().quizBy === 'tr';
     ans.innerHTML = ''; fb.textContent = ''; fb.className = 'snd-feedback';
     body.querySelector('[data-quiz="again"]').disabled = !sndQuiz;
     body.querySelector('[data-quiz="new"]').textContent = sndQuiz ? '▶ שאלה הבאה' : '▶ שאלה';
     body.querySelector('.snd-score').textContent = sndScore.total ? 'נכון ' + sndScore.right + ' מתוך ' + sndScore.total : '';
     if (!sndQuiz) return;
-    // One answer per letter in the group (the letters are the choice, not the word).
+    // One answer per item in the group: its letter (הגייה) or its written word (quizBy 'tr').
     sndQuiz.group.items.forEach(function (it) {
       var b = document.createElement('button');
-      b.className = 'snd-answer';
-      b.setAttribute('data-answer', it.l);
-      b.textContent = it.l;
+      b.className = 'snd-answer' + (byWord ? ' by-word' : '');
+      b.setAttribute('data-answer', ansKey(it));
+      if (byWord) appendTr(b, it.tr); else b.textContent = it.l;
       if (sndQuiz.answered) {
         b.disabled = true;
-        if (it.l === sndQuiz.item.l) b.classList.add('right');
-        else if (it.l === sndQuiz.picked) b.classList.add('wrong');
+        if (ansKey(it) === ansKey(sndQuiz.item)) b.classList.add('right');
+        else if (ansKey(it) === sndQuiz.picked) b.classList.add('wrong');
       }
       ans.appendChild(b);
     });
     if (sndQuiz.answered) {
-      var it = sndQuiz.item, ok = sndQuiz.picked === it.l;
+      var it = sndQuiz.item, ok = sndQuiz.picked === ansKey(it);
       fb.className = 'snd-feedback ' + (ok ? 'ok' : 'bad');
-      fb.textContent = (ok ? '✓ נכון: ' : '✗ זאת הייתה ' + it.l + ': ');
+      fb.textContent = ok ? '✓ נכון: ' : (byWord ? '✗ שמעת: ' : '✗ זאת הייתה ' + it.l + ': ');
       var tr = document.createElement('span'); tr.className = 'snd-fb-tr'; appendTr(tr, it.tr);
       fb.appendChild(tr);
       if (it.he) fb.appendChild(document.createTextNode(' (' + it.he + ')'));
@@ -1167,7 +1210,7 @@
       sndQuiz.answered = true;
       sndQuiz.picked = t.getAttribute('data-answer');
       sndScore.total++;
-      if (sndQuiz.picked === sndQuiz.item.l) sndScore.right++;
+      if (sndQuiz.picked === ansKey(sndQuiz.item)) sndScore.right++;
       renderQuiz();
     }
   });

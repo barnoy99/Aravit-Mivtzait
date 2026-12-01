@@ -11,8 +11,10 @@
 #   .venv\Scripts\python tools\make_audio.py --he 12      # Hebrew, re-record these ids
 #   .venv\Scripts\python tools\make_audio.py --sounds     # sounds page (sounds.js), only missing
 #   .venv\Scripts\python tools\make_audio.py --sounds t-tin d-ard   # re-record these keys
+#   .venv\Scripts\python tools\make_audio.py --dive      # Dive In chapters (dive.js), Laith
 #
-# After re-recording, bump AUDIO_V in data.js (SOUNDS_V in sounds.js for --sounds)
+# After re-recording, bump AUDIO_V in data.js (SOUNDS_V in sounds.js for --sounds,
+# DIVE_V in dive.js for --dive)
 # so phones fetch the new files.
 import asyncio, os, re, sys
 import edge_tts
@@ -20,9 +22,13 @@ import edge_tts
 args = sys.argv[1:]
 hebrew = '--he' in args
 sounds = '--sounds' in args
+dive = '--dive' in args
 redo = {a for a in args if not a.startswith('--')}
 
-if sounds:
+if dive:
+    # Dive In chapters: the phrases' voice (owner, 2026-12-01)
+    VOICE, RATE, SUBDIR = 'ar-SY-LaithNeural', '-10%', os.path.join('audio', 'dive')
+elif sounds:
     # Jordanian voice, slower: Laith barely makes the heavy letters heavy (owner, 2026-12-01)
     VOICE, RATE, SUBDIR = 'ar-JO-TaimNeural', '-35%', os.path.join('audio', 'sounds')
 elif hebrew:
@@ -35,9 +41,9 @@ out = os.path.join(root, SUBDIR)
 os.makedirs(out, exist_ok=True)
 
 phrases = []
-if sounds:
-    # One item per line in sounds.js: { k: 'd-da', ..., say: 'دا' }
-    src = open(os.path.join(root, 'sounds.js'), encoding='utf-8').read()
+if sounds or dive:
+    # One item per line in sounds.js / dive.js: { k: 'd-da', ..., say: 'دا' }
+    src = open(os.path.join(root, 'dive.js' if dive else 'sounds.js'), encoding='utf-8').read()
     for m in re.finditer(r"\{ k: '([^']+)',.*?\bsay: '((?:[^'\\]|\\.)*)'", src):
         phrases.append((m.group(1), m.group(2).replace("\\'", "'")))
 else:

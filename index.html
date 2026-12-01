@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600;700&family=Noto+Serif+Hebrew:wght@500;600;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <div id="app">
@@ -71,11 +71,11 @@
         </span>
         <span class="row-text"><span class="row-label">כל המשפטים</span><span class="row-sub">חיפוש, ⭐ ומה שנלמד</span></span>
       </button>
-      <button class="row row-sounds" data-go="sounds">
+      <button class="row row-sounds" data-go="dive">
         <span class="row-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M3 9c3-2.5 6-2.5 9 0s6 2.5 9 0M3 15c3-2.5 6-2.5 9 0s6 2.5 9 0M12 3v4"/></svg>
         </span>
-        <span class="row-text"><span class="row-label">הגייה</span><span class="row-sub">ד/צ' · ת/ט · ח/ח'/כּ, עם שמע</span></span>
+        <span class="row-text"><span class="row-label">צלילה לעומק</span><span class="row-sub">התעתיק, הגייה ודקדוק בסיסי</span></span>
       </button>
       <button class="row row-help" data-go="help">
         <span class="row-icon" aria-hidden="true">
@@ -252,10 +252,22 @@
     <ol id="bin-list" class="list"></ol>
   </section>
 
-  <!-- ── Sounds (pronunciation) ──────────────────────── -->
-  <section id="screen-sounds" class="screen screen-scroll hidden">
+  <!-- ── Dive In: the chapter list ───────────────────── -->
+  <section id="screen-dive" class="screen screen-scroll hidden">
     <header class="bar-top bar-sticky">
       <button class="btn-back" data-go="home">→ בית</button>
+    </header>
+    <article class="dive">
+      <h2>צלילה לעומק</h2>
+      <p class="dive-intro">איך הערבית בנויה: קריאה, הגייה ודקדוק בסיסי, כל פרק עם דוגמאות לשמיעה ומבחן קצר. אפשר להיכנס לכל פרק בנפרד.</p>
+      <ol id="dive-list" class="dive-list"></ol>
+    </article>
+  </section>
+
+  <!-- ── A Dive In chapter (הגייה and the others; dive.js) ── -->
+  <section id="screen-sounds" class="screen screen-scroll hidden">
+    <header class="bar-top bar-sticky">
+      <button class="btn-back" data-go="dive">→ פרקים</button>
       <div id="sounds-tabs" class="seg sounds-tabs" role="tablist" aria-label="אותיות"></div>
     </header>
     <article id="sounds-body" class="sounds"></article>
@@ -295,7 +307,7 @@
       <h3>הגייה: ק נשמעת כמו א</h3>
       <p>בתעתיק כתוב <b>ק</b> במקום שבו בערבית יש ق, אבל בניב הזה <b>לא אומרים ק</b>. אומרים עצירה קטנה בגרון, כמו <b>א</b>.</p>
       <p class="example">וַקִּף (תעצור) נשמע בערך כמו <b>וַאִּף</b></p>
-      <p>ד מול צ', ת מול ט, ח מול ח' ו־כּ: בעמוד <b>הגייה</b> בבית, עם שמע ומבחן שמיעה.</p>
+      <p>ד מול צ', ת מול ט, ח מול ח' ו־כּ: ב<b>צלילה לעומק ← הגייה</b>, עם שמע ומבחן שמיעה.</p>
 
       <h3>ההתקדמות</h3>
       <p>האפליקציה זוכרת מה נלמד, מה סומן בכוכב ואיפה עצרתם, לפי מספר המשתמש, ונפתחת שוב באותו מקום. ההתקדמות נשמרת גם בענן, כך שאותו מספר בטלפון אחר ממשיך מאותה נקודה.</p>
@@ -311,6 +323,7 @@
 <script src="firebase-config.js?v=3"></script>
 <script src="data.js?v=27"></script>
 <script src="sounds.js?v=2"></script>
-<script src="app.js?v=14"></script>
+<script src="dive.js?v=2"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

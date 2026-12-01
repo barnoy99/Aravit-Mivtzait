@@ -408,3 +408,35 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .snd-feedback.bad { color: var(--danger); }
 .snd-fb-tr { font-family: var(--font-tr); font-size: 1.3rem; }
 .snd-score { margin: 0.3rem 0 0 !important; font-size: 0.95rem; }
+/* Dive In chapters: a group's explanation, and quiz answers that are whole words */
+.snd-text { color: var(--ink-2); font-size: 0.98rem; line-height: 1.55; }
+.snd-text b { color: var(--ink); }
+/* a vowel sign and its sound, kept together so Hebrew and Latin don't reorder */
+.vw { display: inline-block; white-space: nowrap; margin-inline-end: 0.9rem; }
+.vw b { font-family: var(--font-tr); font-size: 1.25em; color: var(--olive); }
+.snd-answer.by-word { font-size: 1.35rem; font-weight: 600; color: var(--olive); padding: 0.3rem; line-height: 1.4; }
+.snd-answer.by-word .dbl { font-weight: 900; color: var(--ink); }
+.snd-answer.by-word.right { color: var(--ok); }
+.snd-answer.by-word.wrong { color: var(--danger); }
+
+/* ── Dive In (צלילה לעומק): the chapter list ───────── */
+.dive { padding-bottom: 2.5rem; }
+.dive h2 { font-size: 1.7rem; margin: 0.25rem 0 0.5rem; color: var(--c-sounds); }
+.dive-intro { color: var(--ink-2); margin: 0 0 1rem; }
+.dive-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.dive-row {
+  width: 100%; display: flex; align-items: center; gap: 0.8rem; text-align: right;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  border-inline-start: 6px solid var(--c-sounds); padding: 0.75rem 0.9rem; min-height: 68px;
+  font: inherit; color: var(--ink); cursor: pointer;
+}
+.dive-row:active { background: var(--olive-soft); }
+.dive-row.soon { cursor: default; border-inline-start-color: var(--line); background: transparent; }
+.dive-row.soon .dive-title, .dive-row.soon .dive-n { color: var(--ink-3); }
+.dive-n {
+  flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 999px; display: grid; place-items: center;
+  font-weight: 700; color: var(--c-sounds); border: 1.5px solid currentColor; font-variant-numeric: tabular-nums;
+}
+.dive-text { display: flex; flex-direction: column; min-width: 0; }
+.dive-title { font-size: 1.15rem; font-weight: 700; line-height: 1.3; }
+.dive-sub { color: var(--ink-2); font-size: 0.9rem; }

@@ -66,6 +66,13 @@ Read before changing anything:
   not Laith: Laith barely makes ض / ط heavy, so every pair sounded the same
   (owner's pick, 2026-12-01). `sw.js` loads `sounds.js` and precaches them too. Its
   minimal pairs and bare syllables are new Arabic: the owner approves them.
+- **צלילה לעומק (Dive In)** is `dive.js`: the chapter list and each chapter's
+  content, in the sounds-page shape (sections → groups → tiles, a quiz). The
+  home tile opens `screen-dive`; a chapter renders on `screen-sounds`, which
+  also shows הגייה. Recordings in `audio/dive/<k>.mp3`, Laith's voice (owner):
+  `tools/make_audio.py --dive [keys]`, then bump `DIVE_V`. `sw.js` precaches
+  them. Built one chapter at a time; the owner approves each chapter's new
+  Arabic before the next (SPEC.md).
 - **The Hebrew prompt is pre-recorded too**: `audio/he/<id>.mp3` from `he`, in
   Microsoft's Hebrew female voice (`he-IL-HilaNeural`, owner's pick):
   `tools/make_audio.py --he [ids]`. Re-record it whenever a phrase's `he` changes.
