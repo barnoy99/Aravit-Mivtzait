@@ -9,7 +9,7 @@ Read before changing anything:
 - **`SPEC.md`**: every product decision the owner made, such as name+PIN users,
   modes, options and display rules.
 - **`DIALECT.md`**: the dialect rules every Arabic phrase must follow.
-- **`data.js`** has every phrase in rank order (195 on 2026-12-01, after the
+- **`data.js`** has every phrase in rank order (196 on 2026-12-01, after the
   owner's full review and the יזומות / סיור tasks; dropped ids are never reused). The first 105 were merged
   2026-11-30 from `NEXT-25.md`, `NEXT-45.md` and `ORDER-V3.md` (kept as history;
   `PHRASES-DRAFT.md` and `ORDER-V2.md` are older). **`data.js` is now the source.**

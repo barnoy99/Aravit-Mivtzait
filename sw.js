@@ -1,12 +1,12 @@
 /* Service worker: offline support.
    IMPORTANT: on every asset change bump CACHE_VERSION here, the file's ?v=N in
    index.html, and the same URL in SHELL below. */
-var CACHE_VERSION = 'v37';
+var CACHE_VERSION = 'v38';
 var CACHE_NAME = 'arabic-' + CACHE_VERSION;
 
 // data.js is loaded here too, so every phrase's recording is cached at install
 // and the app speaks Arabic offline in the field.
-var DATA_JS = 'data.js?v=27';
+var DATA_JS = 'data.js?v=28';
 var SOUNDS_JS = 'sounds.js?v=2';   // the sounds page; its recordings are precached too
 var DIVE_JS = 'dive.js?v=2';       // Dive In chapters; their recordings too
 importScripts(DATA_JS, SOUNDS_JS, DIVE_JS);
