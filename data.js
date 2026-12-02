@@ -25,7 +25,7 @@
            Source text with the owner's edits: BREAKDOWN.md. */
 
 // Bump when files in audio/ are re-recorded, so phones fetch the new ones.
-var AUDIO_V = 19;
+var AUDIO_V = 20;
 
 // Order for "לפי חשיבות" (all themes): most likely to be used in the field first.
 // Independent of PHRASES order, which groups phrases by situation.
@@ -34,10 +34,10 @@ var IMPORTANCE = [1, 2, 3, 56, 107, 60, 6, 35, 34, 4, 9, 10, 58, 43, 5, 21, 71, 
 // Tasks (הכנה למשימה, owner, 2026-12-01): a ready list per field task, in the order
 // things happen. Works like a theme in every mode. A task reuses existing phrases
 // where they fit; its new phrases also sit in their own theme and in IMPORTANCE.
-// Stages show on the card ("מחסום · מסמכים"). Phrases picked on the review page;
+// Stages show on the card ("חסם בדרך · מסמכים"). Phrases picked on the review page;
 // within a stage they follow the order things are said in the field (owner, 2026-12-01).
 var TASKS = [
-  { key: 'checkpoint', name: 'מחסום', stages: [
+  { key: 'checkpoint', name: 'חסם בדרך', stages: [
     { t: 'עצירת הרכב', ids: [4, 82, 114, 115, 116, 5, 117, 119, 118, 19, 120, 59, 122, 121] },
     { t: 'מסמכים', ids: [6, 123, 124, 125, 127, 126, 21, 129, 71, 128, 73, 130, 44] },
     { t: 'תשאול', ids: [35, 131, 34, 132, 46, 134, 58, 94, 64, 65, 133] },
@@ -77,9 +77,9 @@ var PHRASES = [
     bd: ['פַרְגִ\'י = תראה · ־נִי = לי ← פַרְגִ\'ינִי = תראה לי', 'אִידֵיכּ = הידיים שלך (אִידֵין = ידיים · ־כּ = שלך)'] },
 
   { id: 56, cat: 'שליטה',
-    he: 'תוריד את זה!', tr: 'נַ+זִּלוֹ עַלְאַרְץ\'!',
+    he: 'תוריד את זה לרצפה!', tr: 'נַ+זִּלוֹ עַלְאַרְץ\'!',
     ar: 'نزّله عالأرض!', say: 'نزّلو عالأرض!',
-    links: [[[0, 1, 2], [0, 1]]],
+    links: [[[0, 1, 2], [0]], [[3], [1]]],
     bd: ['נַזִּל = תוריד · ־וֹ = אותו ← נַזִּלוֹ = תוריד אותו', 'עַ = על · אִלְ־ = ה\' · אַרְץ\' = אדמה ← עַלְאַרְץ\' = על הרצפה', 'מילולית: "תוריד אותו לרצפה".'] },
 
   { id: 107, cat: 'שליטה',
@@ -233,9 +233,9 @@ var PHRASES = [
     bd: ['מִין = מי · לַ־ = ל־ ← לַמִין = של מי', 'הַאי = הזאת (רכב, סַיָּארַה, הוא נקבה בערבית)', 'אִסַּיָּארַה = הרכב (אִלְ־ = ה\' הידיעה. לפני ס ה־ל נבלעת וה־ס מוכפלת)'] },
 
   { id: 73, cat: 'רכב',
-    he: 'מי נהג?', tr: 'מִין כַּאן סַאיֵק?',
+    he: 'מי היה הנהג?', tr: 'מִין כַּאן סַאיֵק?',
     ar: 'مين كان سايق؟', say: 'مين كان سايِء؟',
-    links: [[[0], [0]], [[1], [1, 2]]],
+    links: [[[0], [0]], [[1], [1]], [[2], [2]]],
     bd: ['מִין = מי', 'כַּאן = היה', 'סַאיֵק = נוהג', 'מילולית: "מי היה נוהג?"'] },
 
   { id: 76, cat: 'רכב',

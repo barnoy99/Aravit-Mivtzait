@@ -204,7 +204,7 @@
     if (state.theme && !curTask()) return list;
     return list.slice().sort(function (a, b) { return orderOf(a) - orderOf(b); });
   }
-  // What the picked theme is called in messages: 'בנושא "רכב"' / 'במשימה "מחסום"'.
+  // What the picked theme is called in messages: 'בנושא "רכב"' / 'במשימה "חסם בדרך"'.
   function themePhrase() { var t = curTask(); return t ? 'במשימה "' + t.name + '"' : 'בנושא "' + state.theme + '"'; }
   // Label above a card: the task and stage while practising a task, else the theme.
   function cardLabel(p) {
