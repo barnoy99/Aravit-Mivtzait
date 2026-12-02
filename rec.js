@@ -2,7 +2,10 @@
    and review.html. Records from the microphone as raw samples (works the same on
    Android, iPhone and a computer), then makes a small mono WAV: trimmed to the
    voice, faded at both ends and brought to a steady loudness, so taps on start /
-   stop don't matter. Exposes window.RecCore. */
+   stop don't matter. Exposes window.RecCore.
+   The browser's voice-call filters (echo cancellation, noise suppression, auto
+   gain) are off: they cut words out of a recording (owner: "it cuts out",
+   2026-12-03), especially right after the page played a recording. */
 (function () {
   'use strict';
   var REC_RATE = 22050;   // Hz
@@ -13,7 +16,7 @@
     if (ctx.resume) ctx.resume();
     var c = { ctx: ctx, chunks: [], len: 0, stream: null };
     cap = c;
-    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } })
       .then(function (stream) {
         if (cap !== c) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
         c.stream = stream;
@@ -27,6 +30,17 @@
         c.src.connect(c.node); c.node.connect(mute); mute.connect(ctx.destination);
       }, function (e) { capEnd(); throw e; });
   }
+  // Stop after `tail` ms more (default 400), so the last syllable said as the
+  // button is pressed is kept: resolves { data, rate }, or null.
+  var stopping = false;
+  function capStop(tail) {
+    if (!cap || stopping) return Promise.resolve(null);
+    stopping = true;
+    return new Promise(function (res) {
+      setTimeout(function () { stopping = false; res(capEnd()); }, tail === undefined ? 400 : tail);
+    });
+  }
+  // Stop now and drop what was recorded.
   function capEnd() {
     var c = cap; cap = null;
     if (!c) return null;
@@ -58,10 +72,11 @@
       e2 = Math.sqrt(e2 / W); win.push(e2); if (e2 > peak) peak = e2;
     }
     if (peak < 0.004) return null;
-    var th = Math.max(peak * 0.12, 0.003), first = -1, last = -1;
+    // A low threshold and wide margins: soft sounds (ש, ח, ס, a final ה) stay in.
+    var th = Math.max(peak * 0.05, 0.002), first = -1, last = -1;
     for (i = 0; i < win.length; i++) if (win[i] >= th) { if (first < 0) first = i; last = i; }
-    var start = Math.max(0, first * W - Math.round(REC_RATE * 0.12));
-    var end = Math.min(n, (last + 1) * W + Math.round(REC_RATE * 0.25));
+    var start = Math.max(0, first * W - Math.round(REC_RATE * 0.2));
+    var end = Math.min(n, (last + 1) * W + Math.round(REC_RATE * 0.4));
     var y = x.subarray(start, end), m = 0;
     for (i = 0; i < y.length; i++) m = Math.max(m, Math.abs(y[i]));
     var gain = Math.min(0.9 / m, 30), F = Math.round(REC_RATE * 0.01);
@@ -94,9 +109,11 @@
 
   window.RecCore = {
     MAX: 15,                                   // seconds: a recording stops by itself after this
-    start: capStart,                           // call straight from a tap; resolves once recording
-    stop: capEnd,                              // → { data, rate } raw samples, or null
+    start: capStart,                           // call straight from a tap; resolves once the mic is live
+    stop: capStop,                             // → Promise of { data, rate } raw samples, or null
+    cancel: function () { stopping = false; capEnd(); },   // stop now, keep nothing
     active: function () { return !!cap; },
+    stopping: function () { return stopping; },
     makeWav: makeWav,                          // raw → WAV blob, or null when no voice was heard
     b64Blob: b64Blob,
     blobB64: blobB64

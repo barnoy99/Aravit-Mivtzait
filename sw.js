@@ -1,7 +1,7 @@
 /* Service worker: offline support.
    IMPORTANT: on every asset change bump CACHE_VERSION here, the file's ?v=N in
    index.html, and the same URL in SHELL below. */
-var CACHE_VERSION = 'v41';
+var CACHE_VERSION = 'v42';
 var CACHE_NAME = 'arabic-' + CACHE_VERSION;
 
 // data.js is loaded here too, so every phrase's recording is cached at install
@@ -19,8 +19,8 @@ var SHELL = [
   DATA_JS,
   SOUNDS_JS,
   DIVE_JS,
-  'rec.js?v=1',
-  'app.js?v=18',
+  'rec.js?v=2',
+  'app.js?v=19',
   'manifest.json',
   'icon-192.png',
   'icon-512.png'

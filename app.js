@@ -497,7 +497,7 @@
   var capTimer = null;
   var recTarget = null;    // { path, where, he, tr, orig, say }
   // Capture and WAV making live in rec.js (shared with review.html).
-  var capStart = RecCore.start, capEnd = RecCore.stop, makeWav = RecCore.makeWav;
+  var capStart = RecCore.start, makeWav = RecCore.makeWav;
 
   function phraseTarget(p) {
     return { path: 'p/p' + p.id, where: cardLabel(p), he: p.he, tr: p.tr, orig: phraseUrl(p), say: p.say || p.ar };
@@ -545,7 +545,7 @@
     recAuthLoad();
   }
   function recClose() {
-    if (RecCore.active()) { clearTimeout(capTimer); capEnd(); }
+    if (RecCore.active()) { clearTimeout(capTimer); RecCore.cancel(); }
     cancelSpeech();
     setTake(null);
     $('rec-sheet').classList.add('hidden');
@@ -561,14 +561,17 @@
     recClose();
   });
   $('rec-btn').addEventListener('click', function () {
+    if (RecCore.stopping()) return;
     if (RecCore.active()) { recStopCap(); return; }
     cancelSpeech();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { recStatus('הדפדפן הזה לא מאפשר הקלטה.', true); return; }
     setTake(null);
     this.classList.add('on');
     $('rec-btn-text').textContent = 'לעצור';
-    recStatus('מקליט… אומרים את המשפט ונוגעים "לעצור".');
+    recStatus('פותח מיקרופון… רגע לפני שמדברים.');
     capStart().then(function () {
+      if (!RecCore.active()) return;
+      recStatus('● מקליט: אומרים את המשפט עכשיו, ואז נוגעים "לעצור".');
       clearTimeout(capTimer);
       capTimer = setTimeout(function () { if (RecCore.active()) recStopCap(); }, REC_MAX * 1000);
     }, function (e) {
@@ -578,8 +581,13 @@
   });
   function recStopCap() {
     clearTimeout(capTimer);
-    var raw = capEnd();
-    var blob = raw && makeWav(raw);
+    recStatus('מסיים…');
+    RecCore.stop().then(function (raw) {
+      if (!recTarget) return;   // closed meanwhile
+      recTakeReady(raw && makeWav(raw));
+    });
+  }
+  function recTakeReady(blob) {
     setTake(blob);
     recRefresh();
     if (!blob) { recStatus('לא נשמע קול. מנסים שוב, קרוב יותר לטלפון.', true); return; }

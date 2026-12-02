@@ -182,7 +182,7 @@
     refreshRec();
   }
   function closeRec() {
-    if (RecCore.active()) { clearTimeout(capTimer); RecCore.stop(); }
+    if (RecCore.active()) { clearTimeout(capTimer); RecCore.cancel(); }
     setTake(null);
     if (recRow) { var b = recRow.querySelector('.recbox'); if (b) b.remove(); }
     recRow = null;
@@ -207,13 +207,16 @@
     if (r !== recRow) return;
     var p = r._p;
     if (act === 'rec-go') {
+      if (RecCore.stopping()) return;
       if (RecCore.active()) { stopCap(); return; }
       stopPlay();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg('הדפדפן הזה לא מאפשר הקלטה.', true); return; }
       setTake(null); refreshRec();
       b.classList.add('on'); b.textContent = '■ לעצור';
-      msg('מקליט… אומרים את המשפט ולוחצים "לעצור".');
+      msg('פותח מיקרופון… רגע לפני שמדברים.');
       RecCore.start().then(function () {
+        if (!RecCore.active() || recRow !== r) return;
+        msg('● מקליט: אומרים את המשפט עכשיו, ואז לוחצים "לעצור".');
         clearTimeout(capTimer);
         capTimer = setTimeout(function () { if (RecCore.active() && recRow === r) stopCap(); }, RecCore.MAX * 1000);
       }, function (e) {
@@ -232,8 +235,15 @@
   }
   function stopCap() {
     clearTimeout(capTimer);
-    var raw = RecCore.stop();
-    setTake(raw && RecCore.makeWav(raw));
+    var r = recRow;
+    msg('מסיים…');
+    RecCore.stop().then(function (raw) {
+      if (recRow !== r) return;   // closed meanwhile
+      takeReady(raw && RecCore.makeWav(raw));
+    });
+  }
+  function takeReady(blob) {
+    setTake(blob);
     refreshRec();
     if (!take) { msg('לא נשמע קול. מנסים שוב, קרוב יותר למיקרופון.', true); return; }
     msg('');
