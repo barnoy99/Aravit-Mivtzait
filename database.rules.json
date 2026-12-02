@@ -4,8 +4,8 @@
     ".write": false,
     "users": {
       "$code": {
-        ".read": "$code.matches(/^[0-9]{3}$/)",
-        ".write": "$code.matches(/^[0-9]{3}$/)",
+        ".read": "$code.matches(/^[0-9]{4}$/)",
+        ".write": "$code.matches(/^[0-9]{4}$/)",
         ".validate": "newData.hasChild('updatedAt') && newData.child('updatedAt').isNumber()"
       }
     },

@@ -10,7 +10,7 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
 
 ## Users and progress
 
-- **One shared link.** Each soldier signs in with a **3-digit user number**
+- **One shared link.** Each soldier signs in with a **4-digit user number**
   (owner, 2026-11-30: no names on the internet). The owner sends the names; each
   gets a random number, and the name ↔ number list stays with the owner, never in
   this public repo or in Firebase. The same number on a new phone restores the
@@ -18,8 +18,10 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
   the number once and carries its progress over.)
 - Progress is saved on the phone (localStorage) and backed up to a **new,
   dedicated Firebase project**, separate from the French apps, at
-  `users/<number>`. Rules: `database.rules.json` (only 3-digit paths, no listing).
+  `users/<number>`. Rules: `database.rules.json` (only 4-digit paths, no listing).
 - Up to about 20 users. Android (Chrome) first, iPhone later.
+- **Codes are 4 digits** (owner, 2026-12-03), from an easy pool (7272, 4554, 1967);
+  the owner's test code is 9999 (was 999).
 - **The owner's account (code IBN)** can replace any recording (phrases, הגייה,
   צלילה לעומק) with their own voice, from a 🎙 button. It reaches everyone right
   away, through Firebase; saving needs the owner's Google sign-in. Not the Hebrew
@@ -58,7 +60,8 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
 
 - **Home screen** with room to add pages later.
 - **הגייה (sounds page, owner, 2026-11-30):** a deeper look at the letters Hebrew
-  speakers merge: ד / ד' (ذ, said ד here) / צ' (ض), ת / ט, ח / ח' / כּ. Each tab
+  speakers merge: ד / ד' (ذ, said ד here) / צ' (ض), ת / ט, ח / ח' / כּ, ר / ע' (the
+  throat ר is غ; Arabic ر is rolled: owner, 2026-12-03). Each tab
   explains the sound, plays syllables and a minimal pair side by side (and "one
   after the other"), words from the phrases, and a listening quiz. Content in
   `sounds.js`, recordings in `audio/sounds/` (Jordanian voice ar-JO-TaimNeural, slower: owner, 2026-12-01; Laith made the pairs sound alike).
@@ -94,9 +97,10 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
   phrase also joins the main list under a fitting theme and in the importance
   order. The owner picks each task's phrases on a review page with ✓ / ✗.
 - **Learning:** a card with Hebrew and Arabic. The **"I know it"** button marks
-  a phrase learned. It can be moved back from the list.
+  a phrase learned. It can be moved back from the list. **AUTO** under 🔊
+  (owner, 2026-12-03) plays the Arabic on every move to another card.
 - **Hands-free:** Hebrew first, a gap to try it aloud, then the Arabic ×N.
-- **Silent:** shows the Hebrew, tap to reveal the Arabic, tap for the next card.
+- **Silent (בשקט, renamed 2026-12-03; stays fully silent, owner):** shows the Hebrew, tap to reveal the Arabic, tap for the next card.
   No sound.
 - **Pool switch** for hands-free and silent: New / Learned / All.
 - **⭐ Keep:** star any phrase. Every mode has a "⭐ only" toggle.

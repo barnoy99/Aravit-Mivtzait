@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600;700&family=Noto+Serif+Hebrew:wght@500;600;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <div id="app">
@@ -22,8 +22,8 @@
       <h1 id="signin-brand" class="brand">ערבית מבצעית</h1>
       <p class="muted">משפטים בערבית פלסטינית מדוברת, לשטח.</p>
       <label class="field">
-        <span>מספר משתמש (3 ספרות)</span>
-        <input id="in-code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="•••">
+        <span>מספר משתמש (4 ספרות)</span>
+        <input id="in-code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">
       </label>
       <p class="hint">המספר האישי שקיבלת. אותו מספר בטלפון אחר מחזיר את ההתקדמות.</p>
       <p id="signin-error" class="error hidden"></p>
@@ -63,7 +63,7 @@
         <span class="row-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/></svg>
         </span>
-        <span class="row-text"><span class="row-label">שקט</span><span class="row-sub">כרטיסיות בלי קול</span></span>
+        <span class="row-text"><span class="row-label">בשקט</span><span class="row-sub">כרטיסיות בלי קול</span></span>
       </button>
       <button class="row row-list" data-go="list">
         <span class="row-icon" aria-hidden="true">
@@ -112,9 +112,12 @@
         <p class="tap-hint">נגיעה במילה מראה את המילה המקבילה</p>
       </div>
       <div class="card-actions">
-        <button id="learn-play" class="btn-round" aria-label="השמעה בערבית">
-          <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
-        </button>
+        <span class="play-col">
+          <button id="learn-play" class="btn-round" aria-label="השמעה בערבית">
+            <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+          </button>
+          <button id="learn-auto" class="chip chip-auto" aria-pressed="false" title="משמיע את הערבית בכל מעבר למשפט אחר">AUTO</button>
+        </span>
         <button id="learn-star" class="btn-round btn-star" aria-label="סימון בכוכב">☆</button>
         <button id="learn-bd" class="btn-round btn-bd" aria-label="פירוק המילים" aria-expanded="false">💡</button>
         <button id="learn-rec" class="btn-round btn-rec hidden" aria-label="להקליט את המשפט בקול שלי">🎙</button>
@@ -126,7 +129,7 @@
     </div>
     <div id="learn-done" class="done hidden">
       <p class="done-title">כל הכבוד!</p>
-      <p id="learn-done-text">כל המשפטים נלמדו. אפשר לחזור עליהם ב"ידיים חופשיות" או ב"שקט".</p>
+      <p id="learn-done-text">כל המשפטים נלמדו. אפשר לחזור עליהם ב"ידיים חופשיות" או ב"בשקט".</p>
       <button class="btn-primary" data-go="home">לבית</button>
     </div>
     <div class="nav-row">
@@ -283,6 +286,14 @@
     </header>
     <article class="help">
       <h2>איך זה עובד</h2>
+      <div class="quick">
+        <h3>להתחלה מהירה</h3>
+        <ol>
+          <li>בבית בוחרים משימה (<b>מחסום</b>, <b>יזומות</b>, <b>סיור מול הגדר</b>), או פשוט מתחילים מ"לפי חשיבות".</li>
+          <li><b>למידה</b>: עוברים על המשפטים, שומעים ב־🔊 וחוזרים בקול. כשיודעים, לוחצים <b>✓ למדתי</b>.</li>
+          <li><b>ידיים חופשיות</b>: חוזרים על מה שלמדתם, בקול, גם עם הטלפון בכיס.</li>
+        </ol>
+      </div>
       <p>האפליקציה מלמדת משפטים קצרים בערבית פלסטינית מדוברת, כמו שמדברים בצפון ובגליל, לפקודות ולשיחה בשטח. הערבית כתובה באותיות עבריות עם ניקוד (תעתיק), ומוקלטת בקול של דובר ערבית.</p>
       <p><b>מתחילים מהבסיס.</b> המשפטים מסודרים מהחשוב והפשוט ביותר עד המתקדם. מי שלומד רק את הראשונים כבר מכסה את מה שהכי צריך.</p>
 
@@ -291,9 +302,9 @@
 
       <h3>שלושה מצבים</h3>
       <ul>
-        <li><b>למידה</b>: משפט חדש בכל פעם, בעברית ובתעתיק. 🔊 משמיע בערבית. כשיודעים אותו, לוחצים <b>✓ למדתי</b>.</li>
+        <li><b>למידה</b>: משפט חדש בכל פעם, בעברית ובתעתיק. 🔊 משמיע בערבית; <b>AUTO</b> מתחתיו משמיע כל משפט מעצמו כשעוברים אליו. כשיודעים אותו, לוחצים <b>✓ למדתי</b>.</li>
         <li><b>ידיים חופשיות</b>: שומעים את המשפט בעברית, מנסים להגיד אותו בערבית בקול, ואז שומעים את התשובה וחוזרים אחריה. אפשר עם הטלפון בכיס. נגיעה במסך עוצרת וממשיכה.</li>
-        <li><b>שקט</b>: כרטיסיות בלי קול. רואים עברית, אומרים בערבית בראש, נוגעים כדי לגלות.</li>
+        <li><b>בשקט</b>: כרטיסיות בלי קול. רואים עברית, אומרים בערבית בראש, נוגעים כדי לגלות.</li>
       </ul>
       <p>בכל מצב, החצים מעל הכפתור התחתון עוברים משפט: <b>›</b> לבא, <b>‹</b> לקודם. כשחוזרים לאפליקציה, היא נפתחת באותו מקום.</p>
 
@@ -321,14 +332,21 @@
       </ul>
 
       <h3>צלילה לעומק</h3>
-      <p>פרקים קצרים על איך הערבית בנויה, כל אחד עם דוגמאות לשמיעה ומבחן קצר. כדאי להתחיל ב<b>איך קוראים את התעתיק</b>: מה זה ק, ע', ח' ואות מודגשת. ב<b>הגייה</b>: ד מול צ', ת מול ט, ח מול ח' ו־כּ. אחריהם: ה' הידיעה, כינויי גוף, לאישה ולקבוצה, עבר־הווה־עתיד, שלילה ושאלות, ומספרים וזמן. כל הדוגמאות לזכר, לנקבה ולרבים נמצאות רק כאן; המשפטים עצמם בזכר.</p>
+      <p>פרקים קצרים על איך הערבית בנויה, כל אחד עם דוגמאות לשמיעה ומבחן קצר. כדאי להתחיל ב<b>איך קוראים את התעתיק</b>: מה זה ק, ע', ח' ואות מודגשת. ב<b>הגייה</b>: ד מול צ', ת מול ט, ח מול ח' ו־כּ, ור מול ע'. אחריהם: ה' הידיעה, כינויי גוף, לאישה ולקבוצה, עבר־הווה־עתיד, שלילה ושאלות, ומספרים וזמן. כל הדוגמאות לזכר, לנקבה ולרבים נמצאות רק כאן; המשפטים עצמם בזכר.</p>
 
       <h3>הדבר הכי חשוב בהגייה: ק נשמעת כמו א</h3>
       <p>בתעתיק כתוב <b>ק</b>, אבל בניב הזה <b>לא אומרים ק</b>. אומרים עצירה קטנה בגרון, כמו <b>א</b>.</p>
       <p class="example">וַקִּף (תעצור) נשמע בערך כמו <b>וַאִּף</b></p>
 
+      <h3>אות מודגשת: מחזיקים אותה יותר</h3>
+      <p>אות מודגשת בתעתיק נאמרת ארוכה, כאילו כתובה פעמיים. זה משנה את המשמעות, אז לא מדלגים.</p>
+      <p class="example">קַ<b>רִ</b>ב (תתקרב) נשמע כמו <b>קַרְרִב</b></p>
+
+      <h3>להוסיף למסך הבית</h3>
+      <p>כדאי לשים את האפליקציה במסך הבית, כמו כל אפליקציה: באנדרואיד (Chrome) ⋮ ← <b>הוספה למסך הבית</b> (או <b>התקנת אפליקציה</b>). באייפון (Safari) כפתור השיתוף ⬆ ← <b>הוספה למסך הבית</b>. אחרי שנפתחה פעם אחת עם קליטה, היא עובדת גם בלי קליטה, עם כל ההקלטות.</p>
+
       <h3>ההתקדמות</h3>
-      <p>נכנסים עם מספר משתמש בן 3 ספרות. האפליקציה זוכרת מה נלמד, מה סומן בכוכב ואיפה עצרתם. ההתקדמות נשמרת גם בענן, כך שאותו מספר בטלפון אחר ממשיך מאותה נקודה. אחרי טעינה אחת היא עובדת גם בלי קליטה.</p>
+      <p>נכנסים עם מספר משתמש בן 4 ספרות. האפליקציה זוכרת מה נלמד, מה סומן בכוכב ואיפה עצרתם. ההתקדמות נשמרת גם בענן, כך שאותו מספר בטלפון אחר ממשיך מאותה נקודה. אחרי טעינה אחת היא עובדת גם בלי קליטה.</p>
     </article>
   </section>
 
@@ -367,8 +385,9 @@
 
 <script src="firebase-config.js?v=3"></script>
 <script src="data.js?v=29"></script>
-<script src="sounds.js?v=2"></script>
+<script src="sounds.js?v=3"></script>
 <script src="dive.js?v=5"></script>
-<script src="app.js?v=17"></script>
+<script src="rec.js?v=1"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>

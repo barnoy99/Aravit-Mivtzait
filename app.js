@@ -5,7 +5,7 @@
   'use strict';
 
   // ── Constants ─────────────────────────────────────────
-  var USER_KEY = 'arabic_user';            // { code } of the signed-in soldier (3 digits; was { name, pin })
+  var USER_KEY = 'arabic_user';            // { code } of the signed-in soldier (4 digits; was 3, before that { name, pin })
   var STATE_PREFIX = 'arabic_state_';      // + user key → that soldier's progress
   var PACE = { 1: 1.6, 2: 1.3, 3: 1, 4: 0.75, 5: 0.55 };   // ⏱ 1–5, copied from Le Français en Débat
   var AR_RATE = 0.8;                       // Arabic voice a little slow, for learners
@@ -43,7 +43,7 @@
   });
   var TASK_KEYS = Object.keys(TASK_BY);
 
-  var user = null;       // { code, key }: no names anywhere, only the 3-digit code (owner, 2026-11-30)
+  var user = null;       // { code, key }: no names anywhere, only the 4-digit code (owner, 2026-12-03; was 3 digits)
   var state = null;
   var db = null;
   var cloudReadOk = false;
@@ -63,6 +63,7 @@
       lastScreen: 'home',   // reopening the app returns here
       pool: 'new',          // hands-free + silent: 'new' | 'learned' | 'all'
       starOnly: false,
+      learnAuto: false,     // Learn: AUTO plays the Arabic on every move to another card
       theme: '',            // '' = all themes, else one phrase `cat` (Learn, hands-free, silent)
       reps: 3,             // 1–5 Arabic repeats per phrase
       pace: 3,              // ⏱ 1–5
@@ -149,7 +150,7 @@
   function initCloud() {
     setCloudMark();
     if (LOCAL_ONLY || !window.FIREBASE_CONFIG) return;
-    if (user.master) return;   // the IBN account keeps its progress on the phone (rules: 3-digit paths only)
+    if (user.master) return;   // the IBN account keeps its progress on the phone (rules: 4-digit paths only)
     var key = user.key;
     fbLoad()
       .then(function (d) {
@@ -480,19 +481,7 @@
       }, function () {});
     }).catch(function () {});
   }
-  function b64Blob(b64, type) {
-    var bin = atob(b64), u = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-    return new Blob([u], { type: type });
-  }
-  function blobB64(blob) {
-    return new Promise(function (res, rej) {
-      var fr = new FileReader();
-      fr.onload = function () { res(String(fr.result).split(',')[1]); };
-      fr.onerror = rej;
-      fr.readAsDataURL(blob);
-    });
-  }
+  var b64Blob = RecCore.b64Blob, blobB64 = RecCore.blobB64;   // rec.js
   // The IBN account sees which cards and tiles already have the owner's voice.
   function recChanged() {
     if (!user || !user.master) return;
@@ -502,87 +491,13 @@
   }
 
   // ── Recorder (IBN account only) ───────────────────────
-  // Records from the microphone as raw samples (works the same on Android and
-  // iPhone), then makes a small mono WAV: trimmed to the voice, faded at both
-  // ends and brought to a steady loudness, so taps on start / stop don't matter.
-  var REC_RATE = 22050, REC_MAX = 15;   // Hz, seconds
-  var cap = null;          // the running capture
+  var REC_MAX = RecCore.MAX;   // seconds
   var take = null;         // the last recording (a WAV blob), not saved yet
   var takeUrl = null;
   var capTimer = null;
   var recTarget = null;    // { path, where, he, tr, orig, say }
-  function capStart() {
-    var Ctx = window.AudioContext || window.webkitAudioContext;
-    var ctx = new Ctx();     // made inside the tap, or iPhone keeps it silent
-    if (ctx.resume) ctx.resume();
-    var c = { ctx: ctx, chunks: [], len: 0, stream: null };
-    cap = c;
-    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
-      .then(function (stream) {
-        if (cap !== c) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
-        c.stream = stream;
-        c.src = ctx.createMediaStreamSource(stream);
-        c.node = ctx.createScriptProcessor(4096, 1, 1);
-        var mute = ctx.createGain(); mute.gain.value = 0;   // the node must reach the speakers to run; silently
-        c.node.onaudioprocess = function (e) {
-          var d = e.inputBuffer.getChannelData(0);
-          c.chunks.push(new Float32Array(d)); c.len += d.length;
-        };
-        c.src.connect(c.node); c.node.connect(mute); mute.connect(ctx.destination);
-      }, function (e) { capEnd(); throw e; });
-  }
-  function capEnd() {
-    var c = cap; cap = null;
-    if (!c) return null;
-    try { if (c.node) { c.node.onaudioprocess = null; c.node.disconnect(); } if (c.src) c.src.disconnect(); } catch (e) {}
-    if (c.stream) c.stream.getTracks().forEach(function (t) { t.stop(); });
-    var rate = c.ctx.sampleRate;
-    try { c.ctx.close(); } catch (e) {}
-    var all = new Float32Array(c.len), o = 0;
-    c.chunks.forEach(function (ch) { all.set(ch, o); o += ch.length; });
-    return { data: all, rate: rate };
-  }
-  // Raw samples → a mono 16-bit WAV at 22 kHz, or null when no voice was heard.
-  function makeWav(raw) {
-    var ratio = raw.rate / REC_RATE, n = Math.floor(raw.data.length / ratio), i, j;
-    if (n < REC_RATE * 0.2) return null;
-    var x = new Float32Array(n), mean = 0;
-    for (i = 0; i < n; i++) {   // average each step: resample without aliasing
-      var a = Math.floor(i * ratio), b = Math.max(a + 1, Math.floor((i + 1) * ratio)), s = 0;
-      for (j = a; j < b; j++) s += raw.data[j] || 0;
-      x[i] = s / (b - a); mean += x[i];
-    }
-    mean /= n;
-    for (i = 0; i < n; i++) x[i] -= mean;
-    // Loudness in 20 ms windows: keep from the first loud window to the last.
-    var W = Math.round(REC_RATE * 0.02), win = [], peak = 0;
-    for (i = 0; i + W <= n; i += W) {
-      var e2 = 0;
-      for (j = i; j < i + W; j++) e2 += x[j] * x[j];
-      e2 = Math.sqrt(e2 / W); win.push(e2); if (e2 > peak) peak = e2;
-    }
-    if (peak < 0.004) return null;
-    var th = Math.max(peak * 0.12, 0.003), first = -1, last = -1;
-    for (i = 0; i < win.length; i++) if (win[i] >= th) { if (first < 0) first = i; last = i; }
-    var start = Math.max(0, first * W - Math.round(REC_RATE * 0.12));
-    var end = Math.min(n, (last + 1) * W + Math.round(REC_RATE * 0.25));
-    var y = x.subarray(start, end), m = 0;
-    for (i = 0; i < y.length; i++) m = Math.max(m, Math.abs(y[i]));
-    var gain = Math.min(0.9 / m, 30), F = Math.round(REC_RATE * 0.01);
-    var buf = new ArrayBuffer(44 + y.length * 2), v = new DataView(buf);
-    function str(o, t) { for (var k = 0; k < t.length; k++) v.setUint8(o + k, t.charCodeAt(k)); }
-    str(0, 'RIFF'); v.setUint32(4, 36 + y.length * 2, true); str(8, 'WAVE');
-    str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-    v.setUint32(24, REC_RATE, true); v.setUint32(28, REC_RATE * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
-    str(36, 'data'); v.setUint32(40, y.length * 2, true);
-    for (i = 0; i < y.length; i++) {
-      var f = Math.min(1, i / F, (y.length - 1 - i) / F);   // 10 ms fades: no clicks
-      var q = Math.max(-1, Math.min(1, y[i] * gain * f));
-      v.setInt16(44 + i * 2, q < 0 ? q * 0x8000 : q * 0x7FFF, true);
-    }
-    return new Blob([buf], { type: 'audio/wav' });
-  }
-  window.__makeWav = makeWav;   // for testing in the browser console
+  // Capture and WAV making live in rec.js (shared with review.html).
+  var capStart = RecCore.start, capEnd = RecCore.stop, makeWav = RecCore.makeWav;
 
   function phraseTarget(p) {
     return { path: 'p/p' + p.id, where: cardLabel(p), he: p.he, tr: p.tr, orig: phraseUrl(p), say: p.say || p.ar };
@@ -630,7 +545,7 @@
     recAuthLoad();
   }
   function recClose() {
-    if (cap) { clearTimeout(capTimer); capEnd(); }
+    if (RecCore.active()) { clearTimeout(capTimer); capEnd(); }
     cancelSpeech();
     setTake(null);
     $('rec-sheet').classList.add('hidden');
@@ -646,7 +561,7 @@
     recClose();
   });
   $('rec-btn').addEventListener('click', function () {
-    if (cap) { recStopCap(); return; }
+    if (RecCore.active()) { recStopCap(); return; }
     cancelSpeech();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { recStatus('הדפדפן הזה לא מאפשר הקלטה.', true); return; }
     setTake(null);
@@ -655,7 +570,7 @@
     recStatus('מקליט… אומרים את המשפט ונוגעים "לעצור".');
     capStart().then(function () {
       clearTimeout(capTimer);
-      capTimer = setTimeout(function () { if (cap) recStopCap(); }, REC_MAX * 1000);
+      capTimer = setTimeout(function () { if (RecCore.active()) recStopCap(); }, REC_MAX * 1000);
     }, function (e) {
       recRefresh();
       recStatus(e && e.name === 'NotAllowedError' ? 'אין גישה למיקרופון: מאשרים אותה בהגדרות הדפדפן ומנסים שוב.' : 'לא הצלחתי להתחיל להקליט.', true);
@@ -860,7 +775,7 @@
     var code = $('in-code').value.trim();
     var err = $('signin-error');
     if (code.toUpperCase() === MASTER_CODE) code = MASTER_CODE;
-    else if (!/^\d{3}$/.test(code)) { err.textContent = 'מספר המשתמש הוא 3 ספרות.'; err.classList.remove('hidden'); return; }
+    else if (!/^\d{4}$/.test(code)) { err.textContent = 'מספר המשתמש הוא 4 ספרות.'; err.classList.remove('hidden'); return; }
     err.classList.add('hidden');
     user = makeUser(code);
     migrateOldUser(code);
@@ -1002,7 +917,7 @@
     renderThemes($('learn-themes'));
     $('learn-done-text').textContent = state.theme
       ? 'כל המשפטים ' + themePhrase() + ' נלמדו. אפשר לבחור נושא אחר למעלה, או "לפי חשיבות".'
-      : 'כל המשפטים נלמדו. אפשר לחזור עליהם ב"ידיים חופשיות" או ב"שקט".';
+      : 'כל המשפטים נלמדו. אפשר לחזור עליהם ב"ידיים חופשיות" או ב"בשקט".';
     learnList = ordered(active().filter(function (p) { return !isLearned(p.id) && inTheme(p); }));
     learnIdx = 0;
     // Each theme (and "by importance") remembers its own place.
@@ -1036,12 +951,25 @@
     $('learn-bd').setAttribute('aria-expanded', 'false');
     $('learn-bd-box').classList.add('hidden');
     markLearnRec();
+    setAutoBtn();
     if (state.learnPosBy[themeKey()] !== p.id) { state.learnPosBy[themeKey()] = p.id; state.learnPos = p.id; save(); }
   }
   function themeKey() { return state.theme || '*'; }
   bindThemes($('learn-themes'), function () { ENTER.learn(); });
-  $('learn-prev').addEventListener('click', function () { if (learnIdx > 0) { learnIdx--; showLearn(); } });
-  $('learn-next').addEventListener('click', function () { if (learnIdx < learnList.length - 1) { learnIdx++; showLearn(); } });
+  $('learn-prev').addEventListener('click', function () { if (learnIdx > 0) { learnIdx--; showLearn(); learnAutoPlay(); } });
+  $('learn-next').addEventListener('click', function () { if (learnIdx < learnList.length - 1) { learnIdx++; showLearn(); learnAutoPlay(); } });
+  // AUTO (under 🔊): every move to another card plays its Arabic, as if 🔊 were tapped.
+  function setAutoBtn() {
+    var b = $('learn-auto');
+    b.classList.toggle('on', !!state.learnAuto);
+    b.setAttribute('aria-pressed', state.learnAuto ? 'true' : 'false');
+  }
+  function learnAutoPlay() { if (state.learnAuto && learnList[learnIdx]) $('learn-play').click(); }
+  $('learn-auto').addEventListener('click', function () {
+    state.learnAuto = !state.learnAuto; save();
+    setAutoBtn();
+    if (state.learnAuto) learnAutoPlay();
+  });
   $('learn-play').addEventListener('click', function () {
     var p = learnList[learnIdx]; if (!p) return;
     var btn = this;
@@ -1075,6 +1003,7 @@
     learnList.splice(learnIdx, 1);
     if (learnIdx >= learnList.length) learnIdx = Math.max(0, learnList.length - 1);
     showLearn();
+    learnAutoPlay();
   }
   $('learn-know').addEventListener('click', function () {
     var p = learnList[learnIdx]; if (!p) return;
@@ -1728,10 +1657,10 @@
 
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(USER_KEY)); } catch (e) {}
-  if (saved && (/^\d{3}$/.test(saved.code) || saved.code === MASTER_CODE)) {
+  if (saved && (/^\d{4}$/.test(saved.code) || saved.code === MASTER_CODE)) {
     user = makeUser(saved.code);
     startSession();
   } else {
-    go('signin');   // also a phone still signed in by name + PIN: it asks for the code once
+    go('signin');   // also a phone still signed in with a 3-digit code or name + PIN: it asks for the new code
   }
 })();

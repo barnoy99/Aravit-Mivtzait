@@ -6,17 +6,22 @@
 #
 #   python tools/dive_review.py . <outdir>              # every chapter
 #   python tools/dive_review.py . <outdir> sun pron     # only these chapter keys
+#   python tools/dive_review.py . <outdir> --sounds r   # the הגייה page (sounds.js), section keys
 import base64, html, json, os, re, sys
 
-proj, outdir = sys.argv[1], sys.argv[2]
-only = set(sys.argv[3:])
+args = [a for a in sys.argv[1:] if a != '--sounds']
+SOUNDS = '--sounds' in sys.argv
+proj, outdir = args[0], args[1]
+only = set(args[2:])
+SRC, DIR = ('sounds.js', 'sounds') if SOUNDS else ('dive.js', 'dive')
 os.makedirs(outdir, exist_ok=True)
 un = lambda s: s.replace("\\'", "'").replace('\\\\', '\\')
 Q = r"'((?:[^'\\]|\\.)*)'"
 items, audio, seen = [], {}, set()
-chap = sec = grp = ''
+chap = 'הגייה' if SOUNDS else ''
+sec = grp = ''
 ckey = None
-for line in open(os.path.join(proj, 'dive.js'), encoding='utf-8'):
+for line in open(os.path.join(proj, SRC), encoding='utf-8'):
     m = re.match(r"  \{ key: " + Q + r", (?:soon: true, )?title: " + Q, line)
     if m:
         ckey, chap = m.group(1), un(m.group(2))
@@ -24,6 +29,8 @@ for line in open(os.path.join(proj, 'dive.js'), encoding='utf-8'):
     m = re.match(r"\s+\{ key: " + Q + r", tab: " + Q, line)
     if m:
         sec = un(m.group(2))
+        if SOUNDS:
+            ckey = m.group(1)   # on the הגייה page a section is what you pick
         continue
     m = re.match(r"\s+\{ title: " + Q, line)
     if m:
@@ -36,7 +43,7 @@ for line in open(os.path.join(proj, 'dive.js'), encoding='utf-8'):
     if not note or note.startswith('=') or note == 'chapter 1' or k in seen:   # approved already
         continue
     seen.add(k)
-    path = os.path.join(proj, 'audio', 'dive', k + '.mp3')
+    path = os.path.join(proj, 'audio', DIR, k + '.mp3')
     if os.path.exists(path):
         audio[k] = base64.b64encode(open(path, 'rb').read()).decode()
     n = len(items) + 1
@@ -61,6 +68,9 @@ swaps = [
     ("var SKEY = 'arabic-review-all'", "var SKEY = 'arabic-review-dive'"),
     ("var lines = ['כל המשפטים: סימונים'];", "var lines = ['צלילה לעומק: סימונים'];"),
 ]
+if SOUNDS:
+    swaps = [(a, b.replace('צלילה לעומק', 'הגייה').replace('arabic-review-dive', 'arabic-review-sounds')
+              .replace('בקול של לאית', 'בקול של תַּיְם (ירדני, לאט)')) for a, b in swaps]
 for a, b in swaps:
     assert a in page, a
     page = page.replace(a, b)

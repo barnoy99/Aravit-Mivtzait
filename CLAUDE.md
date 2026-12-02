@@ -100,7 +100,8 @@ Read before changing anything:
   and the cloud.
 - A plain `/` load registers the service worker, which then serves stale files.
   Unregister it and clear caches before re-testing.
-- Users are **3-digit numbers**, no names anywhere (owner). The name ↔ number list
+- Users are **4-digit numbers** (owner, 2026-12-03; were 3 digits), handed out from
+  an easy-to-remember pool (7272, 4554, 1967), no names anywhere (owner). The name ↔ number list
   is the owner's and never goes in the repo (it is public) or Firebase. State is
   in localStorage `arabic_state_<number>`, the signed-in user in `arabic_user`
   (`{ code }`). Per-phrase maps are keyed `'p<id>'`, because Firebase
@@ -110,6 +111,10 @@ Read before changing anything:
   syncs `users/<number>`, last write wins on `updatedAt`, except that a phone with
   no progress for that number always takes the cloud copy. Rules:
   `database.rules.json`, pasted into the Firebase console.
+- **`review.html` + `review.js`**: the owner's review of every phrase on a computer
+  (not linked from the app): Hebrew, transliteration, Arabic script, ▶ (what the app
+  plays today), a note per phrase (localStorage, copied out to chat) and 🎙, saved
+  for everyone like the app's. `rec.js` (`RecCore`) is the recorder both use.
 - **The owner's account, code `IBN`** (owner, 2026-12-02): tapping the title 3
   times on sign-in switches the code box to letters. Its progress stays on the
   phone (no `users/IBN`). It shows 🎙: on the learn card and in the list, and a 🎙 mode on a

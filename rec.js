@@ -1,0 +1,104 @@
+/* ערבית מבצעית — the owner's recorder, shared by app.js (the IBN account's 🎙)
+   and review.html. Records from the microphone as raw samples (works the same on
+   Android, iPhone and a computer), then makes a small mono WAV: trimmed to the
+   voice, faded at both ends and brought to a steady loudness, so taps on start /
+   stop don't matter. Exposes window.RecCore. */
+(function () {
+  'use strict';
+  var REC_RATE = 22050;   // Hz
+  var cap = null;         // the running capture
+  function capStart() {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    var ctx = new Ctx();     // made inside the tap, or iPhone keeps it silent
+    if (ctx.resume) ctx.resume();
+    var c = { ctx: ctx, chunks: [], len: 0, stream: null };
+    cap = c;
+    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      .then(function (stream) {
+        if (cap !== c) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+        c.stream = stream;
+        c.src = ctx.createMediaStreamSource(stream);
+        c.node = ctx.createScriptProcessor(4096, 1, 1);
+        var mute = ctx.createGain(); mute.gain.value = 0;   // the node must reach the speakers to run; silently
+        c.node.onaudioprocess = function (e) {
+          var d = e.inputBuffer.getChannelData(0);
+          c.chunks.push(new Float32Array(d)); c.len += d.length;
+        };
+        c.src.connect(c.node); c.node.connect(mute); mute.connect(ctx.destination);
+      }, function (e) { capEnd(); throw e; });
+  }
+  function capEnd() {
+    var c = cap; cap = null;
+    if (!c) return null;
+    try { if (c.node) { c.node.onaudioprocess = null; c.node.disconnect(); } if (c.src) c.src.disconnect(); } catch (e) {}
+    if (c.stream) c.stream.getTracks().forEach(function (t) { t.stop(); });
+    var rate = c.ctx.sampleRate;
+    try { c.ctx.close(); } catch (e) {}
+    var all = new Float32Array(c.len), o = 0;
+    c.chunks.forEach(function (ch) { all.set(ch, o); o += ch.length; });
+    return { data: all, rate: rate };
+  }
+  // Raw samples → a mono 16-bit WAV at 22 kHz, or null when no voice was heard.
+  function makeWav(raw) {
+    var ratio = raw.rate / REC_RATE, n = Math.floor(raw.data.length / ratio), i, j;
+    if (n < REC_RATE * 0.2) return null;
+    var x = new Float32Array(n), mean = 0;
+    for (i = 0; i < n; i++) {   // average each step: resample without aliasing
+      var a = Math.floor(i * ratio), b = Math.max(a + 1, Math.floor((i + 1) * ratio)), s = 0;
+      for (j = a; j < b; j++) s += raw.data[j] || 0;
+      x[i] = s / (b - a); mean += x[i];
+    }
+    mean /= n;
+    for (i = 0; i < n; i++) x[i] -= mean;
+    // Loudness in 20 ms windows: keep from the first loud window to the last.
+    var W = Math.round(REC_RATE * 0.02), win = [], peak = 0;
+    for (i = 0; i + W <= n; i += W) {
+      var e2 = 0;
+      for (j = i; j < i + W; j++) e2 += x[j] * x[j];
+      e2 = Math.sqrt(e2 / W); win.push(e2); if (e2 > peak) peak = e2;
+    }
+    if (peak < 0.004) return null;
+    var th = Math.max(peak * 0.12, 0.003), first = -1, last = -1;
+    for (i = 0; i < win.length; i++) if (win[i] >= th) { if (first < 0) first = i; last = i; }
+    var start = Math.max(0, first * W - Math.round(REC_RATE * 0.12));
+    var end = Math.min(n, (last + 1) * W + Math.round(REC_RATE * 0.25));
+    var y = x.subarray(start, end), m = 0;
+    for (i = 0; i < y.length; i++) m = Math.max(m, Math.abs(y[i]));
+    var gain = Math.min(0.9 / m, 30), F = Math.round(REC_RATE * 0.01);
+    var buf = new ArrayBuffer(44 + y.length * 2), v = new DataView(buf);
+    function str(o, t) { for (var k = 0; k < t.length; k++) v.setUint8(o + k, t.charCodeAt(k)); }
+    str(0, 'RIFF'); v.setUint32(4, 36 + y.length * 2, true); str(8, 'WAVE');
+    str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, REC_RATE, true); v.setUint32(28, REC_RATE * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    str(36, 'data'); v.setUint32(40, y.length * 2, true);
+    for (i = 0; i < y.length; i++) {
+      var f = Math.min(1, i / F, (y.length - 1 - i) / F);   // 10 ms fades: no clicks
+      var q = Math.max(-1, Math.min(1, y[i] * gain * f));
+      v.setInt16(44 + i * 2, q < 0 ? q * 0x8000 : q * 0x7FFF, true);
+    }
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+  function b64Blob(b64, type) {
+    var bin = atob(b64), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return new Blob([u], { type: type });
+  }
+  function blobB64(blob) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { res(String(fr.result).split(',')[1]); };
+      fr.onerror = rej;
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  window.RecCore = {
+    MAX: 15,                                   // seconds: a recording stops by itself after this
+    start: capStart,                           // call straight from a tap; resolves once recording
+    stop: capEnd,                              // → { data, rate } raw samples, or null
+    active: function () { return !!cap; },
+    makeWav: makeWav,                          // raw → WAV blob, or null when no voice was heard
+    b64Blob: b64Blob,
+    blobB64: blobB64
+  };
+})();

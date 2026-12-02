@@ -161,7 +161,7 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 /* Back / next + counter, right above the bottom bar. In this RTL row the first
    button (next, ›) is on the right and back (‹) on the left. */
 .nav-row {
-  display: flex; align-items: center; justify-content: center; gap: 1.5rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   flex-shrink: 0; padding: 0.4rem 0;
 }
 .nav-row .btn-nav { width: 52px; height: 52px; }
@@ -231,7 +231,11 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .w { border-radius: 6px; padding: 0 0.08em; transition: background 0.15s; cursor: pointer; }
 .w.hl { background: var(--hl); color: var(--hl-ink); }
 
-.card-actions { display: flex; justify-content: center; gap: 1.25rem; margin-top: 1.1rem; }
+.card-actions { display: flex; justify-content: center; align-items: flex-start; gap: 1.25rem; margin-top: 1.1rem; }
+/* 🔊 with AUTO under it (Learn). */
+.play-col { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+.chip-auto { min-height: 28px; padding: 0.15rem 0.55rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; color: var(--ink-3); direction: ltr; }
+.chip-auto.on { background: var(--olive); border-color: var(--olive); color: #fff; }
 
 .bar-bottom {
   flex-shrink: 0; padding: 0.75rem 0 calc(0.9rem + env(safe-area-inset-bottom));
@@ -358,6 +362,10 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
   background: var(--olive-soft); border-radius: 10px; padding: 0.6rem 0.9rem;
 }
 .help { padding-bottom: 2.5rem; }
+.help .quick { background: var(--surface); border: 1.5px solid var(--olive); border-radius: 12px; padding: 0.2rem 1rem 0.6rem; margin: 0.6rem 0 1rem; }
+.help .quick h3 { margin-top: 0.6rem; color: var(--olive); }
+.help .quick ol { padding-inline-start: 1.3rem; margin: 0; }
+.help .quick li { margin-bottom: 0.4rem; }
 
 /* ── Sounds (pronunciation) ────────────────────────── */
 .sounds-tabs { flex: 1; min-width: 0; }

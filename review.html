@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>ערבית מבצעית: סקירת כל המשפטים</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;600;700&family=Noto+Serif+Hebrew:wght@500;600&family=Noto+Naskh+Arabic:wght@500;600&display=swap" rel="stylesheet">
+  <!-- The owner's review of every phrase, on a computer: read the Hebrew, the
+       transliteration and the Arabic, hear it, write a note, and re-record a phrase
+       in the owner's voice (saved for everyone, as with the app's 🎙). Not linked
+       from the app. -->
+  <style>
+    :root {
+      --bg: #F3F0E6; --surface: #FFFDF7; --ink: #1E2318; --ink-2: #565C4C; --ink-3: #8A8F7E;
+      --line: #DDD8C8; --olive: #3F4E2A; --olive-soft: #E5E9D8; --amber: #C2841F; --amber-soft: #F6E8CC;
+      --danger: #A23B2A; --danger-soft: #F6E1DC;
+      --font: 'Noto Sans Hebrew', 'Segoe UI', Arial, sans-serif;
+      --font-tr: 'Noto Serif Hebrew', 'Noto Sans Hebrew', 'David', serif;
+      --font-ar: 'Noto Naskh Arabic', 'Segoe UI', Tahoma, serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; }
+    button { font: inherit; cursor: pointer; }
+    header.top {
+      position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line);
+      padding: 0.8rem 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem;
+    }
+    h1 { margin: 0; font-size: 1.35rem; color: var(--olive); }
+    .grow { flex: 1; }
+    input[type=search] {
+      font: inherit; padding: 0.45rem 0.8rem; border: 1.5px solid var(--line); border-radius: 10px;
+      background: var(--surface); min-width: 16rem;
+    }
+    .chip {
+      border: 1.5px solid var(--line); background: var(--surface); border-radius: 999px;
+      padding: 0.35rem 0.85rem; color: var(--ink-2); font-size: 0.92rem; white-space: nowrap;
+    }
+    .chip.on { background: var(--olive); border-color: var(--olive); color: #fff; }
+    .btn { background: var(--olive); color: #fff; border: 0; border-radius: 10px; padding: 0.45rem 1rem; font-weight: 600; }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+    .who { font-size: 0.9rem; color: var(--ink-2); }
+    .who.bad { color: var(--danger); font-weight: 600; }
+    .intro { padding: 0.8rem 1.5rem 0; color: var(--ink-2); max-width: 70rem; line-height: 1.6; }
+    main { padding: 0.6rem 1.5rem 4rem; }
+    .row {
+      display: grid; grid-template-columns: 4.5rem minmax(9rem, 1.1fr) minmax(10rem, 1.3fr) minmax(9rem, 1.2fr) auto;
+      gap: 0.4rem 1.2rem; align-items: center; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 12px; padding: 0.7rem 1rem; margin-bottom: 0.5rem;
+    }
+    .row.mine { border-color: var(--danger); }
+    .row.noted { box-shadow: inset -4px 0 0 var(--amber); }
+    .num { color: var(--ink-3); font-size: 0.85rem; line-height: 1.4; }
+    .num b { color: var(--ink-2); font-size: 1.05rem; display: block; }
+    .he { font-size: 1.1rem; font-weight: 600; }
+    .tr { font-family: var(--font-tr); color: var(--olive); font-size: 1.45rem; line-height: 1.5; }
+    .tr b { color: var(--danger); }
+    .ar { font-family: var(--font-ar); font-size: 1.5rem; line-height: 1.6; }
+    .acts { display: flex; gap: 0.4rem; align-items: center; }
+    .round {
+      width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface);
+      font-size: 1.1rem; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .round.playing { background: var(--olive-soft); border-color: var(--olive); }
+    .round.rec { color: var(--danger); }
+    .round.rec.has { background: var(--danger-soft); border-color: var(--danger); }
+    .note { grid-column: 2 / -1; }
+    .note input {
+      width: 100%; font: inherit; font-size: 0.95rem; padding: 0.4rem 0.7rem; border: 1px dashed var(--line);
+      border-radius: 8px; background: transparent;
+    }
+    .note input:focus { border-style: solid; border-color: var(--olive); background: #fff; outline: none; }
+    .row.noted .note input { border-style: solid; border-color: var(--amber); background: var(--amber-soft); }
+    .recbox {
+      grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+      background: var(--danger-soft); border-radius: 10px; padding: 0.6rem 0.8rem;
+    }
+    .recbox .big { border: 2px solid var(--danger); background: var(--surface); color: var(--danger); border-radius: 10px; padding: 0.45rem 1.1rem; font-weight: 700; }
+    .recbox .big.on { background: var(--danger); color: #fff; }
+    .recbox .msg { font-size: 0.92rem; color: var(--ink-2); }
+    .recbox .msg.err { color: var(--danger); font-weight: 600; }
+    .recbox .link { background: none; border: 0; color: var(--danger); text-decoration: underline; padding: 0.3rem; }
+    .empty { color: var(--ink-2); padding: 2rem 0; text-align: center; }
+    .toast {
+      position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff;
+      padding: 0.6rem 1.2rem; border-radius: 10px; font-weight: 600;
+    }
+    .hidden { display: none !important; }
+    @media (max-width: 800px) {
+      .row { grid-template-columns: 1fr auto; }
+      .row .num { grid-column: 1 / -1; }
+      .note, .recbox { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <h1>סקירת כל המשפטים</h1>
+    <input id="q" type="search" placeholder="חיפוש: עברית, תעתיק, ערבית או מספר" aria-label="חיפוש">
+    <button id="only-noted" class="chip" aria-pressed="false">רק עם הערה</button>
+    <button id="only-mine" class="chip" aria-pressed="false">רק בקול שלי</button>
+    <span class="grow"></span>
+    <span id="who" class="who"></span>
+    <button id="google" class="btn hidden">כניסה עם Google</button>
+    <button id="copy" class="btn">העתקת ההערות (<span id="n-notes">0</span>)</button>
+  </header>
+  <p class="intro">
+    כל המשפטים לפי הסדר באפליקציה: עברית, תעתיק, ערבית. ▶ משמיע מה ששומעים היום באפליקציה.
+    כותבים הערה בשורה (על העברית, התעתיק או הערבית); ההערות נשמרות במחשב הזה, ו<b>העתקת ההערות</b> מעתיקה את כולן כדי להדביק לי בצ'אט.
+    🎙 מקליט את המשפט בקול שלך: אחרי <b>שמירה לכולם</b> כל הטלפונים שומעים אותו במקום הקול של לאית (צריך להיות מחובר עם Google, כמו באפליקציה).
+  </p>
+  <main id="list"></main>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="firebase-config.js?v=3"></script>
+  <script src="data.js?v=29"></script>
+  <script src="rec.js?v=1"></script>
+  <script src="review.js?v=1"></script>
+</body>
+</html>
