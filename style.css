@@ -119,11 +119,6 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .home-stats { margin: 0.25rem 0 0; color: var(--ink-2); font-size: 1.05rem; }
 .home-stats b { color: var(--ink); font-size: 1.35em; font-weight: 700; }
 .home-stats .sep { margin: 0 0.4rem; color: var(--ink-3); }
-.voice-warning {
-  background: var(--amber-soft); border: 1px solid var(--amber);
-  border-radius: 12px; padding: 0.7rem 0.9rem; margin: 0 0 0.75rem;
-  font-size: 0.95rem;
-}
 .home-rows { display: flex; flex-direction: column; gap: 0.7rem; }
 .row {
   display: flex; align-items: center; gap: 0.9rem;
@@ -189,7 +184,6 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 }
 .seg-btn + .seg-btn { border-inline-start: 1px solid var(--line); }
 .seg-btn.on { background: var(--olive); color: #fff; font-weight: 600; }
-.seg-small .seg-btn { padding: 0.45rem 0.5rem; direction: ltr; }
 .chip {
   border: 1.5px solid var(--line); background: var(--surface); border-radius: 999px;
   padding: 0.4rem 0.8rem; min-height: 40px; font-size: 0.95rem; color: var(--ink-2);
@@ -221,6 +215,8 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
   border: 1.5px dashed var(--line); border-radius: 12px; text-align: center;
 }
 .tap-hint { color: var(--ink-3); font-size: 0.88rem; margin: 0.7rem 0 0; text-align: center; }
+/* בשקט: ✓ after the reveal. */
+.chip-know { align-self: center; margin-top: 0.9rem; border-color: var(--olive); color: var(--olive); font-weight: 600; padding-inline: 1.2rem; }
 .caption {
   text-align: center; font-size: 1.15rem; font-weight: 600; color: var(--c-hf);
   min-height: 1.8em; margin: 1rem 0 0;
@@ -252,7 +248,7 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .search {
   flex: 1; font-family: inherit; font-size: 1rem; padding: 0.6rem 0.8rem;
   border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface);
-  min-height: 44px; color: var(--ink);
+  min-height: 44px; color: var(--ink); min-width: 0;
 }
 .list { list-style: none; margin: 0; padding: 0 0 2rem; display: flex; flex-direction: column; gap: 0.6rem; }
 .item {
@@ -270,6 +266,9 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .btn-learned { font-size: 0.85rem !important; font-weight: 600; color: var(--ink-3); }
 .btn-learned.on { background: var(--olive); color: #fff; border-color: var(--olive); }
 .list-empty { text-align: center; color: var(--ink-2); padding: 2rem 0; }
+/* A task's stage heading in the list (the cheat sheet). */
+.list-stage { font-weight: 700; color: var(--c-task); font-size: 1rem; margin: 0.6rem 0 -0.2rem; }
+#list-star { flex-shrink: 0; }
 
 /* ── Themes ────────────────────────────────────────── */
 /* Practice screens: one scrolling row of theme chips. */
@@ -330,8 +329,8 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .btn-bin svg path:first-child { fill: none; }
 .btn-bin svg { stroke: var(--ink-3); }
 .btn-bin:disabled { opacity: 0.4; }
-.row-bin { --accent: var(--ink-3); min-height: 56px; padding-block: 0.55rem; }
-.row-bin .row-label { font-size: 1.05rem; }
+/* The way into the bin: at the bottom of the phrase list. */
+.list-bin { display: block; margin: 0 auto 2rem; color: var(--ink-2); }
 .bar-title { font-weight: 700; color: var(--olive); font-size: 1.1rem; }
 .bin-intro { color: var(--ink-2); margin: 0.75rem 0 0; }
 .btn-restore {

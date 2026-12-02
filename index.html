@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600;700&family=Noto+Serif+Hebrew:wght@500;600;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <div id="app">
@@ -38,8 +38,6 @@
       <p id="home-stats" class="home-stats"></p>
     </header>
 
-    <p id="voice-warning" class="voice-warning hidden"></p>
-
     <div id="home-tasks-wrap" class="home-tasks-wrap hidden">
       <h2 class="home-label">הכנה למשימה</h2>
       <div id="home-tasks" class="home-tasks" aria-label="הכנה למשימה"></div>
@@ -51,7 +49,7 @@
         <span class="row-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>
         </span>
-        <span class="row-text"><span class="row-label">למידה</span><span id="count-learn" class="row-sub"></span></span>
+        <span class="row-text"><span class="row-label">למידה</span><span class="row-sub">משפט חדש בכל פעם, עם קול</span></span>
       </button>
       <button class="row row-hf" data-go="hf">
         <span class="row-icon" aria-hidden="true">
@@ -82,12 +80,6 @@
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>
         </span>
         <span class="row-text"><span class="row-label">איך זה עובד</span><span class="row-sub">הסבר קצר</span></span>
-      </button>
-      <button class="row row-bin" data-go="bin">
-        <span class="row-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>
-        </span>
-        <span class="row-text"><span class="row-label">סל מחזור</span><span id="count-bin" class="row-sub"></span></span>
       </button>
     </nav>
 
@@ -155,13 +147,7 @@
         <button class="seg-btn" data-pool="all">הכל</button>
       </div>
       <button class="chip chip-star" data-staronly aria-pressed="false">⭐ בלבד</button>
-      <div class="seg seg-small" role="group" aria-label="כמה פעמים לשמוע">
-        <button class="seg-btn" data-reps="1">1×</button>
-        <button class="seg-btn" data-reps="2">2×</button>
-        <button class="seg-btn" data-reps="3">3×</button>
-        <button class="seg-btn" data-reps="4">4×</button>
-        <button class="seg-btn" data-reps="5">5×</button>
-      </div>
+      <button id="hf-reps" class="chip" aria-label="כמה פעמים לשמוע את הערבית: נגיעה מחליפה">🔁 3×</button>
       <button id="hf-pace" class="chip" aria-label="זמן לחזור: 1 איטי, 5 מהיר">⏱ 3</button>
     </div>
     <div id="hf-body" class="card-area tap-area">
@@ -215,6 +201,7 @@
         <p id="sl-tr" class="tr"></p>
         <p id="sl-hidden" class="tr-hidden">להגיד בערבית, ואז לגעת כדי לגלות</p>
       </div>
+      <button id="sl-know" class="chip chip-know hidden">✓ ידעתי: למדתי</button>
       <p id="sl-hint" class="tap-hint"></p>
       <ul id="sl-bd-box" class="bd hidden"></ul>
     </div>
@@ -238,17 +225,22 @@
 
   <!-- ── List ────────────────────────────────────────── -->
   <section id="screen-list" class="screen screen-scroll hidden">
-    <header class="bar-top bar-sticky">
-      <button class="btn-back" data-go="home">→ בית</button>
-      <input id="list-search" class="search" type="search" placeholder="חיפוש בעברית או בתעתיק">
-    </header>
+    <div class="bar-sticky">
+      <header class="bar-top">
+        <button class="btn-back" data-go="home">→ בית</button>
+        <input id="list-search" class="search" type="search" placeholder="חיפוש בעברית או בתעתיק">
+        <button id="list-star" class="chip chip-star" aria-pressed="false">⭐ בלבד</button>
+      </header>
+      <div id="list-themes" class="themes" role="group" aria-label="נושא"></div>
+    </div>
     <ol id="list" class="list"></ol>
+    <button id="list-bin" class="btn-link list-bin hidden" data-go="bin"></button>
   </section>
 
   <!-- ── Recycle bin ─────────────────────────────────── -->
   <section id="screen-bin" class="screen screen-scroll hidden">
     <header class="bar-top bar-sticky">
-      <button class="btn-back" data-go="home">→ בית</button>
+      <button class="btn-back" data-go="list">→ כל המשפטים</button>
       <span class="bar-title">סל מחזור</span>
     </header>
     <p class="bin-intro">משפטים שנמחקו. הם לא מופיעים בתרגול. ↩ מחזיר משפט למקומו.</p>
@@ -304,16 +296,16 @@
       <ul>
         <li><b>למידה</b>: משפט חדש בכל פעם, בעברית ובתעתיק. 🔊 משמיע בערבית; <b>AUTO</b> מתחתיו משמיע כל משפט מעצמו כשעוברים אליו. כשיודעים אותו, לוחצים <b>✓ למדתי</b>.</li>
         <li><b>ידיים חופשיות</b>: שומעים את המשפט בעברית, מנסים להגיד אותו בערבית בקול, ואז שומעים את התשובה וחוזרים אחריה. אפשר עם הטלפון בכיס. נגיעה במסך עוצרת וממשיכה.</li>
-        <li><b>בשקט</b>: כרטיסיות בלי קול. רואים עברית, אומרים בערבית בראש, נוגעים כדי לגלות.</li>
+        <li><b>בשקט</b>: כרטיסיות בלי קול. רואים עברית, אומרים בערבית בראש, נוגעים כדי לגלות. ידעתם? <b>✓ ידעתי</b> מסמן את המשפט כנלמד.</li>
       </ul>
       <p>בכל מצב, החצים מעל הכפתור התחתון עוברים משפט: <b>›</b> לבא, <b>‹</b> לקודם. כשחוזרים לאפליקציה, היא נפתחת באותו מקום.</p>
 
       <h3>מה מתרגלים</h3>
       <ul>
-        <li><b>השורה למעלה</b>: <b>לפי חשיבות</b> = כל המשפטים, מהשימושי ביותר בשטח. אחריה המשימות, ואחריהן הנושאים (שליטה, רכב, שדה…). בבית רואים כמה נלמד בכל משימה ונושא, ונגיעה פותחת אותם בלמידה.</li>
+        <li><b>השורה למעלה</b> (גם בכל המשפטים): <b>לפי חשיבות</b> = כל המשפטים, מהשימושי ביותר בשטח. אחריה המשימות, ואחריהן הנושאים (שליטה, רכב, שדה…). בבית רואים כמה נלמד בכל משימה ונושא, ונגיעה פותחת אותם בלמידה.</li>
         <li><b>חדשים / נלמדו / הכל</b> (בידיים חופשיות ובשקט): על אילו משפטים עוברים.</li>
         <li><b>⭐ בלבד</b>: רק המשפטים שסימנתם בכוכב.</li>
-        <li><b>1×–5×</b>: כמה פעמים לשמוע את הערבית בכל משפט.</li>
+        <li><b>🔁 1×–5×</b> (בידיים חופשיות): כמה פעמים לשמוע את הערבית בכל משפט. נגיעה מחליפה.</li>
         <li><b>⏱ 1–5</b>: כמה זמן יש לחזור: 1 = הכי הרבה זמן, 5 = הכי מהיר.</li>
       </ul>
 
@@ -321,8 +313,13 @@
       <ul>
         <li><b>✓ למדתי</b>: המשפט עובר ל"נלמדו" ולא מופיע יותר בלמידה. בידיים חופשיות ובשקט הוא מופיע ב"נלמדו" וב"הכל", לחזרה. משפט שנלמד מסומן כנלמד בכל מקום: בכל המשימות והנושאים שהוא נמצא בהם.</li>
         <li><b>⭐</b>: מסמנים משפט ששווה לשמור, למשל משפט קשה. ⭐ לא משנה כלום בתרגול, חוץ מ"⭐ בלבד" שמתרגל רק אותם.</li>
-        <li><b>🗑</b>: משפט קל מדי או לא רלוונטי עובר ל<b>סל מחזור</b> ולא מופיע יותר בשום מקום. מהבית אפשר להיכנס לסל ולהחזיר אותו.</li>
+        <li><b>🗑</b>: משפט קל מדי או לא רלוונטי עובר ל<b>סל מחזור</b> ולא מופיע יותר בשום מקום. בתחתית <b>כל המשפטים</b> נכנסים לסל ומחזירים אותו.</li>
         <li>טעיתם? ב<b>כל המשפטים</b> (בבית) אפשר לחפש כל משפט, לבטל לו ✓ או לסמן ⭐.</li>
+      </ul>
+
+      <h3>שליפה מהירה בשטח</h3>
+      <ul>
+        <li>ב<b>כל המשפטים</b> בוחרים משימה בשורה למעלה (למשל <b>מחסום</b>) ורואים את כל המשפטים שלה לפי השלבים, עם ▶ לכל אחד. <b>⭐ בלבד</b> משאיר רק את המשפטים שסימנתם.</li>
       </ul>
 
       <h3>על הכרטיס</h3>
@@ -388,6 +385,6 @@
 <script src="sounds.js?v=3"></script>
 <script src="dive.js?v=5"></script>
 <script src="rec.js?v=3"></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>

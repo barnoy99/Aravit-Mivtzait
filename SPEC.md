@@ -101,7 +101,7 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
   (owner, 2026-12-03) plays the Arabic on every move to another card.
 - **Hands-free:** Hebrew first, a gap to try it aloud, then the Arabic ×N.
 - **Silent (בשקט, renamed 2026-12-03; stays fully silent, owner):** shows the Hebrew, tap to reveal the Arabic, tap for the next card.
-  No sound.
+  No sound. After the reveal, **✓ ידעתי** marks the phrase learned (owner, 2026-12-03).
 - **Pool switch** for hands-free and silent: New / Learned / All.
 - **⭐ Keep:** star any phrase. Every mode has a "⭐ only" toggle.
 - **Themes (owner's choice, 2026-11-30):** one ranked list, grouped by situation
@@ -116,8 +116,14 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
   Approved by the owner as listed.
 - **💡 Word breakdown** under each phrase in Learn and the list (`bd`).
 - **🗑 Recycle bin:** in every mode and the list. A binned phrase (too easy, not
-  relevant) disappears everywhere. A "סל מחזור" row on home lists binned phrases
-  with ↩ restore. No confirmation: a 5-second "בטל" undo bar instead.
-- **Options copied from Le Français en Débat:** number of repeats **1×–5×** and
-  pace **⏱ 1–5**, the time left to repeat (1 slow, 5 fast).
-- Progress means **new → learned**, plus stars. Home shows e.g. "12 / 55".
+  relevant) disappears everywhere. The bin (↩ restore) is reached from a link at the
+  bottom of כל המשפטים, shown only when it has phrases (moved off home, owner,
+  2026-12-03). No confirmation: a 5-second "בטל" undo bar instead.
+- **Options copied from Le Français en Débat:** number of repeats **🔁 1×–5×** (one
+  chip that cycles, like ⏱, owner 2026-12-03) and pace **⏱ 1–5**, the time left to
+  repeat (1 slow, 5 fast).
+- **כל המשפטים is also the field cheat sheet** (owner, 2026-12-03): the same chip row
+  (לפי חשיבות, tasks, themes) filters it; a task shows its phrases under stage
+  headings, in field order. "⭐ בלבד" there is the list's own (`listStar`).
+- The card label names the theme, or the task and stage; no rank number.
+- Progress means **new → learned**, plus stars. Home shows e.g. "12 / 55", once.

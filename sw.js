@@ -1,7 +1,7 @@
 /* Service worker: offline support.
    IMPORTANT: on every asset change bump CACHE_VERSION here, the file's ?v=N in
    index.html, and the same URL in SHELL below. */
-var CACHE_VERSION = 'v43';
+var CACHE_VERSION = 'v44';
 var CACHE_NAME = 'arabic-' + CACHE_VERSION;
 
 // data.js is loaded here too, so every phrase's recording is cached at install
@@ -14,13 +14,13 @@ importScripts(DATA_JS, SOUNDS_JS, DIVE_JS);
 var SHELL = [
   './',
   'index.html',
-  'style.css?v=18',
+  'style.css?v=19',
   'firebase-config.js?v=3',
   DATA_JS,
   SOUNDS_JS,
   DIVE_JS,
   'rec.js?v=3',
-  'app.js?v=19',
+  'app.js?v=20',
   'manifest.json',
   'icon-192.png',
   'icon-512.png'

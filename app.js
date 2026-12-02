@@ -5,7 +5,7 @@
   'use strict';
 
   // ── Constants ─────────────────────────────────────────
-  var USER_KEY = 'arabic_user';            // { code } of the signed-in soldier (4 digits; was 3, before that { name, pin })
+  var USER_KEY = 'arabic_user';            // { code } of the signed-in soldier (4 digits)
   var STATE_PREFIX = 'arabic_state_';      // + user key → that soldier's progress
   var PACE = { 1: 1.6, 2: 1.3, 3: 1, 4: 0.75, 5: 0.55 };   // ⏱ 1–5, copied from Le Français en Débat
   var AR_RATE = 0.8;                       // Arabic voice a little slow, for learners
@@ -54,15 +54,15 @@
   // integer keys into arrays.
   function defaults() {
     return {
-      v: 1, updatedAt: 0, name: '',
+      v: 1, updatedAt: 0,
       learned: {},          // 'p<id>' → timestamp
       star: {},             // 'p<id>' → timestamp
       bin: {},              // 'p<id>' → timestamp: in the recycle bin, hidden everywhere else
-      learnPos: 0,          // id of the card Learn is on (old single position; fallback)
       learnPosBy: {},       // theme ('' → '*') → id of the card Learn is on in that theme
       lastScreen: 'home',   // reopening the app returns here
       pool: 'new',          // hands-free + silent: 'new' | 'learned' | 'all'
       starOnly: false,
+      listStar: false,      // the phrase list: ⭐ only
       learnAuto: false,     // Learn: AUTO plays the Arabic on every move to another card
       theme: '',            // '' = all themes, else one phrase `cat` (Learn, hands-free, silent)
       reps: 3,             // 1–5 Arabic repeats per phrase
@@ -86,13 +86,8 @@
     if ([1, 2, 3, 4, 5].indexOf(s.reps) < 0) s.reps = 3;
     if (['new', 'learned', 'all'].indexOf(s.pool) < 0) s.pool = 'new';
     if (THEMES.indexOf(s.theme) < 0 && !TASK_BY[s.theme]) s.theme = '';
+    delete s.name; delete s.learnPos;   // fields of older versions
     return s;
-  }
-
-  // The old name+PIN identity, kept only to carry its progress over to a code.
-  function oldUserKey(name, pin) {
-    var n = name.trim().replace(/\s+/g, ' ').toLowerCase().replace(/[.#$\[\]\/]/g, '_');
-    return n + '_' + pin;
   }
 
   function saveLocal() {
@@ -113,7 +108,6 @@
     try { s = JSON.parse(localStorage.getItem(STATE_PREFIX + user.key)); } catch (e) {}
     localFresh = !s;
     state = normalize(s);
-    delete state.name;   // names are not stored (cloud included)
   }
 
   // ── Cloud sync (dormant until firebase-config.js has a config) ──
@@ -212,10 +206,10 @@
   }
   // What the picked theme is called in messages: 'בנושא "רכב"' / 'במשימה "מחסום"'.
   function themePhrase() { var t = curTask(); return t ? 'במשימה "' + t.name + '"' : 'בנושא "' + state.theme + '"'; }
-  // Label above a card: the task and stage while practising a task, else theme + rank.
+  // Label above a card: the task and stage while practising a task, else the theme.
   function cardLabel(p) {
     var t = curTask();
-    return t ? t.name + ' · ' + t.stage[p.id] : p.cat + ' · משפט ' + p.rank;
+    return t ? t.name + ' · ' + t.stage[p.id] : p.cat;
   }
   function poolKey() { return state.pool + (state.starOnly ? '*' : '') + (state.theme ? '|' + state.theme : ''); }
   function poolList() {
@@ -737,18 +731,6 @@
   }
   function releaseWakeLock() { if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; } }
 
-  function checkVoices() {
-    loadVoices();
-    if (!voices.length) return;   // not loaded yet: voiceschanged will call again
-    // Both languages come from recordings (audio/, audio/he/); the phone's voices
-    // are only a fallback, so nothing needs installing.
-    var missing = [];
-    var el = $('voice-warning');
-    if (!missing.length) { el.classList.add('hidden'); return; }
-    el.innerHTML = '<b>לא נמצא קול ב' + missing.join(' וב') + ' בטלפון.</b> כדי לשמוע: הגדרות ← ניהול כללי ← המרת טקסט לדיבור ← מנוע Google ← הגדרות ← התקנת נתוני קול ← ' + missing.join(' ו') + '.';
-    el.classList.remove('hidden');
-  }
-
   // ── Navigation ────────────────────────────────────────
   var ENTER = {};
   var LEAVE = {};
@@ -786,25 +768,8 @@
     else if (!/^\d{4}$/.test(code)) { err.textContent = 'מספר המשתמש הוא 4 ספרות.'; err.classList.remove('hidden'); return; }
     err.classList.add('hidden');
     user = makeUser(code);
-    migrateOldUser(code);
     try { localStorage.setItem(USER_KEY, JSON.stringify({ code: code })); } catch (e) {}
     startSession();
-  }
-  // A phone that was signed in by name + PIN carries that progress over to the
-  // first code entered on it, unless the code already has progress here.
-  function migrateOldUser(code) {
-    try {
-      var old = JSON.parse(localStorage.getItem(USER_KEY));
-      if (!old || !old.name || !/^\d{4}$/.test(old.pin)) return;
-      var from = STATE_PREFIX + oldUserKey(old.name, old.pin);
-      var data = localStorage.getItem(from);
-      if (data && !localStorage.getItem(STATE_PREFIX + code)) {
-        var st = JSON.parse(data);
-        delete st.name;
-        localStorage.setItem(STATE_PREFIX + code, JSON.stringify(st));
-      }
-      localStorage.removeItem(from);
-    } catch (e) {}
   }
   function startSession() {
     loadState();
@@ -849,16 +814,11 @@
     var total = act.length;
     var learned = act.filter(function (p) { return isLearned(p.id); }).length;
     var stars = act.filter(function (p) { return isStar(p.id); }).length;
-    var binned = PHRASES.length - total;
-    $('count-bin').textContent = binned ? binned + ' משפטים · אפשר להחזיר' : 'ריק';
     $('home-stats').innerHTML = '<span dir="ltr"><b>' + learned + '</b> / ' + total + '</span> נלמדו' +
       '<span class="sep">·</span><b>' + stars + '</b> ⭐';
-    var left = total - learned;
-    $('count-learn').textContent = left ? 'נשארו ' + left + ' משפטים חדשים' : 'הכל נלמד ✓';
     renderHomeThemes(act);
     $('home-user').textContent = user.master ? 'מנהל (' + user.code + ') · 🎙 פעיל' : 'משתמש ' + user.code;
     setCloudMark();
-    checkVoices();
   };
 
   // Home: learned / total per task and per theme. Tapping one opens Learn on it.
@@ -929,7 +889,7 @@
     learnList = ordered(active().filter(function (p) { return !isLearned(p.id) && inTheme(p); }));
     learnIdx = 0;
     // Each theme (and "by importance") remembers its own place.
-    var pos = state.learnPosBy[themeKey()] || (state.theme ? 0 : state.learnPos);
+    var pos = state.learnPosBy[themeKey()];
     if (pos) {
       var at = byId[pos];
       if (at) {
@@ -960,7 +920,7 @@
     $('learn-bd-box').classList.add('hidden');
     markLearnRec();
     setAutoBtn();
-    if (state.learnPosBy[themeKey()] !== p.id) { state.learnPosBy[themeKey()] = p.id; state.learnPos = p.id; save(); }
+    if (state.learnPosBy[themeKey()] !== p.id) { state.learnPosBy[themeKey()] = p.id; save(); }
   }
   function themeKey() { return state.theme || '*'; }
   bindThemes($('learn-themes'), function () { ENTER.learn(); });
@@ -1038,15 +998,12 @@
     var s = box.querySelector('[data-staronly]');
     s.classList.toggle('on', state.starOnly);
     s.setAttribute('aria-pressed', state.starOnly ? 'true' : 'false');
-    var r = box.querySelectorAll('[data-reps]');
-    for (var j = 0; j < r.length; j++) r[j].classList.toggle('on', +r[j].getAttribute('data-reps') === state.reps);
   }
   function bindOptions(box, onChange) {
     box.addEventListener('click', function (e) {
       var t = e.target.closest('button'); if (!t) return;
       if (t.hasAttribute('data-pool')) { state.pool = t.getAttribute('data-pool'); save(); onChange('pool'); }
       else if (t.hasAttribute('data-staronly')) { state.starOnly = !state.starOnly; save(); onChange('pool'); }
-      else if (t.hasAttribute('data-reps')) { state.reps = +t.getAttribute('data-reps'); save(); onChange('reps'); }
       renderOptions(box);
     });
   }
@@ -1071,6 +1028,7 @@
     renderThemes($('hf-themes'));
     renderOptions($('hf-options'));
     $('hf-pace').textContent = '⏱ ' + state.pace;
+    $('hf-reps').textContent = '🔁 ' + state.reps + '×';
     hfStop();
     hfLoadList();
   };
@@ -1209,9 +1167,12 @@
     state.pace = state.pace % 5 + 1; save();
     this.textContent = '⏱ ' + state.pace;
   });
+  $('hf-reps').addEventListener('click', function () {   // applies from the next phrase
+    state.reps = state.reps % 5 + 1; save();
+    this.textContent = '🔁 ' + state.reps + '×';
+  });
   bindThemes($('hf-themes'), function () { hfStop(); hfLoadList(); });
   bindOptions($('hf-options'), function (what) {
-    // Reps and pace apply from the next phrase; a pool change reloads the list.
     if (what === 'pool') { hfStop(); hfLoadList(); }
   });
 
@@ -1251,6 +1212,7 @@
     resetBd($('sl-bd'), $('sl-bd-box'), p);
     $('sl-advance').textContent = reveal ? 'הבא' : 'גלה';
     $('sl-hint').textContent = reveal ? 'נגיעה במסך = הכרטיס הבא' : 'נגיעה במסך = גלה את הערבית';
+    $('sl-know').classList.toggle('hidden', !reveal || isLearned(p.id));
     setStarBtn($('sl-star'), p.id);
     state.slPos[poolKey()] = p.id; save();
   }
@@ -1261,6 +1223,17 @@
     slShow(false);
   }
   $('sl-advance').addEventListener('click', slAdvance);
+  // ✓ after the reveal: knew it, so it is learned. Under "חדשים" it leaves the round.
+  $('sl-know').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var p = slList[slIdx]; if (!p) return;
+    setLearned(p.id, true);
+    if (state.pool !== 'new') { slAdvance(); return; }
+    slList.splice(slIdx, 1);
+    if (!slList.length) { slLoadList(); return; }
+    if (slIdx >= slList.length) slIdx = 0;
+    slShow(false);
+  });
   $('sl-body').addEventListener('click', slAdvance);
   $('sl-prev').addEventListener('click', function () {
     if (slIdx <= 0) return;   // stops at the first card, no wrap
@@ -1286,22 +1259,46 @@
   bindOptions($('sl-options'), function () { slLoadList(); });
 
   // ── List ──────────────────────────────────────────────
-  ENTER.list = function () { renderList(); };
+  ENTER.list = function () {
+    renderThemes($('list-themes'));
+    setListStar();
+    renderList();
+  };
+  function setListStar() {
+    var b = $('list-star');
+    b.classList.toggle('on', !!state.listStar);
+    b.setAttribute('aria-pressed', state.listStar ? 'true' : 'false');
+  }
+  $('list-star').addEventListener('click', function () {
+    state.listStar = !state.listStar; save();
+    setListStar(); renderList();
+  });
+  bindThemes($('list-themes'), function () { renderList(); window.scrollTo(0, 0); });
   LEAVE.list = function () { cancelSpeech(); };
   var SPEAKER_SVG = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>';
   var BIN_SVG = '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>';
+  // The picked task or theme (the same chip row as practice), in its own order: a
+  // task stage by stage under stage headings, so it works as a cheat sheet in the field.
   function renderList() {
     var q = stripNiqqud($('list-search').value.trim());
     var ol = $('list');
     ol.innerHTML = '';
-    var shown = 0;
-    active().forEach(function (p) {
-      if (q && stripNiqqud(p.he).indexOf(q) < 0 && stripNiqqud(p.tr).indexOf(q) < 0 && String(p.rank) !== q) return;
+    var shown = 0, task = curTask(), stage = null;
+    ordered(active().filter(inTheme)).forEach(function (p) {
+      if (state.listStar && !isStar(p.id)) return;
+      if (q && stripNiqqud(p.he).indexOf(q) < 0 && stripNiqqud(p.tr).indexOf(q) < 0) return;
+      if (task && task.stage[p.id] !== stage) {
+        stage = task.stage[p.id];
+        var h = document.createElement('li');
+        h.className = 'list-stage';
+        h.textContent = stage;
+        ol.appendChild(h);
+      }
       shown++;
       var li = document.createElement('li');
       li.className = 'item';
       li.innerHTML =
-        '<span class="item-num">' + p.cat + ' · משפט ' + p.rank + '</span>' +
+        (state.theme ? '' : '<span class="item-num"></span>') +
         '<span class="item-he"></span><span class="item-tr"></span>' +
         '<span class="item-btns">' +
           '<button class="btn-round" data-act="play" aria-label="השמעה">' + SPEAKER_SVG + '</button>' +
@@ -1312,13 +1309,23 @@
           (user.master ? '<button class="btn-round btn-rec" data-act="rec" aria-label="להקליט את המשפט בקול שלי">🎙</button>' : '') +
         '</span>' +
         (p.bd && p.bd.length ? '<ul class="bd item-bd hidden"></ul>' : '');
+      if (!state.theme) li.querySelector('.item-num').textContent = p.cat;
       fillCard(li.querySelector('.item-he'), li.querySelector('.item-tr'), p);
       setStarBtn(li.querySelector('[data-act="star"]'), p.id);
       li.querySelector('[data-act="learned"]').classList.toggle('on', isLearned(p.id));
       li._id = p.id;
       ol.appendChild(li);
     });
-    if (!shown) ol.innerHTML = '<li class="list-empty">לא נמצאו משפטים.</li>';
+    if (!shown) {
+      var e = document.createElement('li');
+      e.className = 'list-empty';
+      e.textContent = 'לא נמצאו משפטים' + (state.theme ? ' ' + themePhrase() + '. אפשר לבחור "לפי חשיבות" כדי לחפש בכולם.' : '.') +
+        (state.listStar ? ' (מוצגים רק משפטים עם ⭐)' : '');
+      ol.appendChild(e);
+    }
+    var binned = PHRASES.length - active().length;
+    $('list-bin').textContent = '🗑 סל מחזור: ' + binned + (binned === 1 ? ' משפט' : ' משפטים');
+    $('list-bin').classList.toggle('hidden', !binned);
     markListRec();
   }
   // 🎙 in the list (IBN account): filled in where the owner's recording plays.
@@ -1608,7 +1615,7 @@
     if (id == null) return;
     restorePhrase(id);
     // Come back to the restored phrase in the mode it was deleted from.
-    if (current === 'learn') { state.learnPosBy[themeKey()] = id; state.learnPos = id; }
+    if (current === 'learn') state.learnPosBy[themeKey()] = id;
     else if (current === 'hf') state.hfPos[poolKey()] = id;
     else if (current === 'silent') state.slPos[poolKey()] = id;
     save();
@@ -1627,7 +1634,7 @@
       var li = document.createElement('li');
       li.className = 'item';
       li.innerHTML =
-        '<span class="item-num">' + p.cat + ' · משפט ' + p.rank + '</span>' +
+        '<span class="item-num">' + p.cat + '</span>' +
         '<span class="item-he"></span><span class="item-tr"></span>' +
         '<span class="item-btns">' +
           '<button class="btn-round" data-act="play" aria-label="השמעה">' + SPEAKER_SVG + '</button>' +
@@ -1652,7 +1659,7 @@
   // ── Boot ──────────────────────────────────────────────
   if ('speechSynthesis' in window) {
     loadVoices();
-    speechSynthesis.addEventListener('voiceschanged', function () { if (current === 'home') checkVoices(); else loadVoices(); });
+    speechSynthesis.addEventListener('voiceschanged', loadVoices);
   }
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && hfRunning) requestWakeLock();
@@ -1669,6 +1676,6 @@
     user = makeUser(saved.code);
     startSession();
   } else {
-    go('signin');   // also a phone still signed in with a 3-digit code or name + PIN: it asks for the new code
+    go('signin');
   }
 })();
