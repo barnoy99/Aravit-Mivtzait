@@ -11,8 +11,8 @@ the base): "המסך הראשי" for the app's home, "מסך הבית של הט�
   its own: whoever stops there can already learn. A title card then says the rest
   is for whoever wants more; part B (~1:40) has a short title card per topic, so
   it is easy to skip. Most viewers drop off by the middle of a video, so
-  everything essential is in the first 45 seconds. The same recording can also be
-  cut into two files (A, then B), if that turns out better in the group.
+  everything essential is in the first 45 seconds. One file, not two (owner,
+  2026-12-03).
 - **Vertical 9:16, 720×1280**: the screen recordings are of a phone anyway, and it
   fills the screen in WhatsApp.
 - **Hebrew subtitles burned in**: many people watch WhatsApp videos muted. The
