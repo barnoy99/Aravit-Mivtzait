@@ -164,7 +164,7 @@
   });
 
   // ── Recording (one row at a time) ─────────────────────
-  var recRow = null, take = null, takeUrl = null, capTimer = null;
+  var recRow = null, take = null, takeUrl = null, plainUrl = null, capTimer = null;
   function openRec(r) {
     if (recRow === r) { closeRec(); return; }
     closeRec();
@@ -174,6 +174,7 @@
     box.innerHTML =
       '<button class="big" data-act="rec-go">● להקליט</button>' +
       '<button class="chip hidden" data-act="rec-hear">▶ לשמוע את ההקלטה</button>' +
+      '<button class="chip hidden" data-act="rec-plain" title="אותה הקלטה, בלי חיתוך השקט בהתחלה ובסוף">▶ בלי חיתוך</button>' +
       '<button class="btn hidden" data-act="rec-save">✓ לשמור לכולם</button>' +
       '<button class="chip hidden" data-act="rec-voice">▶ הקול המקורי</button>' +
       '<button class="link hidden" data-act="rec-del">↩ למחוק את ההקלטה שלי</button>' +
@@ -189,9 +190,11 @@
   }
   function q(sel) { return recRow.querySelector(sel); }
   function msg(text, err) { var m = q('.msg'); m.textContent = text; m.classList.toggle('err', !!err); }
-  function setTake(blob) {
+  function setTake(blob, plain) {
     if (takeUrl) URL.revokeObjectURL(takeUrl);
+    if (plainUrl) URL.revokeObjectURL(plainUrl);
     take = blob; takeUrl = blob ? URL.createObjectURL(blob) : null;
+    plainUrl = blob && plain ? URL.createObjectURL(plain) : null;
   }
   function refreshRec() {
     if (!recRow) return;
@@ -199,6 +202,7 @@
     q('[data-act="rec-go"]').classList.remove('on');
     q('[data-act="rec-go"]').textContent = take ? '● להקליט שוב' : '● להקליט';
     q('[data-act="rec-hear"]').classList.toggle('hidden', !take);
+    q('[data-act="rec-plain"]').classList.toggle('hidden', !plainUrl);
     q('[data-act="rec-save"]').classList.toggle('hidden', !take);
     q('[data-act="rec-voice"]').classList.toggle('hidden', !mine);
     q('[data-act="rec-del"]').classList.toggle('hidden', !mine);
@@ -225,6 +229,8 @@
       });
     } else if (act === 'rec-hear') {
       if (takeUrl) playUrl(takeUrl, b);
+    } else if (act === 'rec-plain') {
+      if (plainUrl) playUrl(plainUrl, b);
     } else if (act === 'rec-voice') {
       playUrl(voiceUrl(p), b);
     } else if (act === 'rec-save') {
@@ -239,11 +245,11 @@
     msg('מסיים…');
     RecCore.stop().then(function (raw) {
       if (recRow !== r) return;   // closed meanwhile
-      takeReady(raw && RecCore.makeWav(raw));
+      takeReady(raw && RecCore.makeWav(raw), raw && RecCore.makeWav(raw, true));
     });
   }
-  function takeReady(blob) {
-    setTake(blob);
+  function takeReady(blob, plain) {
+    setTake(blob, plain);
     refreshRec();
     if (!take) { msg('לא נשמע קול. מנסים שוב, קרוב יותר למיקרופון.', true); return; }
     msg('');

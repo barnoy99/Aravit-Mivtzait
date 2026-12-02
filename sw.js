@@ -1,7 +1,7 @@
 /* Service worker: offline support.
    IMPORTANT: on every asset change bump CACHE_VERSION here, the file's ?v=N in
    index.html, and the same URL in SHELL below. */
-var CACHE_VERSION = 'v42';
+var CACHE_VERSION = 'v43';
 var CACHE_NAME = 'arabic-' + CACHE_VERSION;
 
 // data.js is loaded here too, so every phrase's recording is cached at install
@@ -19,7 +19,7 @@ var SHELL = [
   DATA_JS,
   SOUNDS_JS,
   DIVE_JS,
-  'rec.js?v=2',
+  'rec.js?v=3',
   'app.js?v=19',
   'manifest.json',
   'icon-192.png',
@@ -98,10 +98,14 @@ self.addEventListener('fetch', function (e) {
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req, { cache: 'no-cache' }).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE_NAME).then(function (c) { c.put('index.html', copy); });
+        // Only the app's own page is the offline shell; review.html must never
+        // replace it.
+        if (res.ok && /\/(index\.html)?$/.test(url.pathname)) {
+          var copy = res.clone();
+          caches.open(CACHE_NAME).then(function (c) { c.put('index.html', copy); });
+        }
         return res;
-      }).catch(function () { return caches.match('index.html'); })
+      }).catch(function () { return caches.match(/\/(index\.html)?$/.test(url.pathname) ? 'index.html' : req); })
     );
     return;
   }
