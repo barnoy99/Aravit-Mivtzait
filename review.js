@@ -90,12 +90,10 @@
     r.innerHTML =
       '<div class="num"><b></b></div>' +
       '<div class="he"></div><div class="tr"></div><div class="ar" dir="rtl" lang="ar"></div>' +
-      '<div class="acts">' +
-        '<button class="round" data-act="play" title="מה ששומעים היום באפליקציה" aria-label="השמעה">▶</button>' +
-      '</div>' +
       '<div class="note"><input type="text" placeholder="הערה (על העברית, התעתיק או הערבית)"></div>' +
       // The recorder is always open on every row (owner, 2026-12-03).
       '<div class="recbox">' +
+        '<button class="round" data-act="play" title="מה ששומעים היום באפליקציה" aria-label="השמעה">▶</button>' +
         '<button class="big" data-act="rec-go">● להקליט</button>' +
         '<button class="chip hidden" data-act="rec-hear">▶ לשמוע את ההקלטה</button>' +
         '<button class="chip hidden" data-act="rec-plain" title="אותה הקלטה, בלי חיתוך השקט בהתחלה ובסוף">▶ בלי חיתוך</button>' +
