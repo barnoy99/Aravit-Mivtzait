@@ -70,6 +70,7 @@
   function render() {
     var q = strip($('q').value.trim()), onlyNoted = $('only-noted').classList.contains('on'),
       onlyMine = $('only-mine').classList.contains('on');
+    if (recRow) { if (RecCore.active()) { clearTimeout(capTimer); RecCore.cancel(); } setTake(null); recRow = null; }
     var list = $('list');
     list.innerHTML = '';
     var shown = 0;
@@ -91,9 +92,18 @@
       '<div class="he"></div><div class="tr"></div><div class="ar" dir="rtl" lang="ar"></div>' +
       '<div class="acts">' +
         '<button class="round" data-act="play" title="מה ששומעים היום באפליקציה" aria-label="השמעה">▶</button>' +
-        '<button class="round rec" data-act="rec" title="להקליט בקול שלי" aria-label="הקלטה">🎙</button>' +
       '</div>' +
-      '<div class="note"><input type="text" placeholder="הערה (על העברית, התעתיק או הערבית)"></div>';
+      '<div class="note"><input type="text" placeholder="הערה (על העברית, התעתיק או הערבית)"></div>' +
+      // The recorder is always open on every row (owner, 2026-12-03).
+      '<div class="recbox">' +
+        '<button class="big" data-act="rec-go">● להקליט</button>' +
+        '<button class="chip hidden" data-act="rec-hear">▶ לשמוע את ההקלטה</button>' +
+        '<button class="chip hidden" data-act="rec-plain" title="אותה הקלטה, בלי חיתוך השקט בהתחלה ובסוף">▶ בלי חיתוך</button>' +
+        '<button class="btn hidden" data-act="rec-save">✓ לשמור לכולם</button>' +
+        '<button class="chip hidden" data-act="rec-voice">▶ הקול המקורי</button>' +
+        '<button class="link hidden" data-act="rec-del">↩ למחוק את ההקלטה שלי</button>' +
+        '<span class="msg" aria-live="polite"></span>' +
+      '</div>';
     r.querySelector('.num b').textContent = p.rank;
     r.querySelector('.num').appendChild(document.createTextNode(p.cat + ' · id ' + p.id));
     r.querySelector('.he').textContent = p.he;
@@ -109,9 +119,7 @@
     var p = r._p, mine = !!recIdx[path(p)];
     r.classList.toggle('mine', mine);
     r.classList.toggle('noted', !!notes['p' + p.id]);
-    var b = r.querySelector('[data-act="rec"]');
-    b.classList.toggle('has', mine);
-    b.title = mine ? 'כאן כבר מושמעת ההקלטה שלך · להקליט שוב' : 'להקליט בקול שלי';
+    refreshRec(r);
   }
   function markAll() {
     var rows = $('list').querySelectorAll('.row');
@@ -128,8 +136,6 @@
     if (act === 'play') {
       if (playingBtn === b) { stopPlay(); return; }
       currentUrl(p).then(function (u) { playUrl(u, b); });
-    } else if (act === 'rec') {
-      openRec(r);
     } else if (act) {
       recAction(r, act, b);
     }
@@ -163,56 +169,48 @@
       function () { window.prompt('להעתיק מכאן:', text); });
   });
 
-  // ── Recording (one row at a time) ─────────────────────
+  // ── Recording (every row has its recorder; one take at a time) ──
+  // recRow is the row whose take is held; starting on another row drops it.
   var recRow = null, take = null, takeUrl = null, plainUrl = null, capTimer = null;
-  function openRec(r) {
-    if (recRow === r) { closeRec(); return; }
-    closeRec();
-    recRow = r;
-    var box = document.createElement('div');
-    box.className = 'recbox';
-    box.innerHTML =
-      '<button class="big" data-act="rec-go">● להקליט</button>' +
-      '<button class="chip hidden" data-act="rec-hear">▶ לשמוע את ההקלטה</button>' +
-      '<button class="chip hidden" data-act="rec-plain" title="אותה הקלטה, בלי חיתוך השקט בהתחלה ובסוף">▶ בלי חיתוך</button>' +
-      '<button class="btn hidden" data-act="rec-save">✓ לשמור לכולם</button>' +
-      '<button class="chip hidden" data-act="rec-voice">▶ הקול המקורי</button>' +
-      '<button class="link hidden" data-act="rec-del">↩ למחוק את ההקלטה שלי</button>' +
-      '<span class="msg" aria-live="polite"></span>';
-    r.appendChild(box);
-    refreshRec();
-  }
-  function closeRec() {
+  function useRow(r) {
+    if (recRow === r) return;
+    var old = recRow;
     if (RecCore.active()) { clearTimeout(capTimer); RecCore.cancel(); }
     setTake(null);
-    if (recRow) { var b = recRow.querySelector('.recbox'); if (b) b.remove(); }
-    recRow = null;
+    recRow = r;
+    if (old && old.isConnected) { old.classList.remove('taking'); old.querySelector('.msg').textContent = ''; refreshRec(old); }
+    r.classList.add('taking');
   }
-  function q(sel) { return recRow.querySelector(sel); }
-  function msg(text, err) { var m = q('.msg'); m.textContent = text; m.classList.toggle('err', !!err); }
+  function q(sel, r) { return (r || recRow).querySelector(sel); }
+  function msg(text, err, r) { var m = q('.msg', r); m.textContent = text; m.classList.toggle('err', !!err); }
   function setTake(blob, plain) {
     if (takeUrl) URL.revokeObjectURL(takeUrl);
     if (plainUrl) URL.revokeObjectURL(plainUrl);
     take = blob; takeUrl = blob ? URL.createObjectURL(blob) : null;
     plainUrl = blob && plain ? URL.createObjectURL(plain) : null;
   }
-  function refreshRec() {
-    if (!recRow) return;
-    var mine = !!recIdx[path(recRow._p)];
-    q('[data-act="rec-go"]').classList.remove('on');
-    q('[data-act="rec-go"]').textContent = take ? '● להקליט שוב' : '● להקליט';
-    q('[data-act="rec-hear"]').classList.toggle('hidden', !take);
-    q('[data-act="rec-plain"]').classList.toggle('hidden', !plainUrl);
-    q('[data-act="rec-save"]').classList.toggle('hidden', !take);
-    q('[data-act="rec-voice"]').classList.toggle('hidden', !mine);
-    q('[data-act="rec-del"]').classList.toggle('hidden', !mine);
+  function refreshRec(r) {
+    r = r || recRow;
+    if (!r) return;
+    var mine = !!recIdx[path(r._p)], t = r === recRow && take, go = q('[data-act="rec-go"]', r);
+    if (r !== recRow || !RecCore.active()) {
+      go.classList.remove('on');
+      go.textContent = t || mine ? '● להקליט שוב' : '● להקליט';
+    }
+    q('[data-act="rec-hear"]', r).classList.toggle('hidden', !t);
+    q('[data-act="rec-plain"]', r).classList.toggle('hidden', !(r === recRow && plainUrl));
+    q('[data-act="rec-save"]', r).classList.toggle('hidden', !t);
+    q('[data-act="rec-voice"]', r).classList.toggle('hidden', !mine);
+    q('[data-act="rec-del"]', r).classList.toggle('hidden', !mine);
   }
   function recAction(r, act, b) {
-    if (r !== recRow) return;
     var p = r._p;
+    if (act === 'rec-voice') { playUrl(voiceUrl(p), b); return; }
+    if (act === 'rec-del') { del(r); return; }
     if (act === 'rec-go') {
       if (RecCore.stopping()) return;
-      if (RecCore.active()) { stopCap(); return; }
+      if (RecCore.active() && recRow === r) { stopCap(); return; }
+      useRow(r);
       stopPlay();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg('הדפדפן הזה לא מאפשר הקלטה.', true); return; }
       setTake(null); refreshRec();
@@ -227,16 +225,14 @@
         refreshRec();
         msg(e && e.name === 'NotAllowedError' ? 'אין גישה למיקרופון: מאשרים אותה בדפדפן (סמל המנעול ליד הכתובת) ומנסים שוב.' : 'לא הצלחתי להתחיל להקליט.', true);
       });
+    } else if (r !== recRow) {
+      return;
     } else if (act === 'rec-hear') {
       if (takeUrl) playUrl(takeUrl, b);
     } else if (act === 'rec-plain') {
       if (plainUrl) playUrl(plainUrl, b);
-    } else if (act === 'rec-voice') {
-      playUrl(voiceUrl(p), b);
     } else if (act === 'rec-save') {
       save(r, b);
-    } else if (act === 'rec-del') {
-      del(r);
     }
   }
   function stopCap() {
@@ -255,16 +251,16 @@
     msg('');
     playUrl(takeUrl, q('[data-act="rec-hear"]'));   // hear it once right away
   }
-  function needAdmin() {
-    if (!db) { msg('אין חיבור לענן.', true); return true; }
-    if (!me) { msg('קודם נכנסים עם Google (הכפתור למעלה).', true); return true; }
-    if (isAdmin === false) { msg('החשבון הזה לא מוגדר כמנהל (admins במסוף Firebase).', true); return true; }
+  function needAdmin(r) {
+    if (!db) { msg('אין חיבור לענן.', true, r); return true; }
+    if (!me) { msg('קודם נכנסים עם Google (הכפתור למעלה).', true, r); return true; }
+    if (isAdmin === false) { msg('החשבון הזה לא מוגדר כמנהל (admins במסוף Firebase).', true, r); return true; }
     return false;
   }
   function save(r, b) {
-    if (!take || needAdmin()) return;
+    if (!take || needAdmin(r)) return;
     var k = path(r._p), blob = take, t = Date.now();
-    b.disabled = true; msg('שומר…');
+    b.disabled = true; msg('שומר…', false, r);
     RecCore.blobB64(blob).then(function (b64) {
       var up = {};
       up['rec/' + k] = { wav: b64, t: t };
@@ -275,21 +271,21 @@
       recBlobs[k] = { t: t, url: URL.createObjectURL(blob) };
       recIdx[k] = t;
       setTake(null);
-      markRow(r); refreshRec();
-      msg('✓ נשמר. מעכשיו כולם שומעים את ההקלטה שלך.');
+      markRow(r);
+      msg('✓ נשמר. מעכשיו כולם שומעים את ההקלטה שלך.', false, r);
     }, function (e) {
-      msg(/permission/i.test(String(e && (e.code || e.message))) ? 'אין הרשאה לשמור: החשבון לא מוגדר כמנהל.' : 'השמירה נכשלה. בודקים חיבור ומנסים שוב.', true);
+      msg(/permission/i.test(String(e && (e.code || e.message))) ? 'אין הרשאה לשמור: החשבון לא מוגדר כמנהל.' : 'השמירה נכשלה. בודקים חיבור ומנסים שוב.', true, r);
     }).then(function () { b.disabled = false; });
   }
   function del(r) {
-    if (needAdmin() || !confirm('למחוק את ההקלטה שלך? כולם ישמעו שוב את הקול המקורי.')) return;
+    if (needAdmin(r) || !confirm('למחוק את ההקלטה שלך? כולם ישמעו שוב את הקול המקורי.')) return;
     var k = path(r._p), up = {};
     up['rec/' + k] = null; up['recIdx/' + k] = null;
     db.ref().update(up).then(function () {
       delete recIdx[k];
-      markRow(r); refreshRec();
-      msg('✓ נמחק. שומעים שוב את הקול המקורי.');
-    }, function () { msg('המחיקה נכשלה.', true); });
+      markRow(r);
+      msg('✓ נמחק. שומעים שוב את הקול המקורי.', false, r);
+    }, function () { msg('המחיקה נכשלה.', true, r); });
   }
 
   // ── Firebase: who is signed in, and the owner's recordings ──
@@ -318,7 +314,6 @@
           recIdx = {};
           Object.keys(v).forEach(function (key) { recIdx['p/' + key] = v[key]; });
           markAll();
-          refreshRec();
         }, function () {});
         firebase.auth().onAuthStateChanged(function (u) {
           me = u; isAdmin = null; showWho();

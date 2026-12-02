@@ -63,8 +63,6 @@
       font-size: 1.1rem; display: inline-flex; align-items: center; justify-content: center;
     }
     .round.playing { background: var(--olive-soft); border-color: var(--olive); }
-    .round.rec { color: var(--danger); }
-    .round.rec.has { background: var(--danger-soft); border-color: var(--danger); }
     .note { grid-column: 2 / -1; }
     .note input {
       width: 100%; font: inherit; font-size: 0.95rem; padding: 0.4rem 0.7rem; border: 1px dashed var(--line);
@@ -74,9 +72,10 @@
     .row.noted .note input { border-style: solid; border-color: var(--amber); background: var(--amber-soft); }
     .recbox {
       grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
-      background: var(--danger-soft); border-radius: 10px; padding: 0.6rem 0.8rem;
+      border-radius: 10px; padding: 0.15rem 0;
     }
-    .recbox .big { border: 2px solid var(--danger); background: var(--surface); color: var(--danger); border-radius: 10px; padding: 0.45rem 1.1rem; font-weight: 700; }
+    .row.taking .recbox { background: var(--danger-soft); padding: 0.6rem 0.8rem; }
+    .recbox .big { border: 1.5px solid var(--danger); background: var(--surface); color: var(--danger); border-radius: 10px; padding: 0.35rem 1rem; font-weight: 700; }
     .recbox .big.on { background: var(--danger); color: #fff; }
     .recbox .msg { font-size: 0.92rem; color: var(--ink-2); }
     .recbox .msg.err { color: var(--danger); font-weight: 600; }
@@ -108,7 +107,7 @@
   <p class="intro">
     כל המשפטים לפי הסדר באפליקציה: עברית, תעתיק, ערבית. ▶ משמיע מה ששומעים היום באפליקציה.
     כותבים הערה בשורה (על העברית, התעתיק או הערבית); ההערות נשמרות במחשב הזה, ו<b>העתקת ההערות</b> מעתיקה את כולן כדי להדביק לי בצ'אט.
-    🎙 מקליט את המשפט בקול שלך: אחרי <b>שמירה לכולם</b> כל הטלפונים שומעים אותו במקום הקול של לאית (צריך להיות מחובר עם Google, כמו באפליקציה).
+    <b>● להקליט</b> מקליט את המשפט בקול שלך (מסגרת אדומה = כבר מושמעת ההקלטה שלך): אחרי <b>שמירה לכולם</b> כל הטלפונים שומעים אותו במקום הקול של לאית (צריך להיות מחובר עם Google, כמו באפליקציה).
   </p>
   <main id="list"></main>
   <div id="toast" class="toast hidden"></div>
@@ -116,6 +115,6 @@
   <script src="firebase-config.js?v=3"></script>
   <script src="data.js?v=29"></script>
   <script src="rec.js?v=3"></script>
-  <script src="review.js?v=3"></script>
+  <script src="review.js?v=4"></script>
 </body>
 </html>
