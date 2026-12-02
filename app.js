@@ -765,7 +765,7 @@
     var code = $('in-code').value.trim();
     var err = $('signin-error');
     if (code.toUpperCase() === MASTER_CODE) code = MASTER_CODE;
-    else if (!/^\d{4}$/.test(code)) { err.textContent = 'מספר המשתמש הוא 4 ספרות.'; err.classList.remove('hidden'); return; }
+    else if (!/^\d{4}$/.test(code)) { err.textContent = 'הקוד האישי הוא 4 ספרות.'; err.classList.remove('hidden'); return; }
     err.classList.add('hidden');
     user = makeUser(code);
     try { localStorage.setItem(USER_KEY, JSON.stringify({ code: code })); } catch (e) {}
@@ -801,7 +801,7 @@
   $('btn-signin').addEventListener('click', signIn);
   $('in-code').addEventListener('keydown', function (e) { if (e.key === 'Enter') signIn(); });
   $('btn-switch-user').addEventListener('click', function () {
-    if (!confirm('להחליף משתמש? ההתקדמות של משתמש ' + user.code + ' נשמרת.')) return;
+    if (!confirm('להחליף משתמש? ההתקדמות של קוד ' + user.code + ' נשמרת.')) return;
     try { localStorage.removeItem(USER_KEY); } catch (e) {}
     user = null; state = null; db = null; cloudReadOk = false;
     $('in-code').value = '';
@@ -817,7 +817,7 @@
     $('home-stats').innerHTML = '<span dir="ltr"><b>' + learned + '</b> / ' + total + '</span> נלמדו' +
       '<span class="sep">·</span><b>' + stars + '</b> ⭐';
     renderHomeThemes(act);
-    $('home-user').textContent = user.master ? 'מנהל (' + user.code + ') · 🎙 פעיל' : 'משתמש ' + user.code;
+    $('home-user').textContent = user.master ? 'מנהל (' + user.code + ') · 🎙 פעיל' : 'קוד ' + user.code;
     setCloudMark();
   };
 
