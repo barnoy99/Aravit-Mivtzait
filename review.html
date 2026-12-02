@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <title>ערבית מבצעית: סקירת כל המשפטים</title>
+  <title>ערבית מבצעית: סקירת כל ההקלטות</title>
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;600;700&family=Noto+Serif+Hebrew:wght@500;600&family=Noto+Naskh+Arabic:wght@500;600&display=swap" rel="stylesheet">
-  <!-- The owner's review of every phrase, on a computer: read the Hebrew, the
-       transliteration and the Arabic, hear it, write a note, and re-record a phrase
-       in the owner's voice (saved for everyone, as with the app's 🎙). Not linked
-       from the app. -->
+  <!-- The owner's review of every recording, on a computer: the phrases, and every
+       tile of הגייה and the צלילה לעומק chapters. Read the Hebrew, the
+       transliteration and the Arabic, hear it, write a note, and re-record it in the
+       owner's voice (saved for everyone, as with the app's 🎙). Not linked from the app. -->
   <style>
     :root {
       --bg: #F3F0E6; --surface: #FFFDF7; --ink: #1E2318; --ink-2: #565C4C; --ink-3: #8A8F7E;
@@ -38,6 +38,12 @@
       padding: 0.35rem 0.85rem; color: var(--ink-2); font-size: 0.92rem; white-space: nowrap;
     }
     .chip.on { background: var(--olive); border-color: var(--olive); color: #fff; }
+    .views { display: inline-flex; border: 1.5px solid var(--olive); border-radius: 10px; overflow: hidden; }
+    .views button { border: 0; background: var(--surface); color: var(--olive); padding: 0.4rem 0.9rem; font-weight: 600; }
+    .views button.on { background: var(--olive); color: #fff; }
+    h2.chapter { margin: 1.6rem 0 0.6rem; font-size: 1.25rem; color: var(--olive); border-bottom: 2px solid var(--line); padding-bottom: 0.3rem; }
+    h2.chapter:first-child { margin-top: 0.4rem; }
+    .row.tile .num b { font-family: var(--font-tr); font-size: 1.3rem; color: var(--olive); }
     .btn { background: var(--olive); color: #fff; border: 0; border-radius: 10px; padding: 0.45rem 1rem; font-weight: 600; }
     .btn:disabled { opacity: 0.5; cursor: default; }
     .who { font-size: 0.9rem; color: var(--ink-2); }
@@ -94,7 +100,11 @@
 </head>
 <body>
   <header class="top">
-    <h1>סקירת כל המשפטים</h1>
+    <h1>סקירת כל ההקלטות</h1>
+    <span class="views" role="group" aria-label="מה סוקרים">
+      <button data-view="p">משפטים</button>
+      <button data-view="t">הגייה וצלילה לעומק</button>
+    </span>
     <input id="q" type="search" placeholder="חיפוש: עברית, תעתיק, ערבית או מספר" aria-label="חיפוש">
     <button id="only-noted" class="chip" aria-pressed="false">רק עם הערה</button>
     <button id="only-mine" class="chip" aria-pressed="false">רק בקול שלי</button>
@@ -104,7 +114,7 @@
     <button id="copy" class="btn">העתקת ההערות (<span id="n-notes">0</span>)</button>
   </header>
   <p class="intro">
-    כל המשפטים לפי הסדר באפליקציה: עברית, תעתיק, ערבית. ▶ משמיע מה ששומעים היום באפליקציה.
+    <b>משפטים</b>: כל המשפטים לפי הסדר באפליקציה. <b>הגייה וצלילה לעומק</b>: כל המשבצות של כל הפרקים, פרק אחרי פרק (מילה שמופיעה בכמה פרקים היא הקלטה אחת, ומופיעה פעם אחת). בכל שורה: עברית, תעתיק, ערבית. ▶ משמיע מה ששומעים היום באפליקציה.
     כותבים הערה בשורה (על העברית, התעתיק או הערבית); ההערות נשמרות במחשב הזה, ו<b>העתקת ההערות</b> מעתיקה את כולן כדי להדביק לי בצ'אט.
     <b>● להקליט</b> מקליט את המשפט בקול שלך (מסגרת אדומה = כבר מושמעת ההקלטה שלך): אחרי <b>שמירה לכולם</b> כל הטלפונים שומעים אותו במקום הקול של לאית (צריך להיות מחובר עם Google, כמו באפליקציה).
   </p>
@@ -113,7 +123,9 @@
 
   <script src="firebase-config.js?v=3"></script>
   <script src="data.js?v=29"></script>
+  <script src="sounds.js?v=3"></script>
+  <script src="dive.js?v=5"></script>
   <script src="rec.js?v=3"></script>
-  <script src="review.js?v=5"></script>
+  <script src="review.js?v=6"></script>
 </body>
 </html>

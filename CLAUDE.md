@@ -111,10 +111,12 @@ Read before changing anything:
   syncs `users/<number>`, last write wins on `updatedAt`, except that a phone with
   no progress for that number always takes the cloud copy. Rules:
   `database.rules.json`, pasted into the Firebase console.
-- **`review.html` + `review.js`**: the owner's review of every phrase on a computer
-  (not linked from the app): Hebrew, transliteration, Arabic script, ▶ (what the app
-  plays today), a note per phrase (localStorage, copied out to chat) and 🎙, saved
-  for everyone like the app's. `rec.js` (`RecCore`) is the recorder both use.
+- **`review.html` + `review.js`**: the owner's review of every recording on a computer
+  (not linked from the app), in two views: the phrases, and every הגייה / צלילה לעומק
+  tile chapter by chapter (a key shared by chapters is listed once). Hebrew,
+  transliteration, Arabic script, ▶ (what the app plays today), a note per row
+  (localStorage, copied out to chat) and the recorder, open on every row, saved for
+  everyone like the app's. `rec.js` (`RecCore`) is the recorder both use.
 - **The owner's account, code `IBN`** (owner, 2026-12-02): tapping the title 3
   times on sign-in switches the code box to letters. Its progress stays on the
   phone (no `users/IBN`). It shows 🎙: on the learn card and in the list, and a 🎙 mode on a
