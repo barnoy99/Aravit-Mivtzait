@@ -20,6 +20,10 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
   dedicated Firebase project**, separate from the French apps, at
   `users/<number>`. Rules: `database.rules.json` (only 3-digit paths, no listing).
 - Up to about 20 users. Android (Chrome) first, iPhone later.
+- **The owner's account (code IBN)** can replace any recording (phrases, הגייה,
+  צלילה לעומק) with their own voice, from a 🎙 button. It reaches everyone right
+  away, through Firebase; saving needs the owner's Google sign-in. Not the Hebrew
+  prompt (owner, 2026-12-02).
 - Hosting: **GitHub Pages** under the owner's account, like the French apps.
   The content is publicly reachable by anyone who has the URL.
 

@@ -450,3 +450,43 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .dive-text { display: flex; flex-direction: column; min-width: 0; }
 .dive-title { font-size: 1.15rem; font-weight: 700; line-height: 1.3; }
 .dive-sub { color: var(--ink-2); font-size: 0.9rem; }
+
+/* ── Recorder (IBN account): the owner's voice replaces a recording ── */
+.btn-rec { font-size: 1.4rem; }
+.btn-rec.on { border-color: var(--danger); background: #F6E1DC; }
+.chip-rec { flex-shrink: 0; font-size: 1.1rem; padding-inline: 0.7rem; }
+.chip-rec.on { border-color: var(--danger); background: var(--danger); color: #fff; }
+.rec-note { margin: 0 0 0.5rem; padding: 0.5rem 0.7rem; border-radius: 10px; background: #F6E1DC; color: var(--danger); font-size: 0.92rem; font-weight: 600; }
+.rec-mode .snd-tile { border-style: dashed; border-color: var(--danger); }
+.snd-tile.has-rec { border-style: solid; background: #F6E1DC; }
+.snd-tile.has-rec .snd-l::after { content: ' 🎙'; font-size: 0.8em; }
+.sheet {
+  position: fixed; inset: 0; z-index: 30; background: rgba(20, 24, 16, 0.45);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.sheet-box {
+  width: min(100%, 560px); max-height: 92dvh; overflow-y: auto;
+  background: var(--bg); border-radius: 18px 18px 0 0;
+  padding: 1rem 1.1rem calc(1rem + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 0.7rem;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.2);
+}
+.sheet-box .cat { margin: 0; }
+.rec-he { margin: 0; font-size: 1.2rem; font-weight: 600; }
+.rec-tr { margin: 0; font-size: 1.6rem; }
+.rec-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.rec-row .btn-primary { flex: 1; }
+.rec-login { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.7rem; border: 1.5px dashed var(--line); border-radius: 12px; }
+.rec-big {
+  display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+  min-height: 64px; border-radius: 14px; border: 2px solid var(--danger);
+  background: var(--surface); color: var(--danger); font: inherit; font-size: 1.25rem; font-weight: 700; cursor: pointer;
+}
+.rec-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--danger); }
+.rec-big.on { background: var(--danger); color: #fff; }
+.rec-big.on .rec-dot { background: #fff; border-radius: 3px; animation: rec-pulse 1s ease-in-out infinite; }
+@keyframes rec-pulse { 50% { opacity: 0.35; } }
+.rec-status { margin: 0; min-height: 1.3em; color: var(--ink-2); font-size: 0.95rem; }
+.rec-status.error { color: var(--danger); font-weight: 600; }
+.rec-uid code { direction: ltr; unicode-bidi: isolate; font-size: 0.85rem; background: var(--surface); padding: 0.1rem 0.3rem; border-radius: 4px; word-break: break-all; }
+.rec-close { align-self: center; min-width: 8rem; }

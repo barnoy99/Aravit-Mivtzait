@@ -25,7 +25,7 @@
            Source text with the owner's edits: BREAKDOWN.md. */
 
 // Bump when files in audio/ are re-recorded, so phones fetch the new ones.
-var AUDIO_V = 18;
+var AUDIO_V = 19;
 
 // Order for "לפי חשיבות" (all themes): most likely to be used in the field first.
 // Independent of PHRASES order, which groups phrases by situation.
@@ -612,7 +612,7 @@ var PHRASES = [
 
   { id: 178, cat: 'דיבור',
     he: 'אל תדבר.', tr: 'מָא תִחְכִּישׁ',
-    ar: 'ما تحكيش', say: 'ما تِحْكِش',
+    ar: 'ما تحكيش', say: 'ما تِحْكييش',
     links: [[[0], [0]], [[1], [1]]],
     bd: ['מָא … ־שׁ = לא. מָא לפני הפועל, ־שׁ בסופו.', 'תִחְכִּי = תדבר (כמו בְּתִחְכִּי = אתה מדבר)'] },
 
@@ -978,7 +978,7 @@ var PHRASES = [
 
   { id: 189, cat: 'שדה',
     he: 'שלום, הכל בסדר?', tr: 'מַרְחַבַּא, כֻּל אִשִׁי מְנִיח?',
-    ar: 'مرحبا، كلّ إشي منيح؟', say: 'مَرْحَبا، كُلّ إِشي منيح؟',
+    ar: 'مرحبا، كلّ إشي منيح؟', say: 'مَرْحَبا! كُلّ إِشي مْنيييح؟',
     links: [[[0], [0]], [[1], [1, 2]], [[2], [3]]],
     bd: ['מַרְחַבַּא = שלום', 'כֻּל = כל · אִשִׁי = דבר, משהו ← כֻּל אִשִׁי = הכל', 'מְנִיח = טוב, בסדר'] },
 

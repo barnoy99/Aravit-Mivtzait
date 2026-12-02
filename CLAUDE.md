@@ -105,10 +105,23 @@ Read before changing anything:
   in localStorage `arabic_state_<number>`, the signed-in user in `arabic_user`
   (`{ code }`). Per-phrase maps are keyed `'p<id>'`, because Firebase
   turns integer-keyed objects into arrays.
-- Cloud sync is dormant while `FIREBASE_CONFIG` is `null`. Once configured it
+- Cloud sync is dormant while `FIREBASE_CONFIG` is `null` (it is set: project
+  `grey-3141`). It
   syncs `users/<number>`, last write wins on `updatedAt`, except that a phone with
   no progress for that number always takes the cloud copy. Rules:
   `database.rules.json`, pasted into the Firebase console.
+- **The owner's account, code `IBN`** (owner, 2026-12-02): tapping the title 3
+  times on sign-in switches the code box to letters. Its progress stays on the
+  phone (no `users/IBN`). It shows 🎙: on the learn card and in the list, and a 🎙 mode on a
+  chapter / הגייה screen where tapping a tile opens the recorder. The recording
+  (mono WAV, 22 kHz, trimmed and normalized in `makeWav`) replaces the voice for
+  everyone: `rec/<path>` = `{ wav, t }` plus `recIdx/<path>` = `t`, which every
+  phone watches live. path = `p/p<id>` or `<chapter dir>/k-<k>`. Phones keep
+  copies in Cache Storage `arabic-rec` (`sw.js` never deletes it). Writing needs
+  the owner's Google sign-in and their uid under `admins/` (set by hand in the
+  console): the code is public, so it only shows the buttons. When a phrase's
+  `say` changes and is re-recorded, the owner's own recording still wins: delete
+  it in the recorder (↩) if the new voice should play.
 
 UI text is Hebrew, RTL, written to fit **both men and women** where it reasonably
 can (infinitives and impersonal forms: "לחזור אחריו…", "✓ למדתי", "לוחצים"). The

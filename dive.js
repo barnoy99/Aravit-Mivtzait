@@ -21,7 +21,7 @@
      (needs the owner's approval). Keys are shared across chapters (tr-wen). */
 
 // Bump when files in audio/dive/ are re-recorded.
-var DIVE_V = 1;
+var DIVE_V = 2;
 
 var DIVE = [
   { key: 'tr', title: 'איך קוראים את התעתיק', sub: 'ק, ע, האותיות עם גרש, אות מודגשת',
@@ -476,7 +476,7 @@ var DIVE = [
             items: [
               { k: 'n-taharrak', l: 'אל', tr: 'מָא תִתְחַ+רַכִּשׁ', he: 'אל תזוז', say: 'ما تِتْحَرَّكِش' },   // = phrase 2
               { k: 'n-tkhaf', l: 'אל', tr: 'מָא תְחַ\'אפִשׁ', he: 'אל תפחד', say: 'ما تْخافِش' },   // = phrase 41
-              { k: 'n-tihki', l: 'אל', tr: 'מָא תִחְכִּישׁ', he: 'אל תדבר', say: 'ما تِحْكِش' },   // = phrase 178
+              { k: 'n-tihki', l: 'אל', tr: 'מָא תִחְכִּישׁ', he: 'אל תדבר', say: 'ما تِحْكييش' },   // = phrase 178
               { k: 'n-tsawwir', l: 'אל', tr: 'מָא תְצַ+וִרְשׁ!', he: 'אל תצלם', say: 'ما تْصَوِّرْش' }   // = phrase 111
             ] },
           { title: 'מִשׁ: לא + כל השאר', quiz: true, wide: true,

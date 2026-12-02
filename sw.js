@@ -1,25 +1,25 @@
 /* Service worker: offline support.
    IMPORTANT: on every asset change bump CACHE_VERSION here, the file's ?v=N in
    index.html, and the same URL in SHELL below. */
-var CACHE_VERSION = 'v39';
+var CACHE_VERSION = 'v40';
 var CACHE_NAME = 'arabic-' + CACHE_VERSION;
 
 // data.js is loaded here too, so every phrase's recording is cached at install
 // and the app speaks Arabic offline in the field.
-var DATA_JS = 'data.js?v=28';
+var DATA_JS = 'data.js?v=29';
 var SOUNDS_JS = 'sounds.js?v=2';   // the sounds page; its recordings are precached too
-var DIVE_JS = 'dive.js?v=4';       // Dive In chapters; their recordings too
+var DIVE_JS = 'dive.js?v=5';       // Dive In chapters; their recordings too
 importScripts(DATA_JS, SOUNDS_JS, DIVE_JS);
 
 var SHELL = [
   './',
   'index.html',
-  'style.css?v=16',
+  'style.css?v=17',
   'firebase-config.js?v=3',
   DATA_JS,
   SOUNDS_JS,
   DIVE_JS,
-  'app.js?v=16',
+  'app.js?v=17',
   'manifest.json',
   'icon-192.png',
   'icon-512.png'
@@ -61,7 +61,8 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.map(function (k) { if (k !== CACHE_NAME) return caches.delete(k); }));
+      // arabic-rec holds the owner's shared recordings (app.js): never deleted here.
+      return Promise.all(keys.map(function (k) { if (k !== CACHE_NAME && k !== 'arabic-rec') return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
 });

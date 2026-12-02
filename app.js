@@ -11,6 +11,11 @@
   var AR_RATE = 0.8;                       // Arabic voice a little slow, for learners
   var HE_RATE = 1.0;
   var LOCAL_ONLY = /[?&]local\b/.test(location.search);  // ?local = never touch the cloud
+  // The owner's account: shows 🎙 buttons that replace a recording for everyone.
+  // The code is public (so is this repo); saving for everyone also needs the
+  // owner's Google sign-in, checked by database.rules.json (admins/<uid>).
+  var MASTER_CODE = 'IBN';
+  function makeUser(code) { return { code: code, key: code, master: code === MASTER_CODE }; }
 
   var $ = function (id) { return document.getElementById(id); };
   var byId = {};
@@ -123,18 +128,32 @@
     var el = $('home-cloud');
     if (el) el.classList.toggle('hidden', !cloudReadOk);
   }
+  // The Firebase SDK (app + database), loaded once per page and shared by progress
+  // sync and the shared recordings. Rejects when the cloud is off (?local, no config).
+  var FB_BASE = 'https://www.gstatic.com/firebasejs/9.23.0/';
+  var fbPromise = null;
+  function fbLoad() {
+    if (LOCAL_ONLY || !window.FIREBASE_CONFIG) return Promise.reject(new Error('cloud off'));
+    if (!fbPromise) {
+      fbPromise = (window.firebase && firebase.database ? Promise.resolve() :
+        loadScript(FB_BASE + 'firebase-app-compat.js')
+          .then(function () { return loadScript(FB_BASE + 'firebase-database-compat.js'); }))
+        .then(function () {
+          if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+          return firebase.database();
+        });
+      fbPromise.catch(function () { fbPromise = null; });   // offline: try again next time
+    }
+    return fbPromise;
+  }
   function initCloud() {
     setCloudMark();
     if (LOCAL_ONLY || !window.FIREBASE_CONFIG) return;
+    if (user.master) return;   // the IBN account keeps its progress on the phone (rules: 3-digit paths only)
     var key = user.key;
-    var base = 'https://www.gstatic.com/firebasejs/9.23.0/';
-    // Loaded once per page: a second sign-in (user switch) reuses the SDK.
-    (window.firebase && firebase.database ? Promise.resolve() :
-      loadScript(base + 'firebase-app-compat.js')
-        .then(function () { return loadScript(base + 'firebase-database-compat.js'); }))
-      .then(function () {
-        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-        db = firebase.database();
+    fbLoad()
+      .then(function (d) {
+        db = d;
         return db.ref('users/' + key).once('value');
       })
       .then(function (snap) {
@@ -361,7 +380,8 @@
   // chosen voice); if it can't play, fall back to the phone's Arabic voice.
   // iPhone: one shared <audio> player, unlocked by the first tap (see unlockAudio),
   // because Safari blocks a new player started from a timer, as in hands-free.
-  function audioUrl(p) { return p.audio || ('audio/' + p.id + '.mp3?v=' + AUDIO_V); }
+  function phraseUrl(p) { return p.audio || ('audio/' + p.id + '.mp3?v=' + AUDIO_V); }
+  function audioUrl(p) { return recUrl('p/p' + p.id) || phraseUrl(p); }   // the owner's shared recording wins
   // The Hebrew prompt is recorded too (Microsoft's Hila voice): audio/he/<id>.mp3.
   function hebrewUrl(p) { return 'audio/he/' + p.id + '.mp3?v=' + AUDIO_V; }
   var player = new Audio();
@@ -394,6 +414,359 @@
   function speakHebrew(p, cb) {
     playFile(hebrewUrl(p), function (done) { speak(p.he, 'he', HE_RATE, done); }, cb);
   }
+
+  // ── Shared recordings: the owner's own voice ──────────
+  // The IBN account can record any phrase or Dive In / הגייה tile, and the
+  // recording replaces the voice for everyone. In Firebase: rec/<path> =
+  // { wav: base64, t } and a small index recIdx/<path> = t that every phone
+  // watches. path = 'p/p<id>' for a phrase, '<chapter dir>/k-<k>' for a tile
+  // (prefixed keys: Firebase turns integer keys into arrays). Each phone keeps
+  // its copies in Cache Storage 'arabic-rec' (sw.js leaves it alone), so they
+  // play offline, and plays them from blob URLs.
+  var REC_CACHE = 'arabic-rec';
+  var REC_IDX_KEY = 'arabic_rec_idx';   // path → t of the copies on this phone
+  var recUrls = {};                      // path → blob URL
+  var recIdx = {};
+  var recPending = {};                   // path → t being saved from this phone right now
+  try { recIdx = JSON.parse(localStorage.getItem(REC_IDX_KEY)) || {}; } catch (e) {}
+  function recUrl(path) { return recUrls[path] || null; }
+  function recSaveIdx() { try { localStorage.setItem(REC_IDX_KEY, JSON.stringify(recIdx)); } catch (e) {} }
+  function recCache() { return ('caches' in window) ? caches.open(REC_CACHE) : Promise.reject(new Error('no cache')); }
+  function recSet(path, blob, t) {
+    if (recUrls[path]) URL.revokeObjectURL(recUrls[path]);
+    recUrls[path] = URL.createObjectURL(blob);
+    recIdx[path] = t; recSaveIdx();
+    recChanged();
+    return recCache().then(function (c) {
+      return c.put('rec/' + path, new Response(blob, { headers: { 'Content-Type': 'audio/wav' } }));
+    }).catch(function () {});
+  }
+  function recDrop(path) {
+    if (recUrls[path]) URL.revokeObjectURL(recUrls[path]);
+    delete recUrls[path]; delete recIdx[path]; recSaveIdx();
+    recChanged();
+    return recCache().then(function (c) { return c.delete('rec/' + path); }).catch(function () {});
+  }
+  // At start: the copies already on this phone (works offline)…
+  function recLoadLocal() {
+    var paths = Object.keys(recIdx);
+    if (!paths.length) return Promise.resolve();
+    return recCache().then(function (c) {
+      return Promise.all(paths.map(function (path) {
+        return c.match('rec/' + path).then(function (res) {
+          if (!res) { delete recIdx[path]; return; }
+          return res.blob().then(function (b) { recUrls[path] = URL.createObjectURL(b); });
+        });
+      }));
+    }).then(function () { recSaveIdx(); recChanged(); }).catch(function () {});
+  }
+  // …then the cloud index, watched live: new, changed and removed recordings
+  // reach every open app within seconds.
+  function recWatch() {
+    fbLoad().then(function (d) {
+      d.ref('recIdx').on('value', function (snap) {
+        var v = snap.val() || {}, idx = {};
+        Object.keys(v).forEach(function (kind) {
+          Object.keys(v[kind] || {}).forEach(function (key) { idx[kind + '/' + key] = v[kind][key]; });
+        });
+        Object.keys(recIdx).forEach(function (path) { if (!(path in idx) && !(path in recPending)) recDrop(path); });
+        Object.keys(idx).forEach(function (path) {
+          if ((recIdx[path] === idx[path] && recUrls[path]) || recPending[path] === idx[path]) return;
+          d.ref('rec/' + path).once('value').then(function (s) {
+            var r = s.val();
+            if (r && r.wav) recSet(path, b64Blob(r.wav, 'audio/wav'), r.t || idx[path]);
+          }).catch(function () {});
+        });
+      }, function () {});
+    }).catch(function () {});
+  }
+  function b64Blob(b64, type) {
+    var bin = atob(b64), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return new Blob([u], { type: type });
+  }
+  function blobB64(blob) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { res(String(fr.result).split(',')[1]); };
+      fr.onerror = rej;
+      fr.readAsDataURL(blob);
+    });
+  }
+  // The IBN account sees which cards and tiles already have the owner's voice.
+  function recChanged() {
+    if (!user || !user.master) return;
+    if (current === 'learn') markLearnRec();
+    if (current === 'list') markListRec();
+    if (current === 'sounds' && sndRecMode) markTilesRec();
+  }
+
+  // ── Recorder (IBN account only) ───────────────────────
+  // Records from the microphone as raw samples (works the same on Android and
+  // iPhone), then makes a small mono WAV: trimmed to the voice, faded at both
+  // ends and brought to a steady loudness, so taps on start / stop don't matter.
+  var REC_RATE = 22050, REC_MAX = 15;   // Hz, seconds
+  var cap = null;          // the running capture
+  var take = null;         // the last recording (a WAV blob), not saved yet
+  var takeUrl = null;
+  var capTimer = null;
+  var recTarget = null;    // { path, where, he, tr, orig, say }
+  function capStart() {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    var ctx = new Ctx();     // made inside the tap, or iPhone keeps it silent
+    if (ctx.resume) ctx.resume();
+    var c = { ctx: ctx, chunks: [], len: 0, stream: null };
+    cap = c;
+    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      .then(function (stream) {
+        if (cap !== c) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+        c.stream = stream;
+        c.src = ctx.createMediaStreamSource(stream);
+        c.node = ctx.createScriptProcessor(4096, 1, 1);
+        var mute = ctx.createGain(); mute.gain.value = 0;   // the node must reach the speakers to run; silently
+        c.node.onaudioprocess = function (e) {
+          var d = e.inputBuffer.getChannelData(0);
+          c.chunks.push(new Float32Array(d)); c.len += d.length;
+        };
+        c.src.connect(c.node); c.node.connect(mute); mute.connect(ctx.destination);
+      }, function (e) { capEnd(); throw e; });
+  }
+  function capEnd() {
+    var c = cap; cap = null;
+    if (!c) return null;
+    try { if (c.node) { c.node.onaudioprocess = null; c.node.disconnect(); } if (c.src) c.src.disconnect(); } catch (e) {}
+    if (c.stream) c.stream.getTracks().forEach(function (t) { t.stop(); });
+    var rate = c.ctx.sampleRate;
+    try { c.ctx.close(); } catch (e) {}
+    var all = new Float32Array(c.len), o = 0;
+    c.chunks.forEach(function (ch) { all.set(ch, o); o += ch.length; });
+    return { data: all, rate: rate };
+  }
+  // Raw samples → a mono 16-bit WAV at 22 kHz, or null when no voice was heard.
+  function makeWav(raw) {
+    var ratio = raw.rate / REC_RATE, n = Math.floor(raw.data.length / ratio), i, j;
+    if (n < REC_RATE * 0.2) return null;
+    var x = new Float32Array(n), mean = 0;
+    for (i = 0; i < n; i++) {   // average each step: resample without aliasing
+      var a = Math.floor(i * ratio), b = Math.max(a + 1, Math.floor((i + 1) * ratio)), s = 0;
+      for (j = a; j < b; j++) s += raw.data[j] || 0;
+      x[i] = s / (b - a); mean += x[i];
+    }
+    mean /= n;
+    for (i = 0; i < n; i++) x[i] -= mean;
+    // Loudness in 20 ms windows: keep from the first loud window to the last.
+    var W = Math.round(REC_RATE * 0.02), win = [], peak = 0;
+    for (i = 0; i + W <= n; i += W) {
+      var e2 = 0;
+      for (j = i; j < i + W; j++) e2 += x[j] * x[j];
+      e2 = Math.sqrt(e2 / W); win.push(e2); if (e2 > peak) peak = e2;
+    }
+    if (peak < 0.004) return null;
+    var th = Math.max(peak * 0.12, 0.003), first = -1, last = -1;
+    for (i = 0; i < win.length; i++) if (win[i] >= th) { if (first < 0) first = i; last = i; }
+    var start = Math.max(0, first * W - Math.round(REC_RATE * 0.12));
+    var end = Math.min(n, (last + 1) * W + Math.round(REC_RATE * 0.25));
+    var y = x.subarray(start, end), m = 0;
+    for (i = 0; i < y.length; i++) m = Math.max(m, Math.abs(y[i]));
+    var gain = Math.min(0.9 / m, 30), F = Math.round(REC_RATE * 0.01);
+    var buf = new ArrayBuffer(44 + y.length * 2), v = new DataView(buf);
+    function str(o, t) { for (var k = 0; k < t.length; k++) v.setUint8(o + k, t.charCodeAt(k)); }
+    str(0, 'RIFF'); v.setUint32(4, 36 + y.length * 2, true); str(8, 'WAVE');
+    str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, REC_RATE, true); v.setUint32(28, REC_RATE * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    str(36, 'data'); v.setUint32(40, y.length * 2, true);
+    for (i = 0; i < y.length; i++) {
+      var f = Math.min(1, i / F, (y.length - 1 - i) / F);   // 10 ms fades: no clicks
+      var q = Math.max(-1, Math.min(1, y[i] * gain * f));
+      v.setInt16(44 + i * 2, q < 0 ? q * 0x8000 : q * 0x7FFF, true);
+    }
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+  window.__makeWav = makeWav;   // for testing in the browser console
+
+  function phraseTarget(p) {
+    return { path: 'p/p' + p.id, where: cardLabel(p), he: p.he, tr: p.tr, orig: phraseUrl(p), say: p.say || p.ar };
+  }
+  function tileTarget(it) {
+    return { path: tilePath(it), where: (chap.title || 'הגייה') + ' · ' + it.l, he: it.he || 'הברה', tr: it.tr, orig: tileUrl(it), say: it.say };
+  }
+  function recPlay(url, btn) {
+    cancelSpeech();
+    if (btn) btn.classList.add('playing');
+    var t = recTarget;
+    playFile(url, function (done) { speak(t.say, 'ar', AR_RATE, done); }, function () { if (btn) btn.classList.remove('playing'); });
+  }
+  function recStatus(text, isErr) {
+    var el = $('rec-status');
+    el.textContent = text;
+    el.classList.toggle('error', !!isErr);
+  }
+  function setTake(blob) {
+    if (takeUrl) URL.revokeObjectURL(takeUrl);
+    take = blob; takeUrl = blob ? URL.createObjectURL(blob) : null;
+    $('rec-after').classList.toggle('hidden', !blob);
+  }
+  function recRefresh() {
+    var path = recTarget.path, has = !!recUrls[path];
+    $('rec-has').textContent = has ? '✓ כאן כבר מושמעת ההקלטה שלך, מ־' + new Date(recIdx[path]).toLocaleDateString('he-IL') + '.' : '';
+    $('rec-has').classList.toggle('hidden', !has);
+    $('rec-tts').classList.toggle('hidden', !has);
+    $('rec-reset').classList.toggle('hidden', !has);
+    $('rec-btn').classList.remove('on');
+    $('rec-btn-text').textContent = take ? 'להקליט שוב' : 'להקליט';
+    $('rec-save').textContent = LOCAL_ONLY ? '✓ לשמור (רק בטלפון הזה)' : '✓ לשמור לכולם';
+  }
+  function openRecorder(t) {
+    cancelSpeech();
+    recTarget = t;
+    setTake(null);
+    $('rec-where').textContent = t.where;
+    $('rec-he').textContent = t.he;
+    $('rec-tr').innerHTML = '';
+    appendTr($('rec-tr'), t.tr);
+    recStatus('');
+    recRefresh();
+    $('rec-sheet').classList.remove('hidden');
+    recAuthLoad();
+  }
+  function recClose() {
+    if (cap) { clearTimeout(capTimer); capEnd(); }
+    cancelSpeech();
+    setTake(null);
+    $('rec-sheet').classList.add('hidden');
+    recTarget = null;
+  }
+  function recOpen() { return !$('rec-sheet').classList.contains('hidden'); }
+
+  $('rec-cur').addEventListener('click', function () { recPlay(recUrls[recTarget.path] || recTarget.orig, this); });
+  $('rec-tts').addEventListener('click', function () { recPlay(recTarget.orig, this); });
+  $('rec-hear').addEventListener('click', function () { if (takeUrl) recPlay(takeUrl, this); });
+  $('rec-close').addEventListener('click', function () {
+    if (take && !confirm('ההקלטה לא נשמרה. לסגור בלי לשמור?')) return;
+    recClose();
+  });
+  $('rec-btn').addEventListener('click', function () {
+    if (cap) { recStopCap(); return; }
+    cancelSpeech();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { recStatus('הדפדפן הזה לא מאפשר הקלטה.', true); return; }
+    setTake(null);
+    this.classList.add('on');
+    $('rec-btn-text').textContent = 'לעצור';
+    recStatus('מקליט… אומרים את המשפט ונוגעים "לעצור".');
+    capStart().then(function () {
+      clearTimeout(capTimer);
+      capTimer = setTimeout(function () { if (cap) recStopCap(); }, REC_MAX * 1000);
+    }, function (e) {
+      recRefresh();
+      recStatus(e && e.name === 'NotAllowedError' ? 'אין גישה למיקרופון: מאשרים אותה בהגדרות הדפדפן ומנסים שוב.' : 'לא הצלחתי להתחיל להקליט.', true);
+    });
+  });
+  function recStopCap() {
+    clearTimeout(capTimer);
+    var raw = capEnd();
+    var blob = raw && makeWav(raw);
+    setTake(blob);
+    recRefresh();
+    if (!blob) { recStatus('לא נשמע קול. מנסים שוב, קרוב יותר לטלפון.', true); return; }
+    recStatus('');
+    recPlay(takeUrl, $('rec-hear'));   // hear it once right away
+  }
+  $('rec-save').addEventListener('click', function () {
+    if (!take || !recTarget) return;
+    var path = recTarget.path, blob = take, t = Date.now(), btn = this;
+    if (LOCAL_ONLY) { recSet(path, blob, t).then(recSaved); return; }
+    if (!recAuthUser) { recStatus('קודם נכנסים עם Google (הכפתור למעלה).', true); return; }
+    btn.disabled = true;
+    recStatus('שומר…');
+    recPending[path] = t;
+    blobB64(blob).then(function (b64) {
+      return fbLoad().then(function (d) {
+        var up = {};
+        up['rec/' + path] = { wav: b64, t: t };
+        up['recIdx/' + path] = t;
+        return d.ref().update(up);
+      });
+    }).then(function () { return recSet(path, blob, t); })
+      .then(recSaved, function (e) { recStatus(recErr(e), true); })
+      .then(function () { delete recPending[path]; btn.disabled = false; });
+  });
+  function recSaved() {
+    setTake(null);
+    recRefresh();
+    recStatus(LOCAL_ONLY ? '✓ נשמר בטלפון הזה.' : '✓ נשמר. מעכשיו כולם שומעים את ההקלטה שלך.');
+  }
+  $('rec-reset').addEventListener('click', function () {
+    if (!recTarget || !confirm('למחוק את ההקלטה שלך? כולם ישמעו שוב את הקול המקורי.')) return;
+    var path = recTarget.path;
+    function done() { recRefresh(); recStatus('✓ נמחק. שומעים שוב את הקול המקורי.'); }
+    if (LOCAL_ONLY) { recDrop(path).then(done); return; }
+    if (!recAuthUser) { recStatus('קודם נכנסים עם Google (הכפתור למעלה).', true); return; }
+    fbLoad().then(function (d) {
+      var up = {};
+      up['rec/' + path] = null;
+      up['recIdx/' + path] = null;
+      return d.ref().update(up);
+    }).then(function () { return recDrop(path); })
+      .then(done, function (e) { recStatus(recErr(e), true); });
+  });
+  function recErr(e) {
+    if (/permission/i.test(String(e && (e.code || e.message)))) {
+      recAdmin = false; recAuthShow();
+      return 'אין הרשאה לשמור: החשבון הזה עוד לא מוגדר כמנהל (המזהה למטה).';
+    }
+    return 'השמירה נכשלה. בודקים קליטה ומנסים שוב.';
+  }
+
+  // Google sign-in, needed only to save for everyone (database.rules.json lets
+  // only the uids listed under admins/ write recordings).
+  var recAuthUser = null, recAdmin = null, recAuthBound = false;
+  function recAuthLoad() {
+    if (LOCAL_ONLY || !window.FIREBASE_CONFIG) { $('rec-login').classList.add('hidden'); return; }
+    fbLoad().then(function () {
+      return firebase.auth ? null : loadScript(FB_BASE + 'firebase-auth-compat.js');
+    }).then(function () {
+      if (!recAuthBound) {
+        recAuthBound = true;
+        firebase.auth().onAuthStateChanged(function (u) {
+          recAuthUser = u; recAdmin = null; recAuthShow();
+          if (u) recCheckAdmin();
+        });
+        firebase.auth().getRedirectResult().catch(function () {});
+      }
+      recAuthShow();
+    }).catch(function () { recStatus('אין חיבור לענן כרגע: אפשר להקליט ולשמוע, השמירה לכולם צריכה קליטה.', true); });
+  }
+  function recAuthShow() {
+    $('rec-login').classList.toggle('hidden', !!recAuthUser || !recAuthBound);
+    var el = $('rec-uid');
+    if (!recAuthUser || recAdmin !== false) { el.classList.add('hidden'); return; }
+    el.innerHTML = '';
+    el.appendChild(document.createTextNode('החשבון הזה עוד לא מנהל. במסוף Firebase מוסיפים תחת admins את המזהה הזה עם הערך true: '));
+    var c = document.createElement('code'); c.textContent = recAuthUser.uid; el.appendChild(c);
+    var b = document.createElement('button'); b.className = 'btn-link'; b.textContent = 'העתקה';
+    b.addEventListener('click', function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(recAuthUser.uid).then(function () { b.textContent = '✓ הועתק'; }, function () {});
+    });
+    el.appendChild(b);
+    el.classList.remove('hidden');
+  }
+  function recCheckAdmin() {
+    var u = recAuthUser;
+    fbLoad().then(function (d) { return d.ref('admins/' + u.uid).once('value'); })
+      .then(function (s) { if (u === recAuthUser) { recAdmin = s.val() === true; recAuthShow(); } },
+            function () { if (u === recAuthUser) { recAdmin = false; recAuthShow(); } });
+  }
+  $('rec-google').addEventListener('click', function () {
+    if (!window.firebase || !firebase.auth) { recStatus('רגע, עוד טוען…'); return; }
+    var prov = new firebase.auth.GoogleAuthProvider();
+    firebase.auth().signInWithPopup(prov).catch(function (e) {
+      var code = (e && e.code) || '';
+      if (/popup-blocked|operation-not-supported/.test(code)) return firebase.auth().signInWithRedirect(prov);
+      if (/popup-closed|cancelled-popup/.test(code)) return;
+      if (/unauthorized-domain/.test(code)) { recStatus('צריך להוסיף את ' + location.hostname + ' לרשימת Authorized domains במסוף Firebase.', true); return; }
+      recStatus('הכניסה נכשלה (' + code + ').', true);
+    });
+  });
 
   // First tap anywhere unlocks sound for the rest of the session (iPhone Safari):
   // a silent clip on the shared player, an empty utterance, and the beep's AudioContext.
@@ -457,6 +830,7 @@
   var ENTER = {};
   var LEAVE = {};
   function go(name, fromPop) {
+    if (recOpen()) recClose();   // the phone's back button leaves the recorder too
     if (LEAVE[current]) LEAVE[current]();
     hideToast();   // "undo" belongs to the screen the phrase was deleted on
     var screens = document.querySelectorAll('.screen');
@@ -485,9 +859,10 @@
   function signIn() {
     var code = $('in-code').value.trim();
     var err = $('signin-error');
-    if (!/^\d{3}$/.test(code)) { err.textContent = 'מספר המשתמש הוא 3 ספרות.'; err.classList.remove('hidden'); return; }
+    if (code.toUpperCase() === MASTER_CODE) code = MASTER_CODE;
+    else if (!/^\d{3}$/.test(code)) { err.textContent = 'מספר המשתמש הוא 3 ספרות.'; err.classList.remove('hidden'); return; }
     err.classList.add('hidden');
-    user = { code: code, key: code };
+    user = makeUser(code);
     migrateOldUser(code);
     try { localStorage.setItem(USER_KEY, JSON.stringify({ code: code })); } catch (e) {}
     startSession();
@@ -523,6 +898,18 @@
       if (['learn', 'hf', 'silent', 'list', 'bin', 'dive', 'sounds'].indexOf(resume) >= 0) go(resume);
     }
   }
+  // The code box opens the number pad, which has no letters: tapping the title 3
+  // times switches it to the letter keyboard, for the IBN code.
+  var brandTaps = [];
+  $('signin-brand').addEventListener('click', function () {
+    var now = Date.now();
+    brandTaps = brandTaps.filter(function (t) { return now - t < 1500; }).concat(now);
+    if (brandTaps.length < 3) return;
+    brandTaps = [];
+    var inp = $('in-code');
+    inp.setAttribute('inputmode', 'text'); inp.removeAttribute('pattern');
+    inp.blur(); inp.focus();
+  });
   $('btn-signin').addEventListener('click', signIn);
   $('in-code').addEventListener('keydown', function (e) { if (e.key === 'Enter') signIn(); });
   $('btn-switch-user').addEventListener('click', function () {
@@ -546,7 +933,7 @@
     var left = total - learned;
     $('count-learn').textContent = left ? 'נשארו ' + left + ' משפטים חדשים' : 'הכל נלמד ✓';
     renderHomeThemes(act);
-    $('home-user').textContent = 'משתמש ' + user.code;
+    $('home-user').textContent = user.master ? 'מנהל (' + user.code + ') · 🎙 פעיל' : 'משתמש ' + user.code;
     setCloudMark();
     checkVoices();
   };
@@ -648,6 +1035,7 @@
     $('learn-bd').classList.remove('on');
     $('learn-bd').setAttribute('aria-expanded', 'false');
     $('learn-bd-box').classList.add('hidden');
+    markLearnRec();
     if (state.learnPosBy[themeKey()] !== p.id) { state.learnPosBy[themeKey()] = p.id; state.learnPos = p.id; save(); }
   }
   function themeKey() { return state.theme || '*'; }
@@ -660,6 +1048,16 @@
     cancelSpeech();
     btn.classList.add('playing');
     speakArabic(p, function () { btn.classList.remove('playing'); });
+  });
+  // 🎙 (IBN account): record this phrase in the owner's voice, for everyone.
+  // Filled in when the card already plays the owner's recording.
+  function markLearnRec() {
+    var b = $('learn-rec'), p = learnList[learnIdx];
+    b.classList.toggle('hidden', !user || !user.master || !p);
+    b.classList.toggle('on', !!(p && recUrl('p/p' + p.id)));
+  }
+  $('learn-rec').addEventListener('click', function () {
+    var p = learnList[learnIdx]; if (p) openRecorder(phraseTarget(p));
   });
   $('learn-star').addEventListener('click', function () {
     var p = learnList[learnIdx]; if (p) { toggleStar(p.id); setStarBtn(this, p.id); }
@@ -974,6 +1372,7 @@
           '<button class="btn-round btn-learned" data-act="learned" aria-label="נלמד">✓</button>' +
           (p.bd && p.bd.length ? '<button class="btn-round btn-bd" data-act="bd" aria-label="פירוק המילים" aria-expanded="false">💡</button>' : '') +
           '<button class="btn-round btn-bin" data-act="bin" aria-label="לסל המחזור">' + BIN_SVG + '</button>' +
+          (user.master ? '<button class="btn-round btn-rec" data-act="rec" aria-label="להקליט את המשפט בקול שלי">🎙</button>' : '') +
         '</span>' +
         (p.bd && p.bd.length ? '<ul class="bd item-bd hidden"></ul>' : '');
       fillCard(li.querySelector('.item-he'), li.querySelector('.item-tr'), p);
@@ -983,6 +1382,12 @@
       ol.appendChild(li);
     });
     if (!shown) ol.innerHTML = '<li class="list-empty">לא נמצאו משפטים.</li>';
+    markListRec();
+  }
+  // 🎙 in the list (IBN account): filled in where the owner's recording plays.
+  function markListRec() {
+    var bs = $('list').querySelectorAll('[data-act="rec"]');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', !!recUrl('p/p' + bs[i].closest('.item')._id));
   }
   $('list').addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
@@ -992,6 +1397,7 @@
     else if (act === 'star') { toggleStar(p.id); setStarBtn(b, p.id); }
     else if (act === 'learned') { setLearned(p.id, !isLearned(p.id)); b.classList.toggle('on', isLearned(p.id)); }
     else if (act === 'bin') { cancelSpeech(); binPhrase(p.id); renderList(); }
+    else if (act === 'rec') { openRecorder(phraseTarget(p)); }
     else if (act === 'bd') {
       var box = li.querySelector('.item-bd'), open = box.classList.contains('hidden');
       if (open) renderBd(box, p);
@@ -1044,7 +1450,9 @@
   var sndQuiz = null;   // { item, group, answered } of the current question
   var sndScore = { right: 0, total: 0 };
   var sndSeq = 0;       // bumped to stop a running "one after the other"
-  function soundUrl(it) { return 'audio/' + chap.dir + '/' + it.k + '.mp3?v=' + chap.v; }
+  function tileUrl(it) { return 'audio/' + chap.dir + '/' + it.k + '.mp3?v=' + chap.v; }
+  function tilePath(it) { return chap.dir + '/k-' + it.k; }
+  function soundUrl(it) { return recUrl(tilePath(it)) || tileUrl(it); }   // the owner's shared recording wins
   function playSound(it, cb) {
     playFile(soundUrl(it), function (done) { speak(it.say, 'ar', AR_RATE, done); }, cb);
   }
@@ -1061,8 +1469,32 @@
     var on = $('sounds-body').querySelectorAll('.playing');
     for (var i = 0; i < on.length; i++) on[i].classList.remove('playing');
   }
-  ENTER.sounds = function () { chap = chapterOf(state.chapter); sndQuiz = null; sndScore = { right: 0, total: 0 }; renderSounds(); };
+  ENTER.sounds = function () {
+    chap = chapterOf(state.chapter); sndQuiz = null; sndScore = { right: 0, total: 0 };
+    setRecMode(false);
+    $('sounds-rec').classList.toggle('hidden', !user.master);
+    renderSounds();
+  };
   LEAVE.sounds = function () { sndStop(); };
+  // 🎙 mode (IBN account): tapping a tile opens the recorder instead of playing it.
+  // Tiles that already play the owner's recording are marked.
+  var sndRecMode = false;
+  function setRecMode(on) {
+    sndRecMode = on;
+    $('sounds-rec').classList.toggle('on', on);
+    $('sounds-rec').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('sounds-rec-note').classList.toggle('hidden', !on);
+    $('sounds-body').classList.toggle('rec-mode', on);
+    markTilesRec();
+  }
+  function markTilesRec() {
+    var tiles = $('sounds-body').querySelectorAll('.snd-tile');
+    for (var i = 0; i < tiles.length; i++) {
+      var it = sndItem(tiles[i].getAttribute('data-k'));
+      tiles[i].classList.toggle('has-rec', sndRecMode && !!(it && recUrl(tilePath(it))));
+    }
+  }
+  $('sounds-rec').addEventListener('click', function () { sndStop(); setRecMode(!sndRecMode); });
 
   function renderSounds() {
     var sec = sndSection();
@@ -1112,6 +1544,7 @@
     q.querySelector('p').textContent = sec.quizHint || 'שומעים הברה או מילה ובוחרים איזו אות נשמעה.';
     body.appendChild(q);
     renderQuiz();
+    markTilesRec();
   }
   function sndTile(it, act) {
     var b = document.createElement('button');
@@ -1188,7 +1621,10 @@
   });
   $('sounds-body').addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return;
-    if (t.getAttribute('data-act') === 'play') {
+    if (t.getAttribute('data-act') === 'play' && sndRecMode) {
+      sndStop();
+      openRecorder(tileTarget(sndItem(t.getAttribute('data-k'))));
+    } else if (t.getAttribute('data-act') === 'play') {
       sndStop();
       t.classList.add('playing');
       playSound(sndItem(t.getAttribute('data-k')), function () { t.classList.remove('playing'); });
@@ -1288,10 +1724,12 @@
     navigator.serviceWorker.register('sw.js').catch(function () {});
   }
 
+  recLoadLocal().then(recWatch);   // the owner's shared recordings, for everyone
+
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(USER_KEY)); } catch (e) {}
-  if (saved && /^\d{3}$/.test(saved.code)) {
-    user = { code: saved.code, key: saved.code };
+  if (saved && (/^\d{3}$/.test(saved.code) || saved.code === MASTER_CODE)) {
+    user = makeUser(saved.code);
     startSession();
   } else {
     go('signin');   // also a phone still signed in by name + PIN: it asks for the code once

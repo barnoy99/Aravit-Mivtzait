@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600;700&family=Noto+Serif+Hebrew:wght@500;600;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 <div id="app">
@@ -19,7 +19,7 @@
   <!-- ── Sign-in ─────────────────────────────────────── -->
   <section id="screen-signin" class="screen">
     <div class="signin-box">
-      <h1 class="brand">ערבית מבצעית</h1>
+      <h1 id="signin-brand" class="brand">ערבית מבצעית</h1>
       <p class="muted">משפטים בערבית פלסטינית מדוברת, לשטח.</p>
       <label class="field">
         <span>מספר משתמש (3 ספרות)</span>
@@ -117,6 +117,7 @@
         </button>
         <button id="learn-star" class="btn-round btn-star" aria-label="סימון בכוכב">☆</button>
         <button id="learn-bd" class="btn-round btn-bd" aria-label="פירוק המילים" aria-expanded="false">💡</button>
+        <button id="learn-rec" class="btn-round btn-rec hidden" aria-label="להקליט את המשפט בקול שלי">🎙</button>
         <button id="learn-bin" class="btn-round btn-bin" aria-label="לסל המחזור">
           <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>
         </button>
@@ -269,7 +270,9 @@
     <header class="bar-top bar-sticky">
       <button class="btn-back" data-go="dive">→ פרקים</button>
       <div id="sounds-tabs" class="seg sounds-tabs" role="tablist" aria-label="אותיות"></div>
+      <button id="sounds-rec" class="chip chip-rec hidden" aria-pressed="false" aria-label="מצב הקלטה">🎙</button>
     </header>
+    <p id="sounds-rec-note" class="rec-note hidden">🎙 מצב הקלטה: נגיעה במשבצת פותחת הקלטה במקום להשמיע. נוגעים שוב ב־🎙 כדי לצאת.</p>
     <article id="sounds-body" class="sounds"></article>
   </section>
 
@@ -329,6 +332,33 @@
     </article>
   </section>
 
+  <!-- ── Recorder (IBN account only): replaces a recording for everyone ── -->
+  <div id="rec-sheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="rec-he">
+    <div class="sheet-box">
+      <p id="rec-where" class="cat"></p>
+      <p id="rec-he" class="rec-he"></p>
+      <p id="rec-tr" class="tr rec-tr"></p>
+      <p id="rec-has" class="hint hidden"></p>
+      <div class="rec-row">
+        <button id="rec-cur" class="chip">▶ מה ששומעים היום</button>
+        <button id="rec-tts" class="chip hidden">▶ הקול המקורי</button>
+      </div>
+      <div id="rec-login" class="rec-login hidden">
+        <p class="hint">כדי שההקלטה תגיע לכולם, נכנסים פעם אחת עם חשבון Google.</p>
+        <button id="rec-google" class="btn-primary">כניסה עם Google</button>
+      </div>
+      <button id="rec-btn" class="rec-big"><span class="rec-dot" aria-hidden="true"></span><span id="rec-btn-text">להקליט</span></button>
+      <p id="rec-status" class="rec-status" aria-live="polite"></p>
+      <div id="rec-after" class="rec-row hidden">
+        <button id="rec-hear" class="chip">▶ לשמוע את ההקלטה</button>
+        <button id="rec-save" class="btn-primary">✓ לשמור לכולם</button>
+      </div>
+      <button id="rec-reset" class="btn-link hidden">↩ למחוק את ההקלטה שלי ולחזור לקול המקורי</button>
+      <p id="rec-uid" class="hint rec-uid hidden"></p>
+      <button id="rec-close" class="chip rec-close">סגירה</button>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden" role="status">
     <span id="toast-text"></span>
     <button id="toast-undo" class="toast-undo">בטל</button>
@@ -336,9 +366,9 @@
 </div>
 
 <script src="firebase-config.js?v=3"></script>
-<script src="data.js?v=28"></script>
+<script src="data.js?v=29"></script>
 <script src="sounds.js?v=2"></script>
-<script src="dive.js?v=4"></script>
-<script src="app.js?v=16"></script>
+<script src="dive.js?v=5"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>
