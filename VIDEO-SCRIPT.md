@@ -17,7 +17,8 @@ the base): "המסך הראשי" for the app's home, "מסך הבית של הט�
   fills the screen in WhatsApp.
 - **Hebrew subtitles burned in**: many people watch WhatsApp videos muted. The
   subtitles are the narration, line by line.
-- **The first seconds hook**: the app on screen and its promise, no intro.
+- **The first seconds hook**: the app on screen and its promise, no intro, and
+  the viewer is told right away that the first 45 seconds are enough (owner).
 - **Size**: about 2:25 at 720p is roughly 15–25 MB, far under WhatsApp's limit
   for a video sent as a video (it plays inline in the chat; a "document" does not).
 - Narration in Microsoft's Hebrew voice `he-IL-HilaNeural` (as the app's Hebrew
@@ -29,14 +30,14 @@ the base): "המסך הראשי" for the app's home, "מסך הבית של הט�
 **Before the video** the owner sends the team a message with the link; each
 soldier gets a code privately (never in the group, never in the repo).
 
-## Part A: כל מה שצריך לדעת (0:00–0:45)
+## Part A: כל מה שצריך לדעת (0:00–0:48)
 
 | # | Time | On screen | Narration (Hila) | Sound from the app |
 |---|------|-----------|------------------|--------------------|
-| A1 | 0:00–0:06 | The app opening on a phone, cards flicking by | ערבית מבצעית: המשפטים שצריך בשטח, בערבית המדוברת של האזור. בלי לקרוא אות אחת בערבית. | — |
-| A2 | 0:06–0:21 | למידה, "לפי חשיבות": "ידיים למעלה!", "אל תזוז!", then fast forward to "אסור להיות בתחום של 200 מטר מהגדר" (id 206) and "תביא איתך את כל התרופות שאתה צריך" (id 55) | פשוט לומדים לפי סדר החשיבות: מהקצרים והשימושיים ביותר, כמו ידיים למעלה, ואל תזוז, ועד המורכבים יותר, כמו אסור להיות בתחום של מאתיים מטר מהגדר, או תביא איתך את כל התרופות שאתה צריך. | `audio/1.mp3` softly under "ידיים למעלה" |
-| A3 | 0:21–0:40 | למידה: tap 🔊, then ✓ למדתי. Then ידיים חופשיות running, earbuds in | בלמידה שומעים את המשפט וחוזרים בקול. כשיודעים אותו לגמרי בעל פה, מסמנים למדתי. ואז, הדרך הטובה ביותר ללמוד, בלי ספק: ידיים חופשיות, עם אוזניה באוזן. שומעים בעברית, מנסים לשלוף את המשפט בערבית, ומקבלים את התשובה. | `audio/he/2.mp3`, a pause, `audio/2.mp3` |
-| A4 | 0:40–0:45 | Title card: "זה כל מה שצריך. מכאן: פרטים, למי שרוצה" | זה כל מה שצריך כדי להתחיל. מכאן, פרטים למי שרוצה. | — |
+| A1 | 0:00–0:09 | The app opening on a phone, cards flicking by; on screen: "45 השניות הראשונות = כל מה שצריך" | ערבית מבצעית: המשפטים שצריך בשטח, בערבית המדוברת של האזור. בלי לקרוא אות אחת בערבית. ארבעים וחמש השניות הראשונות הן כל מה שצריך. | — |
+| A2 | 0:09–0:24 | למידה, "לפי חשיבות": "ידיים למעלה!", "אל תזוז!", then fast forward to "אסור להיות בתחום של 200 מטר מהגדר" (id 206) and "תביא איתך את כל התרופות שאתה צריך" (id 55) | פשוט לומדים לפי סדר החשיבות: מהקצרים והשימושיים ביותר, כמו ידיים למעלה, ואל תזוז, ועד המורכבים יותר, כמו אסור להיות בתחום של מאתיים מטר מהגדר, או תביא איתך את כל התרופות שאתה צריך. | `audio/1.mp3` softly under "ידיים למעלה" |
+| A3 | 0:24–0:43 | למידה: tap 🔊, then ✓ למדתי. Then ידיים חופשיות running, earbuds in | בלמידה שומעים את המשפט וחוזרים בקול. כשיודעים אותו לגמרי בעל פה, מסמנים למדתי. ואז, הדרך הטובה ביותר ללמוד, בלי ספק: ידיים חופשיות, עם אוזניה באוזן. שומעים בעברית, מנסים לשלוף את המשפט בערבית, ומקבלים את התשובה. | `audio/he/2.mp3`, a pause, `audio/2.mp3` |
+| A4 | 0:43–0:48 | Title card: "זה כל מה שצריך. מכאן: פרטים, למי שרוצה" | זה כל מה שצריך כדי להתחיל. מכאן, פרטים למי שרוצה. | — |
 
 ## Part B: הפרטים (0:45–2:25), a title card per topic
 
