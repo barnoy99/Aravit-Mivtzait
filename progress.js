@@ -8,7 +8,9 @@
   var FB = 'https://www.gstatic.com/firebasejs/9.23.0/';
   var NAMES_KEY = 'arabic_progress_names';   // the owner's "name code" lines, this browser only
   var DAYS_KEY = 'arabic_progress_days';
-  var MASTER = '3141';                        // the owner's own account: not listed
+  // Not listed: the owner's own account, and 9999, the owner's retired test code
+  // (its copy stays in users/9999; app.js refuses it at sign-in).
+  var HIDE = { '3141': true, '9999': true };
   var PARTS = [
     { k: 'learn', he: 'למידה' }, { k: 'hf', he: 'ידיים חופשיות' }, { k: 'silent', he: 'בשקט' },
     { k: 'list', he: 'כל המשפטים' }, { k: 'dive', he: 'צלילה לעומק והגייה' }
@@ -103,7 +105,7 @@
     }
     var nm = names();
     var codes = {};
-    Object.keys(users).concat(Object.keys(usage), nm.order).forEach(function (c) { if (/^\d{4}$/.test(c) && c !== MASTER) codes[c] = true; });
+    Object.keys(users).concat(Object.keys(usage), nm.order).forEach(function (c) { if (/^\d{4}$/.test(c) && !HIDE[c]) codes[c] = true; });
     var rows = Object.keys(codes).map(function (c) { return { code: c, name: nm.map[c], s: sumUp(c), l: learnedOf(c) }; });
     rows.sort(function (a, b) { return b.s.total - a.s.total || b.s.last - a.s.last || (a.name || a.code).localeCompare(b.name || b.code, 'he'); });
     var max = Math.max.apply(null, rows.map(function (r) { return r.s.total; }).concat(1));
