@@ -70,7 +70,7 @@ STEPS = [
     ('הכרטיס', 'learn_bd', 'הנורה מפרקת כל מילה לחלקיה, כדי לראות ממה המשפט בנוי ואיך השפה עובדת.', {}),
     ('הכרטיס', 'help_q', 'ושני כללי קריאה שכדאי להכיר מראש: ק נשמעת כמו א,', {'say': 'ושני כללי קריאה שכדאי להכיר מראש: האות קוף נשמעת כמו אָלֶף,'}),
     ('הכרטיס', 'help_bold', 'ואות מודגשת מחזיקים יותר זמן.', {}),
-    ('למדתי ופח', 'learn_56_know', 'משפט שלמדתם יוצא מהלמידה, ונשאר לחזרה.', {}),
+    ('למדתי ופח', 'learn_56_know', 'משפט שאתם כבר שולטים בו יוצא מהלמידה, ונשאר לחזרה.', {}),
     ('למדתי ופח', 'learn_bin', 'משפט שלא רלוונטי לכם? הפח מעביר אותו לסל המחזור,', {'say': 'משפט שלא רלוונטי לכם? הפח מעביר אותו לסל המִחְזוּר,'}),
     ('למדתי ופח', 'list_bin', 'ומ"כל המשפטים" אפשר להחזיר אותו.', {'say': 'ומכל המשפטים אפשר להחזיר אותו.'}),
     ('כוכב', 'learn_star', 'משפט קשה, או ששווה לחזור אליו? מסמנים בכוכב,', {}),
@@ -86,7 +86,8 @@ STEPS = [
     ('צלילה לעומק', 'home_dive', 'מי שרוצה להרחיב את ההבנה של השפה: צלילה לעומק.', {}),
     ('צלילה לעומק', 'dive_list', 'הכי חשוב שם, ולפי הסדר: "איך קוראים את התעתיק", ואז "הגייה".', {'say': 'הכי חשוב שם, ולפי הסדר: איך קוראים את התעתיק, ואז הֲגִיָּה.'}),
     ('צלילה לעומק', 'chapter_tr', 'הדוגמאות בכוונה מתוך המשפטים שלנו.', {}),
-    ('לסיום', 'card_install', 'שמים את האפליקציה במסך הבית של הטלפון שלכם. היא עובדת גם בלי קליטה.', {}),
+    ('לסיום', 'card_install', 'שמים את האפליקציה במסך הבית של הטלפון שלכם,', {}),
+    ('לסיום', 'card_homescreen', 'והיא עובדת גם בלי קליטה.', {}),
     ('לסיום', 'home_help', 'וכל ההסבר מחכה תמיד ב"איך זה עובד".', {'say': 'וכל ההסבר מחכה תמיד באיך זה עובד.'}),
     ('לסיום', 'card_end', 'בהצלחה!', {'say': 'בהצלחה.'}),
 ]
@@ -280,6 +281,10 @@ img { width: 150px; height: 150px; border-radius: 34px; }
 h1 { font-size: 76px; font-weight: 800; color: #3F4E2A; line-height: 1.1; }
 .sub { font-size: 38px; color: #565C4C; line-height: 1.35; }
 .big { font-size: 46px; font-weight: 800; background: #3F4E2A; color: #fff; padding: 26px 34px; border-radius: 26px; line-height: 1.3; }
+.shot { position: relative; width: 620px; border-radius: 28px; overflow: hidden; border: 3px solid #DDD8C8; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 0; }
+.ring { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;
+  border: 6px solid #C2841F; background: rgba(194,132,31,0.18); }
 .path { font-size: 40px; font-weight: 700; background: #FFFDF7; border: 3px solid #DDD8C8; border-radius: 24px; padding: 26px 30px; line-height: 1.5; }
 """
 CARDS = {
@@ -288,7 +293,7 @@ CARDS = {
     'card_a4': '<h1>זה כל מה שצריך ✓</h1><p class="sub">מכאן: פרטים, למי שרוצה</p>',
     'card_screen': '<h1>המסך נכבה?</h1><p class="path">הגדרות הטלפון<br>← תצוגה<br>← זמן כיבוי המסך</p><p class="sub">מאריכים, וידיים חופשיות<br>ממשיך בלי לגעת בכלום</p>',
     'card_install': '<h1>למסך הבית</h1><p class="path">אנדרואיד (Chrome):<br>⋮ ← הוספה למסך הבית</p>'
-                    '<p class="path">אייפון (Safari):<br>שיתוף ⬆ ← הוספה למסך הבית</p><p class="sub">אחרי פתיחה אחת עם קליטה,<br>עובדת גם בלי קליטה</p>',
+                    '<p class="path">אייפון (Safari):<br>שיתוף ⬆ ← הוספה למסך הבית</p>',
     'card_end': '<img src="%sicon-512.png"><h1>בהצלחה!</h1><p class="sub">הכל מוסבר גם באפליקציה,<br>ב"איך זה עובד"</p>' % APP,
 }
 BAND_CSS = BASE_CSS + """
@@ -309,6 +314,13 @@ def render_html(pw):
     def html(css, body):
         return '<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">' + FONT + '<style>' + css + '</style></head><body>' + body + '</body></html>'
 
+    shot = os.path.join(OUT, 'home-screen.png')
+    if os.path.exists(shot):
+        import base64
+        src = 'data:image/png;base64,' + base64.b64encode(open(shot, 'rb').read()).decode()
+        CARDS['card_homescreen'] = ('<h1>מסך הבית</h1><div class="shot"><img src="%s">'
+                                    '<span class="ring" style="left:38.5%%;top:30%%"></span></div>'
+                                    '<p class="sub">אחרי פתיחה אחת עם קליטה,<br>עובדת גם בלי קליטה</p>' % src)
     for name, body in CARDS.items():
         page.set_content(html(CARD_CSS, body), wait_until='networkidle'); page.evaluate("() => document.fonts.ready")
         page.screenshot(path=os.path.join(BUILD, 'cards', name + '.png'))
@@ -325,6 +337,8 @@ def render_html(pw):
 
 # ── 4. Assemble ───────────────────────────────────────
 def picture(name):
+    if name == 'card_homescreen' and not os.path.exists(os.path.join(BUILD, 'cards', name + '.png')):
+        name = 'card_install'   # no video/home-screen.png
     p = os.path.join(BUILD, 'cards' if name.startswith('card_') else 'shots', name + '.png')
     if not os.path.exists(p): sys.exit('missing picture ' + p)
     return p
