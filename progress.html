@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>ערבית מבצעית: התקדמות הצוות</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- The owner's view of how each soldier uses the app (owner, 2026-12-03): time per
+       part, days active, last used, phrases learned, and a daily chart. Reads users/
+       and usage/, which only the owner's Google account (admins/<uid>) may list. Names
+       are typed on this page and kept only in this browser: the cloud and the repo
+       hold codes only. Not linked from the app. -->
+  <style>
+    :root {
+      --bg: #F3F0E6; --surface: #FFFDF7; --ink: #1E2318; --ink-2: #565C4C; --ink-3: #8A8F7E;
+      --line: #DDD8C8; --olive: #3F4E2A; --amber: #C2841F; --danger: #A23B2A;
+      --p-learn: #257de0; --p-hf: #e86f2c; --p-silent: #1a9e8f; --p-list: #8f5bd6; --p-dive: #c43d6b;
+      --font: 'Noto Sans Hebrew', 'Segoe UI', Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    header.top {
+      position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line);
+      padding: 0.7rem 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem;
+    }
+    h1 { margin: 0; font-size: 1.25rem; color: var(--olive); }
+    .grow { flex: 1; }
+    .seg { display: inline-flex; border: 1.5px solid var(--olive); border-radius: 10px; overflow: hidden; }
+    .seg button { border: 0; background: var(--surface); color: var(--olive); padding: 0.35rem 0.8rem; font-weight: 600; }
+    .seg button.on { background: var(--olive); color: #fff; }
+    .chip { border: 1.5px solid var(--line); background: var(--surface); border-radius: 999px; padding: 0.3rem 0.85rem; color: var(--ink-2); }
+    .btn { background: var(--olive); color: #fff; border: 0; border-radius: 10px; padding: 0.4rem 1rem; font-weight: 600; }
+    .who { font-size: 0.85rem; color: var(--ink-2); }
+    .who.bad { color: var(--danger); font-weight: 600; }
+    .hidden { display: none !important; }
+    main { padding: 0.8rem 1rem 4rem; max-width: 72rem; margin: 0 auto; }
+    .summary { color: var(--ink-2); margin: 0.2rem 0 0.6rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.88rem; color: var(--ink-2); margin-bottom: 0.8rem; }
+    .legend i { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 3px; margin-left: 0.35rem; vertical-align: -0.1rem; }
+    .msg { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.2rem; line-height: 1.6; }
+    /* One soldier per row; on a phone the columns wrap into a card. */
+    .row {
+      display: grid; grid-template-columns: minmax(7rem, 1.1fr) 6.5rem 5rem 5.5rem minmax(9rem, 2fr) minmax(8rem, 1.4fr);
+      gap: 0.3rem 1rem; align-items: center; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 12px; padding: 0.65rem 0.9rem; margin-bottom: 0.45rem; cursor: pointer;
+    }
+    .row.head { background: none; border: 0; padding-top: 0; padding-bottom: 0; cursor: default; font-size: 0.8rem; color: var(--ink-3); }
+    .row.idle { opacity: 0.6; }
+    .row.open { border-color: var(--olive); box-shadow: 0 0 0 1px var(--olive); }
+    .name { font-weight: 700; }
+    .name small { font-weight: 400; color: var(--ink-3); margin-right: 0.35rem; }
+    .num { font-variant-numeric: tabular-nums; }
+    [dir=ltr] { unicode-bidi: isolate; display: inline-block; }
+    .sub { font-size: 0.82rem; color: var(--ink-2); line-height: 1.4; }
+    .bar { display: flex; gap: 2px; height: 0.9rem; align-items: stretch; }
+    .bar span { border-radius: 4px; min-width: 3px; }
+    .learned .track { height: 0.45rem; background: var(--line); border-radius: 4px; overflow: hidden; margin-top: 0.2rem; }
+    .learned .track b { display: block; height: 100%; background: var(--olive); border-radius: 4px; }
+    .lbl { display: none; color: var(--ink-3); font-size: 0.78rem; margin-left: 0.3rem; }
+    .detail { grid-column: 1 / -1; border-top: 1px solid var(--line); margin-top: 0.5rem; padding-top: 0.7rem; cursor: default; }
+    .detail h3 { margin: 0 0 0.4rem; font-size: 0.95rem; color: var(--olive); }
+    .days { display: flex; align-items: flex-end; gap: 2px; height: 8rem; direction: ltr; border-bottom: 1px solid var(--line); }
+    .day { flex: 1; display: flex; flex-direction: column-reverse; gap: 2px; height: 100%; justify-content: flex-start; }
+    .day span { border-radius: 4px 4px 0 0; }
+    .day span + span { border-radius: 4px 4px 0 0; }
+    .ticks { display: flex; direction: ltr; font-size: 0.72rem; color: var(--ink-3); margin-top: 0.2rem; }
+    .ticks span { flex: 1; text-align: center; }
+    .totals { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin-top: 0.7rem; font-size: 0.9rem; }
+    .totals i { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 3px; margin-left: 0.3rem; }
+    .tasks { margin-top: 0.5rem; font-size: 0.9rem; color: var(--ink-2); }
+    #tip {
+      position: fixed; z-index: 20; pointer-events: none; background: var(--ink); color: #fff; font-size: 0.82rem;
+      padding: 0.3rem 0.55rem; border-radius: 6px; white-space: nowrap;
+    }
+    dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); max-width: 32rem; width: 92vw; }
+    dialog textarea { width: 100%; height: 16rem; border: 1.5px solid var(--line); border-radius: 10px; padding: 0.6rem; direction: rtl; }
+    dialog p { color: var(--ink-2); line-height: 1.5; margin-top: 0; }
+    .dlg-btns { display: flex; gap: 0.6rem; justify-content: flex-start; margin-top: 0.6rem; }
+    @media (max-width: 760px) {
+      .row { grid-template-columns: 1fr 1fr; }
+      .row.head { display: none; }
+      .row .name { grid-column: 1 / -1; }
+      .row .partcol, .row .learned { grid-column: 1 / -1; }
+      .lbl { display: inline; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <h1>התקדמות הצוות</h1>
+    <span class="seg" role="group" aria-label="תקופה">
+      <button data-days="7">7 ימים</button>
+      <button data-days="30">30 יום</button>
+      <button data-days="0">הכל</button>
+    </span>
+    <span class="grow"></span>
+    <button class="chip" id="names-btn">שמות</button>
+    <span class="who" id="who"></span>
+    <button class="btn hidden" id="google">כניסה עם Google</button>
+  </header>
+  <main>
+    <p class="summary" id="summary"></p>
+    <div class="legend" id="legend"></div>
+    <div id="list"></div>
+  </main>
+  <div id="tip" class="hidden"></div>
+  <dialog id="names-dlg">
+    <p><b>שמות</b>: שורה לכל חייל, שם וקוד (למשל <span dir="ltr">אבי 1917</span>). נשמר רק בדפדפן הזה, לא בענן.</p>
+    <textarea id="names-text" spellcheck="false"></textarea>
+    <div class="dlg-btns">
+      <button class="btn" id="names-save">שמירה</button>
+      <button class="chip" id="names-cancel">ביטול</button>
+    </div>
+  </dialog>
+  <script src="firebase-config.js?v=3"></script>
+  <script src="data.js?v=30"></script>
+  <script src="progress.js?v=2"></script>
+</body>
+</html>

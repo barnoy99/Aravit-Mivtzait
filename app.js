@@ -171,9 +171,88 @@
         }
         localFresh = false;
         setCloudMark();
+        usageFlush();
       })
       .catch(function () { /* offline or blocked: keep working locally */ });
   }
+
+  // ── Usage, for the owner's progress page (progress.html; owner, 2026-12-03) ──
+  // Active seconds per part per day, counted while a part's screen is open and in
+  // use (a tap in the last 2 minutes, the page on screen) or while hands-free plays.
+  // Kept on the phone in USAGE_KEY ({ code: { day: { part: sec }, last } }) until
+  // added to usage/<code>/<day>/<part> with increment(), so offline time counts too.
+  // The owner's account is not counted.
+  var USAGE_KEY = 'arabic_usage_pending';
+  var lastTap = Date.now(), lastTick = Date.now(), usageBusy = false;
+  function usagePart(screen) {
+    if (screen === 'learn' || screen === 'hf' || screen === 'silent' || screen === 'dive' || screen === 'sounds') {
+      return screen === 'sounds' ? 'dive' : screen;   // הגייה and the chapters: one part, as on home
+    }
+    return screen === 'list' || screen === 'bin' ? 'list' : null;
+  }
+  function dayKey(t) {
+    var d = new Date(t);
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function usageRead() { try { return JSON.parse(localStorage.getItem(USAGE_KEY)) || {}; } catch (e) { return {}; } }
+  function usageTick() {
+    var now = Date.now(), gap = now - lastTick;
+    lastTick = now;
+    if (!user || user.master || !/^\d{4}$/.test(user.key)) return;
+    var playing = current === 'hf' && hfRunning;
+    if (!playing && (document.hidden || now - lastTap > 120000)) return;
+    var p = usageRead(), k = user.key;
+    p[k] = p[k] || {};
+    p[k].last = now;
+    var part = usagePart(current), sec = Math.round(Math.min(gap, playing ? 90000 : 15000) / 1000);
+    if (part && sec > 0) {
+      var d = dayKey(now);
+      p[k][d] = p[k][d] || {};
+      p[k][d][part] = (p[k][d][part] || 0) + sec;
+    }
+    try { localStorage.setItem(USAGE_KEY, JSON.stringify(p)); } catch (e) {}
+  }
+  function usageFlush() {
+    if (usageBusy || !db || LOCAL_ONLY || !window.firebase) return;
+    var sent = usageRead(), up = {}, inc = firebase.database.ServerValue.increment;
+    Object.keys(sent).forEach(function (code) {
+      if (!/^\d{4}$/.test(code)) return;
+      Object.keys(sent[code]).forEach(function (d) {
+        if (d === 'last') { up['usage/' + code + '/last'] = sent[code].last; return; }
+        Object.keys(sent[code][d]).forEach(function (part) { up['usage/' + code + '/' + d + '/' + part] = inc(sent[code][d][part]); });
+      });
+    });
+    if (!Object.keys(up).length) return;
+    usageBusy = true;
+    db.ref().update(up).then(function () {
+      // Take off what was sent; seconds counted meanwhile stay for next time.
+      var p = usageRead();
+      Object.keys(sent).forEach(function (code) {
+        if (!p[code]) return;
+        Object.keys(sent[code]).forEach(function (d) {
+          if (d === 'last') { if (p[code].last === sent[code].last) delete p[code].last; return; }
+          if (!p[code][d]) return;
+          Object.keys(sent[code][d]).forEach(function (part) {
+            p[code][d][part] = (p[code][d][part] || 0) - sent[code][d][part];
+            if (p[code][d][part] <= 0) delete p[code][d][part];
+          });
+          if (!Object.keys(p[code][d]).length) delete p[code][d];
+        });
+        if (!Object.keys(p[code]).length) delete p[code];
+      });
+      try { localStorage.setItem(USAGE_KEY, JSON.stringify(p)); } catch (e) {}
+    }).catch(function () { /* offline or rules not updated yet: keep it for next time */ })
+      .then(function () { usageBusy = false; });
+  }
+  ['pointerdown', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, function () { lastTap = Date.now(); }, true);
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { usageTick(); usageFlush(); }
+    else { lastTick = Date.now(); lastTap = Date.now(); }
+  });
+  setInterval(usageTick, 5000);
+  setInterval(usageFlush, 60000);
 
   // ── Phrase helpers ────────────────────────────────────
   function pk(id) { return 'p' + id; }

@@ -111,6 +111,15 @@ Read before changing anything:
   syncs `users/<number>`, last write wins on `updatedAt`, except that a phone with
   no progress for that number always takes the cloud copy. Rules:
   `database.rules.json`, pasted into the Firebase console.
+- **`progress.html` + `progress.js`** (owner, 2026-12-03): how each soldier uses the
+  app, on phone or desktop, not linked from the app. The app counts active seconds per
+  part (`learn`, `hf`, `silent`, `list`, `dive` = chapters and הגייה) while a part is
+  on screen and tapped in the last 2 minutes, or while hands-free plays; kept in
+  localStorage `arabic_usage_pending` and added to `usage/<code>/<day>/<part>` with
+  `increment()`, plus `usage/<code>/last`. 3141 is not counted. Listing `users` and
+  `usage` needs the owner's Google sign-in (admins/<uid>). Names are typed on the page
+  and kept only in that browser (`arabic_progress_names`). `?demo` shows made-up data.
+  The soldiers are not told (owner's choice).
 - **`review.html` + `review.js`**: the owner's review of every recording on a computer
   (not linked from the app), in two views: the phrases, and every הגייה / צלילה לעומק
   tile chapter by chapter (a key shared by chapters is listed once). Hebrew,

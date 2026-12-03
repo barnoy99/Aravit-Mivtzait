@@ -20,6 +20,10 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
   dedicated Firebase project**, separate from the French apps, at
   `users/<number>`. Rules: `database.rules.json` (only 4-digit paths, no listing).
 - Up to about 20 users. Android (Chrome) first, iPhone later.
+- **Progress page** (`progress.html`, owner 2026-12-03): per soldier, time per part
+  (this week / 30 days / all), days active, last used, phrases learned (and per task),
+  and a daily chart of the last 28 days. Names only in the owner's browser. The app
+  doesn't tell the soldiers (owner's choice).
 - **Codes are 4 digits** (owner, 2026-12-03), from an easy pool (7272, 4554, 1967);
   9999 (the owner's old test code) is retired.
 - **The owner's account (code 3141**, owner 2026-12-03; was the letters code IBN,
