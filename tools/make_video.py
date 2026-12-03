@@ -178,7 +178,9 @@ def capture_screens(pw):
         page.evaluate("""(p) => { const k = 'arabic_state_' + p.code; const s = JSON.parse(localStorage.getItem(k) || '{}');
           Object.assign(s, p.patch); localStorage.setItem(k, JSON.stringify(s)); }""", {'code': CODE, 'patch': patch})
 
-    def reload(): page.reload(); page.wait_for_timeout(700)
+    def reload():   # the browser restores the old scroll position on reload: start every screen at its top
+        page.reload(); page.wait_for_timeout(700)
+        page.evaluate("() => { window.scrollTo(0, 0); document.querySelectorAll('.screen').forEach(e => e.scrollTop = 0); }")
 
     def shot(name, tap=None):
         page.evaluate("() => document.querySelectorAll('.vid-tap').forEach(e => e.remove())")
