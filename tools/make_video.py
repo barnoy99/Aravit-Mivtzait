@@ -37,25 +37,30 @@ FFMPEG, FFPROBE = find_ffmpeg('ffmpeg'), find_ffmpeg('ffprobe')
 
 A = 'כל מה שצריך לדעת'
 HF = 'יָדַיִם חוֹפְשִׁיּוֹת'   # read as hofshiyot, not hofshiyut
+FENCE = 'סיור מול הגדר'      # the task shown as the example (owner, 2026-12-03)
 # (section label, picture, subtitle, options). options: say (what Hila reads),
-# clip (an app recording instead of narration), pause (seconds of silence).
+# clip (a file the app plays), phrase (a phrase's Arabic: the owner's recording
+# when there is one, as the app plays it), pause (seconds of silence).
+# Each example phrase appears once, so the video shows many (owner, 2026-12-03).
 STEPS = [
     (A, 'card_open', 'ערבית מבצעית: המשפטים שצריך בשטח,', {}),
     (A, 'card_open', 'בערבית המדוברת של האזור. בלי לקרוא אות אחת בערבית.', {}),
-    (A, 'card_open', 'הדקה הראשונה היא כל מה שצריך.', {}),
+    (A, 'card_open', 'הדקה הראשונה של הסרטון הזה היא כל מה שצריך בשביל להתחיל.', {}),
+    (A, 'signin', 'נכנסים עם הקוד האישי שקיבלתם.', {}),
+    (A, 'home_learn', 'באפליקציה יש כמה חלקים. הראשון: למידה.', {}),
     (A, 'learn_1', 'פשוט לומדים לפי סדר החשיבות:', {}),
     (A, 'learn_1', 'מהקצרים והשימושיים ביותר, כמו "ידיים למעלה",', {}),
-    (A, 'learn_1_play', 'אִרְפַע אִידֵיכּ', {'clip': 'audio/1.mp3'}),
+    (A, 'learn_1_play', 'אִרְפַע אִידֵיכּ', {'phrase': 1}),
     (A, 'learn_2', 'ו"אל תזוז",', {}),
     (A, 'learn_206', 'ועד המורכבים יותר, כמו "אסור להיות בתחום של 200 מטר מהגדר",', {'say': 'ועד המורכבים יותר, כמו אסור להיות בתחום של מאתיים מטר מהגדר,'}),
     (A, 'learn_55', 'או "תביא איתך את כל התרופות שאתה צריך".', {}),
-    (A, 'home_learn', 'בלמידה שומעים את המשפט וחוזרים בקול.', {}),
-    (A, 'learn_know', 'כשיודעים אותו לגמרי בעל פה, מסמנים "למדתי".', {}),
+    (A, 'learn_3_play', 'בלמידה שומעים את המשפט וחוזרים בקול.', {}),
+    (A, 'learn_3_know', 'כשיודעים אותו לגמרי בעל פה, מסמנים "למדתי".', {}),
     (A, 'home_hf', 'ואז, הדרך הטובה ביותר ללמוד, בלי ספק: ידיים חופשיות, עם אוזניה באוזן.', {'say': 'ואז, הדרך הטובה ביותר ללמוד, בלי ספק: %s, עם אוזניה באוזן.' % HF}),
     (A, 'hf_he', 'שומעים בעברית, מנסים לשלוף את המשפט בערבית, ומקבלים את התשובה.', {}),
     (A, 'hf_he', 'אל תזוז!', {'clip': 'audio/he/2.mp3'}),
-    (A, 'hf_try', '…', {'pause': 1.6}),
-    (A, 'hf_ar', 'מָא תִתְחַרַכִּשׁ', {'clip': 'audio/2.mp3'}),
+    (A, 'hf_try', '…', {'pause': 1.4}),
+    (A, 'hf_ar', 'מָא תִתְחַרַכִּשׁ', {'phrase': 2}),
     (A, 'card_a4', 'זה כל מה שצריך כדי להתחיל. מכאן, פרטים למי שרוצה.', {}),
 
     ('הכנה למשימה', 'home_task', 'לקראת משימה מתאמנים עליה: בוחרים אותה במסך הראשי של האפליקציה, חסם בדרך, יזומות או סיור מול הגדר.', {'say': 'לקראת משימה מתאמנים עליה: בוחרים אותה במסך הראשי של האפליקציה, חֲסַם בַּדֶּרֶךְ, יזומות או סיור מול הגדר.'}),
@@ -63,9 +68,9 @@ STEPS = [
     ('הכרטיס', 'learn_word', 'נגיעה במילה מראה את המילה המקבילה.', {}),
     ('הכרטיס', 'learn_bd', 'ולמה יש נורה? כי שינון כמו תוכי נשכח מהר, ומה שמבינים נשאר.', {}),
     ('הכרטיס', 'learn_bd', 'הנורה מפרקת כל מילה לחלקיה, כדי לראות ממה המשפט בנוי ואיך השפה עובדת.', {}),
-    ('הכרטיס', 'help_q', 'ושני כללי קריאה: ק נשמעת כמו א,', {'say': 'ושני כללי קריאה: האות קוף נשמעת כמו אָלֶף,'}),
+    ('הכרטיס', 'help_q', 'ושני כללי קריאה שכדאי להכיר מראש: ק נשמעת כמו א,', {'say': 'ושני כללי קריאה שכדאי להכיר מראש: האות קוף נשמעת כמו אָלֶף,'}),
     ('הכרטיס', 'help_bold', 'ואות מודגשת מחזיקים יותר זמן.', {}),
-    ('למדתי ופח', 'learn_know', 'משפט שלמדתם יוצא מהלמידה, ונשאר לחזרה.', {}),
+    ('למדתי ופח', 'learn_56_know', 'משפט שלמדתם יוצא מהלמידה, ונשאר לחזרה.', {}),
     ('למדתי ופח', 'learn_bin', 'משפט שלא רלוונטי לכם? הפח מעביר אותו לסל המחזור,', {'say': 'משפט שלא רלוונטי לכם? הפח מעביר אותו לסל המִחְזוּר,'}),
     ('למדתי ופח', 'list_bin', 'ומ"כל המשפטים" אפשר להחזיר אותו.', {'say': 'ומכל המשפטים אפשר להחזיר אותו.'}),
     ('ידיים חופשיות', 'home_hf', 'ידיים חופשיות מתאים לנסיעה, להליכה, או לכל סיטואציה שבה אפשר להיות עם אוזניה באוזן.', {'say': '%s מתאים לנסיעה, להליכה, או לכל סיטואציה שבה אפשר להיות עם אוזניה באוזן.' % HF}),
@@ -75,17 +80,16 @@ STEPS = [
     ('בשקט', 'silent_hidden', 'רואים עברית, אומרים בראש, נוגעים כדי לגלות.', {}),
     ('בשקט', 'silent_know', 'ידעתם לחלוטין, בלי ספק? מסמנים "ידעתי".', {}),
     ('בשטח', 'home_list', 'ובשטח עצמו, "כל המשפטים" הם שליפה מהירה:', {'say': 'ובשטח עצמו, כל המשפטים הם שליפה מהירה:'}),
-    ('בשטח', 'list_task_play', 'בוחרים חסם בדרך, וכל משפט מחכה בשלב שלו, עם השמעה.', {'say': 'בוחרים חֲסַם בַּדֶּרֶךְ, וכל משפט מחכה בשלב שלו, עם השמעה.'}),
+    ('בשטח', 'list_task_play', 'בוחרים סיור מול הגדר, וכל משפט מחכה בשלב שלו, עם השמעה.', {}),
     ('צלילה לעומק', 'home_dive', 'מי שרוצה להרחיב את ההבנה של השפה: צלילה לעומק.', {}),
     ('צלילה לעומק', 'dive_list', 'הכי חשוב שם, ולפי הסדר: "איך קוראים את התעתיק", ואז "הגייה".', {'say': 'הכי חשוב שם, ולפי הסדר: איך קוראים את התעתיק, ואז הֲגִיָּה.'}),
     ('צלילה לעומק', 'chapter_tr', 'הדוגמאות בכוונה מתוך המשפטים שלנו.', {}),
-    ('מאיפה מתחילים', 'signin', 'ומאיפה מתחילים? נכנסים עם הקוד האישי שקיבלתם,', {}),
-    ('מאיפה מתחילים', 'help_home', 'ושמים את האפליקציה במסך הבית של הטלפון שלכם. היא עובדת גם בלי קליטה.', {}),
-    ('מאיפה מתחילים', 'home_help', 'וכל ההסבר מחכה תמיד ב"איך זה עובד".', {'say': 'וכל ההסבר מחכה תמיד באיך זה עובד.'}),
-    ('מאיפה מתחילים', 'card_end', 'בהצלחה!', {'say': 'בהצלחה.'}),
+    ('לסיום', 'help_home', 'שמים את האפליקציה במסך הבית של הטלפון שלכם. היא עובדת גם בלי קליטה.', {}),
+    ('לסיום', 'home_help', 'וכל ההסבר מחכה תמיד ב"איך זה עובד".', {'say': 'וכל ההסבר מחכה תמיד באיך זה עובד.'}),
+    ('לסיום', 'card_end', 'בהצלחה!', {'say': 'בהצלחה.'}),
 ]
 
-RATE = '+10%'   # Hila a little brisker than the app's prompts
+RATE = '+15%'   # Hila brisker than the app's prompts, so part A fits the first minute
 FONT = '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;600;700;800&family=Noto+Serif+Hebrew:wght@600&display=swap" rel="stylesheet">'
 BASE_CSS = """* { box-sizing: border-box; margin: 0; } html, body { width: 100%; height: 100%; }
 body { font-family: 'Noto Sans Hebrew', 'Segoe UI', sans-serif; direction: rtl; }"""
@@ -109,7 +113,7 @@ def tts_path(text):
 async def record_all():
     os.makedirs(os.path.join(BUILD, 'tts'), exist_ok=True)
     for _, _, sub, opt in STEPS:
-        if 'clip' in opt or 'pause' in opt: continue
+        if 'clip' in opt or 'pause' in opt or 'phrase' in opt: continue
         text = opt.get('say', sub)
         p = tts_path(text)
         if not os.path.exists(p):
@@ -121,6 +125,31 @@ async def record_all():
                     if attempt == 4: raise
                     await asyncio.sleep(3 * (attempt + 1))
             print('tts', text)
+
+
+# A phrase's Arabic as the app plays it: the owner's recording (Firebase rec/p/p<id>,
+# readable by anyone) when there is one, else audio/<id>.mp3.
+DB = 'https://grey-3141-default-rtdb.europe-west1.firebasedatabase.app/'
+
+
+def phrase_audio(pid):
+    import base64, urllib.request
+    rec = json.load(urllib.request.urlopen(DB + 'rec/p/p%d.json' % pid, timeout=30))
+    if not rec or not rec.get('wav'):
+        return os.path.join(ROOT, 'audio', '%d.mp3' % pid)
+    p = os.path.join(BUILD, 'rec', 'p%d-%s.wav' % (pid, rec.get('t')))
+    if not os.path.exists(p):
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        b64 = rec['wav'].split(',', 1)[-1]   # plain base64 or a data: URL
+        open(p, 'wb').write(base64.b64decode(b64))
+        print('owner recording', pid)
+    return p
+
+
+def step_audio(sub, opt):
+    if 'phrase' in opt: return phrase_audio(opt['phrase'])
+    if 'clip' in opt: return os.path.join(ROOT, opt['clip'])
+    return tts_path(opt.get('say', sub))
 
 
 # ── 2. Screens ────────────────────────────────────────
@@ -167,25 +196,27 @@ def capture_screens(pw):
     reload()
     page.evaluate("() => document.fonts.ready")
 
-    # Main screen: the first task (חסם בדרך), then each mode's row, where it sits
-    shot('home_task', '#home-tasks .theme-chip')
+    fence = 'task:fence'
+    # Main screen: the fence-patrol task, then each mode's row, where it sits
+    shot('home_task', '#home-tasks [data-theme="%s"]' % fence)
     for go_to in ['learn', 'hf', 'silent', 'list', 'dive', 'help']:
         shot('home_' + go_to, '.home-rows [data-go="%s"]' % go_to)
     page.evaluate("() => window.scrollTo(0, 0)")
-    # Learn, by importance
-    state({'theme': '', 'lastScreen': 'learn', 'learnPosBy': {}}); reload()
-    shot('learn_1')
-    shot('learn_1_play', '#learn-play')
-    shot('learn_know', '#learn-know')
-    go('#learn-he .w[data-i="0"]')
-    shot('learn_word', '#learn-he .w[data-i="0"]')
-    go('#learn-he .w[data-i="0"]')   # off again
+    # Learn, by importance: a different phrase for each point
+    def learn_at(pid, theme=''):
+        state({'theme': theme, 'lastScreen': 'learn', 'learnPosBy': {theme or '*': pid} if pid else {}}); reload()
+    learn_at(0); shot('learn_1'); shot('learn_1_play', '#learn-play')
+    learn_at(2); shot('learn_2')
+    learn_at(206); shot('learn_206')
+    learn_at(55); shot('learn_55')
+    learn_at(3); shot('learn_3_play', '#learn-play'); shot('learn_3_know', '#learn-know')
+    learn_at(56); shot('learn_56_know', '#learn-know')
+    # The card: "מה יש לך ביד?" – tapping ביד lights up בְּאִידַכּ; its 💡
+    learn_at(107)
+    go('#learn-he .w[data-i="3"]'); shot('learn_word', '#learn-he .w[data-i="3"]'); go('#learn-he .w[data-i="3"]')
     go('#learn-bd'); shot('learn_bd', '#learn-bd'); go('#learn-bd')
-    state({'learnPosBy': {'*': 2}}); reload(); shot('learn_2')
-    state({'learnPosBy': {'*': 206}}); reload(); shot('learn_206')
-    state({'learnPosBy': {'*': 55}}); reload(); shot('learn_55')
     # A task in Learn
-    state({'theme': 'task:' + page.evaluate("() => TASKS[0].key"), 'learnPosBy': {}}); reload(); shot('learn_task')
+    learn_at(0, fence); shot('learn_task')
     state({'theme': '', 'learnPosBy': {}}); reload()
     # Hands-free on "אל תזוז!" (shown as it looks while playing, without playing)
     state({'lastScreen': 'hf', 'hfPos': {'new': 2}}); reload()
@@ -197,13 +228,12 @@ def capture_screens(pw):
     hf('עכשיו להגיד בערבית…', False); shot('hf_try')
     hf('בערבית (1/3)', True); shot('hf_ar')
     # Silent
-    state({'lastScreen': 'silent', 'slPos': {}}); reload()
+    state({'lastScreen': 'silent', 'slPos': {'new': 4}}); reload()   # תעצור את הרכב
     shot('silent_hidden', '#sl-body .card')
     go('#sl-advance'); shot('silent_know', '#sl-know')
-    # The list as a cheat sheet: the first task, stage by stage
+    # The list as a cheat sheet: the fence patrol, stage by stage
     state({'lastScreen': 'list', 'theme': ''}); reload()
-    go('#list-themes .chip-task')
-    shot('list_task', '#list-themes .chip-task')
+    go('#list-themes [data-theme-pick="%s"]' % fence)
     shot('list_task_play', '#list .item [data-act="play"]')
     # Dive In
     state({'lastScreen': 'dive', 'theme': ''}); reload()
@@ -221,9 +251,9 @@ def capture_screens(pw):
     help_at('ק נשמעת', 'help_q'); help_at('אות מודגשת', 'help_bold'); help_at('למסך הבית', 'help_home')
     # Recycle bin (last: it changes the progress)
     page.evaluate("() => window.scrollTo(0, 0)")
-    state({'lastScreen': 'learn', 'theme': '', 'learnPosBy': {}}); reload()
+    learn_at(202)   # "תעמוד במקום, אל תתקרב."
     go('#learn-bin'); shot('learn_bin', '#toast-undo')
-    state({'lastScreen': 'list', 'theme': 'task:' + page.evaluate("() => TASKS[0].key")}); reload()
+    state({'lastScreen': 'list', 'theme': fence}); reload()
     page.evaluate("() => document.getElementById('list-bin').scrollIntoView({ block: 'end' })"); page.wait_for_timeout(200)
     shot('list_bin', '#list-bin')
     # Sign-in with the test code typed
@@ -245,7 +275,7 @@ h1 { font-size: 76px; font-weight: 800; color: #3F4E2A; line-height: 1.1; }
 """
 CARDS = {
     'card_open': '<img src="%sicon-512.png"><h1>ערבית מבצעית</h1><p class="sub">המשפטים שצריך בשטח,<br>בערבית המדוברת של האזור</p>'
-                 '<p class="big">הדקה הראשונה<br>= כל מה שצריך</p>' % APP,
+                 '<p class="big">הדקה הראשונה<br>= כל מה שצריך להתחלה</p>' % APP,
     'card_a4': '<h1>זה כל מה שצריך ✓</h1><p class="sub">מכאן: פרטים, למי שרוצה</p>',
     'card_screen': '<h1>המסך נכבה?</h1><p class="path">הגדרות הטלפון<br>← תצוגה<br>← זמן כיבוי המסך</p><p class="sub">מאריכים, וידיים חופשיות<br>ממשיך בלי לגעת בכלום</p>',
     'card_end': '<img src="%sicon-512.png"><h1>בהצלחה!</h1><p class="sub">הכל מוסבר גם באפליקציה,<br>ב"איך זה עובד"</p>' % APP,
@@ -273,7 +303,7 @@ def render_html(pw):
         page.screenshot(path=os.path.join(BUILD, 'cards', name + '.png'))
     page.set_viewport_size({'width': 720, 'height': 200})
     for i, (sec, _, sub, opt) in enumerate(STEPS):
-        is_tr = 'clip' in opt and opt['clip'].startswith('audio/') and not opt['clip'].startswith('audio/he/')
+        is_tr = 'phrase' in opt
         cls = 'line tr' if is_tr else 'line'
         body = '<div class="sec"></div><div class="%s"></div>' % cls
         page.set_content(html(BAND_CSS, body), wait_until='networkidle')
@@ -298,8 +328,8 @@ def assemble():
         if 'pause' in opt:
             audio, d = ['-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono'], opt['pause']
         else:
-            src = os.path.join(ROOT, opt['clip']) if 'clip' in opt else tts_path(opt.get('say', sub))
-            audio, d = ['-i', src], duration(src) + (0.4 if 'clip' in opt else 0.2)
+            src = step_audio(sub, opt)
+            audio, d = ['-i', src], duration(src) + (0.3 if ('clip' in opt or 'phrase' in opt) else 0.15)
         if i + 1 < len(STEPS) and STEPS[i + 1][0] != sec: d += 0.5   # a breath between topics
         run([FFMPEG, '-y', '-loop', '1', '-framerate', '30', '-i', top, '-loop', '1', '-framerate', '30', '-i', band] + audio +
             ['-filter_complex', '[0:v]scale=-2:1080,pad=720:1080:(ow-iw)/2:0:color=0xF3F0E6[t];[t][1:v]vstack=inputs=2,format=yuv420p[v];[2:a]aresample=44100,apad[a]',
