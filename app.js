@@ -11,10 +11,14 @@
   var AR_RATE = 0.8;                       // Arabic voice a little slow, for learners
   var HE_RATE = 1.0;
   var LOCAL_ONLY = /[?&]local\b/.test(location.search);  // ?local = never touch the cloud
-  // The owner's account: shows 🎙 buttons that replace a recording for everyone.
-  // The code is public (so is this repo); saving for everyone also needs the
-  // owner's Google sign-in, checked by database.rules.json (admins/<uid>).
-  var MASTER_CODE = 'IBN';
+  // The owner's account (3141, owner 2026-12-03): shows 🎙 buttons that replace a
+  // recording for everyone. The code is public (so is this repo); saving for everyone
+  // also needs the owner's Google sign-in, checked by database.rules.json (admins/<uid>).
+  var MASTER_CODE = '3141';
+  // Retired codes: refused at sign-in; a phone still signed in with one moves to the
+  // new code. 9999 was the owner's test code (its progress moves too), IBN the old
+  // letters code of the owner's account.
+  var RETIRED = { '9999': '3141', 'IBN': '3141' };
   function makeUser(code) { return { code: code, key: code, master: code === MASTER_CODE }; }
 
   var $ = function (id) { return document.getElementById(id); };
@@ -144,7 +148,6 @@
   function initCloud() {
     setCloudMark();
     if (LOCAL_ONLY || !window.FIREBASE_CONFIG) return;
-    if (user.master) return;   // the IBN account keeps its progress on the phone (rules: 4-digit paths only)
     var key = user.key;
     fbLoad()
       .then(function (d) {
@@ -411,7 +414,7 @@
   }
 
   // ── Shared recordings: the owner's own voice ──────────
-  // The IBN account can record any phrase or Dive In / הגייה tile, and the
+  // The owner's account can record any phrase or Dive In / הגייה tile, and the
   // recording replaces the voice for everyone. In Firebase: rec/<path> =
   // { wav: base64, t } and a small index recIdx/<path> = t that every phone
   // watches. path = 'p/p<id>' for a phrase, '<chapter dir>/k-<k>' for a tile
@@ -476,7 +479,7 @@
     }).catch(function () {});
   }
   var b64Blob = RecCore.b64Blob, blobB64 = RecCore.blobB64;   // rec.js
-  // The IBN account sees which cards and tiles already have the owner's voice.
+  // The owner's account sees which cards and tiles already have the owner's voice.
   function recChanged() {
     if (!user || !user.master) return;
     if (current === 'learn') markLearnRec();
@@ -484,7 +487,7 @@
     if (current === 'sounds' && sndRecMode) markTilesRec();
   }
 
-  // ── Recorder (IBN account only) ───────────────────────
+  // ── Recorder (the owner's account only) ───────────────────────
   var REC_MAX = RecCore.MAX;   // seconds
   var take = null;         // the last recording (a WAV blob), not saved yet
   var takeUrl = null;
@@ -764,8 +767,8 @@
   function signIn() {
     var code = $('in-code').value.trim();
     var err = $('signin-error');
-    if (code.toUpperCase() === MASTER_CODE) code = MASTER_CODE;
-    else if (!/^\d{4}$/.test(code)) { err.textContent = 'הקוד האישי הוא 4 ספרות.'; err.classList.remove('hidden'); return; }
+    if (RETIRED[code.toUpperCase()]) { err.textContent = 'הקוד הזה כבר לא בשימוש.'; err.classList.remove('hidden'); return; }
+    if (!/^\d{4}$/.test(code)) { err.textContent = 'הקוד האישי הוא 4 ספרות.'; err.classList.remove('hidden'); return; }
     err.classList.add('hidden');
     user = makeUser(code);
     try { localStorage.setItem(USER_KEY, JSON.stringify({ code: code })); } catch (e) {}
@@ -786,18 +789,6 @@
       if (['learn', 'hf', 'silent', 'list', 'bin', 'dive', 'sounds'].indexOf(resume) >= 0) go(resume);
     }
   }
-  // The code box opens the number pad, which has no letters: tapping the title 3
-  // times switches it to the letter keyboard, for the IBN code.
-  var brandTaps = [];
-  $('signin-brand').addEventListener('click', function () {
-    var now = Date.now();
-    brandTaps = brandTaps.filter(function (t) { return now - t < 1500; }).concat(now);
-    if (brandTaps.length < 3) return;
-    brandTaps = [];
-    var inp = $('in-code');
-    inp.setAttribute('inputmode', 'text'); inp.removeAttribute('pattern');
-    inp.blur(); inp.focus();
-  });
   $('btn-signin').addEventListener('click', signIn);
   $('in-code').addEventListener('keydown', function (e) { if (e.key === 'Enter') signIn(); });
   $('btn-switch-user').addEventListener('click', function () {
@@ -945,7 +936,7 @@
     btn.classList.add('playing');
     speakArabic(p, function () { btn.classList.remove('playing'); });
   });
-  // 🎙 (IBN account): record this phrase in the owner's voice, for everyone.
+  // 🎙 (the owner's account): record this phrase in the owner's voice, for everyone.
   // Filled in when the card already plays the owner's recording.
   function markLearnRec() {
     var b = $('learn-rec'), p = learnList[learnIdx];
@@ -1328,7 +1319,7 @@
     $('list-bin').classList.toggle('hidden', !binned);
     markListRec();
   }
-  // 🎙 in the list (IBN account): filled in where the owner's recording plays.
+  // 🎙 in the list (the owner's account): filled in where the owner's recording plays.
   function markListRec() {
     var bs = $('list').querySelectorAll('[data-act="rec"]');
     for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', !!recUrl('p/p' + bs[i].closest('.item')._id));
@@ -1420,7 +1411,7 @@
     renderSounds();
   };
   LEAVE.sounds = function () { sndStop(); };
-  // 🎙 mode (IBN account): tapping a tile opens the recorder instead of playing it.
+  // 🎙 mode (the owner's account): tapping a tile opens the recorder instead of playing it.
   // Tiles that already play the owner's recording are marked.
   var sndRecMode = false;
   function setRecMode(on) {
@@ -1672,7 +1663,18 @@
 
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(USER_KEY)); } catch (e) {}
-  if (saved && (/^\d{4}$/.test(saved.code) || saved.code === MASTER_CODE)) {
+  // A phone still signed in with a retired code moves to its new one. 9999's progress
+  // comes along (kept if the new code already has progress on this phone).
+  if (saved && RETIRED[saved.code]) {
+    var to = RETIRED[saved.code];
+    try {
+      var old = localStorage.getItem(STATE_PREFIX + saved.code);
+      if (saved.code !== 'IBN' && old && !localStorage.getItem(STATE_PREFIX + to)) localStorage.setItem(STATE_PREFIX + to, old);
+      saved = { code: to };
+      localStorage.setItem(USER_KEY, JSON.stringify(saved));
+    } catch (e) {}
+  }
+  if (saved && /^\d{4}$/.test(saved.code)) {
     user = makeUser(saved.code);
     startSession();
   } else {

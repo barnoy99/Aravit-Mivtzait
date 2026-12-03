@@ -117,9 +117,10 @@ Read before changing anything:
   transliteration, Arabic script, ▶ (what the app plays today), a note per row
   (localStorage, copied out to chat) and the recorder, open on every row, saved for
   everyone like the app's. `rec.js` (`RecCore`) is the recorder both use.
-- **The owner's account, code `IBN`** (owner, 2026-12-02): tapping the title 3
-  times on sign-in switches the code box to letters. Its progress stays on the
-  phone (no `users/IBN`). It shows 🎙: on the learn card and in the list, and a 🎙 mode on a
+- **The owner's account, code `3141`** (`MASTER_CODE`; owner, 2026-12-03, was the
+  letters code `IBN`): a 4-digit code like any other, synced to `users/3141`. The
+  retired codes 9999 (the owner's old test code) and IBN are refused at sign-in, and
+  a phone still signed in with one moves to 3141 (`RETIRED` in `app.js`). It shows 🎙: on the learn card and in the list, and a 🎙 mode on a
   chapter / הגייה screen where tapping a tile opens the recorder. The recording
   (mono WAV, 22 kHz, trimmed and normalized in `makeWav`) replaces the voice for
   everyone: `rec/<path>` = `{ wav, t }` plus `recIdx/<path>` = `t`, which every

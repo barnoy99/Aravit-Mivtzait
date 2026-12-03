@@ -21,8 +21,9 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
   `users/<number>`. Rules: `database.rules.json` (only 4-digit paths, no listing).
 - Up to about 20 users. Android (Chrome) first, iPhone later.
 - **Codes are 4 digits** (owner, 2026-12-03), from an easy pool (7272, 4554, 1967);
-  the owner's test code is 9999 (was 999).
-- **The owner's account (code IBN)** can replace any recording (phrases, הגייה,
+  9999 (the owner's old test code) is retired.
+- **The owner's account (code 3141**, owner 2026-12-03; was the letters code IBN,
+  then 9999 for the owner's own progress: both retired, both move to 3141) can replace any recording (phrases, הגייה,
   צלילה לעומק) with their own voice, from a 🎙 button. It reaches everyone right
   away, through Firebase; saving needs the owner's Google sign-in. Not the Hebrew
   prompt (owner, 2026-12-02).

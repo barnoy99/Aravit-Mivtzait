@@ -71,7 +71,7 @@ soldier gets a code privately (never in the group, never in the repo).
 
 - Record the screens with a fresh test code (not a soldier's), and with 🔁 / ⏱ on
   their defaults (3× / 3) so hands-free runs at its normal pace.
-- The IBN account must not appear: its 🎙 buttons would show on screen.
+- The owner's account (3141) must not appear: its 🎙 buttons would show on screen.
 - Hands-free already asks the phone to keep the screen on while it plays; B4's tip
   is for phones that ignore that (battery saver, some iPhones).
 - If part B runs long, shorten B7, then B3.
