@@ -44,13 +44,13 @@ FENCE = 'סיור מול הגדר'      # the task shown as the example (owner, 
 # Each example phrase appears once, so the video shows many (owner, 2026-12-03).
 STEPS = [
     (A, 'card_open', 'ערבית מבצעית: המשפטים שצריך בשטח,', {}),
-    (A, 'card_open', 'בערבית המדוברת של האזור. בלי לקרוא אות אחת בערבית.', {}),
+    (A, 'card_open', 'בערבית המדוברת של האזור, בלי צורך לקרוא בערבית.', {}),
     (A, 'card_open', 'הדקה הראשונה של הסרטון הזה היא כל מה שצריך בשביל להתחיל.', {}),
     (A, 'signin', 'נכנסים עם הקוד האישי שקיבלתם.', {}),
     (A, 'home_learn', 'באפליקציה יש כמה חלקים. הראשון: למידה.', {}),
     (A, 'learn_1', 'פשוט לומדים לפי סדר החשיבות:', {}),
-    (A, 'learn_1', 'מהקצרים והשימושיים ביותר, כמו "ידיים למעלה",', {}),
-    (A, 'learn_1_play', 'אִרְפַע אִידֵיכּ', {'phrase': 1}),
+    (A, 'learn_4', 'מהקצרים והשימושיים ביותר, כמו "תעצור את הרכב",', {}),
+    (A, 'learn_4_play', 'וַקִּף אִסַּיָּארַה', {'phrase': 4}),
     (A, 'learn_2', 'ו"אל תזוז",', {}),
     (A, 'learn_206', 'ועד המורכבים יותר, כמו "אסור להיות בתחום של 200 מטר מהגדר",', {'say': 'ועד המורכבים יותר, כמו אסור להיות בתחום של מאתיים מטר מהגדר,'}),
     (A, 'learn_55', 'או "תביא איתך את כל התרופות שאתה צריך".', {}),
@@ -73,8 +73,10 @@ STEPS = [
     ('למדתי ופח', 'learn_56_know', 'משפט שלמדתם יוצא מהלמידה, ונשאר לחזרה.', {}),
     ('למדתי ופח', 'learn_bin', 'משפט שלא רלוונטי לכם? הפח מעביר אותו לסל המחזור,', {'say': 'משפט שלא רלוונטי לכם? הפח מעביר אותו לסל המִחְזוּר,'}),
     ('למדתי ופח', 'list_bin', 'ומ"כל המשפטים" אפשר להחזיר אותו.', {'say': 'ומכל המשפטים אפשר להחזיר אותו.'}),
+    ('כוכב', 'learn_star', 'משפט קשה, או ששווה לחזור אליו? מסמנים בכוכב,', {}),
+    ('כוכב', 'hf_staronly', 'ו"⭐ בלבד" מתרגל רק אותם.', {'say': 'וכוכב בלבד מתרגל רק אותם.'}),
     ('ידיים חופשיות', 'home_hf', 'ידיים חופשיות מתאים לנסיעה, להליכה, או לכל סיטואציה שבה אפשר להיות עם אוזניה באוזן.', {'say': '%s מתאים לנסיעה, להליכה, או לכל סיטואציה שבה אפשר להיות עם אוזניה באוזן.' % HF}),
-    ('ידיים חופשיות', 'card_screen', 'אם המסך נכבה אחרי דקה או שתיים, מאריכים את זמן כיבוי המסך בהגדרות הטלפון,', {}),
+    ('ידיים חופשיות', 'card_screen', 'אם המסך בידיים חופשיות נכבה אחרי דקה או שתיים, מאריכים את זמן כיבוי המסך בהגדרות הטלפון,', {'say': 'אם המסך ב%s נכבה אחרי דקה או שתיים, מאריכים את זמן כיבוי המסך בהגדרות הטלפון,' % HF}),
     ('ידיים חופשיות', 'card_screen', 'וזה ממשיך דקות ארוכות בלי לגעת בכלום.', {}),
     ('בשקט', 'home_silent', 'בסביבה שצריך לשמור בה על שקט: "בשקט".', {'say': 'בסביבה שצריך לשמור בה על שקט: בשקט.'}),
     ('בשקט', 'silent_hidden', 'רואים עברית, אומרים בראש, נוגעים כדי לגלות.', {}),
@@ -84,7 +86,7 @@ STEPS = [
     ('צלילה לעומק', 'home_dive', 'מי שרוצה להרחיב את ההבנה של השפה: צלילה לעומק.', {}),
     ('צלילה לעומק', 'dive_list', 'הכי חשוב שם, ולפי הסדר: "איך קוראים את התעתיק", ואז "הגייה".', {'say': 'הכי חשוב שם, ולפי הסדר: איך קוראים את התעתיק, ואז הֲגִיָּה.'}),
     ('צלילה לעומק', 'chapter_tr', 'הדוגמאות בכוונה מתוך המשפטים שלנו.', {}),
-    ('לסיום', 'help_home', 'שמים את האפליקציה במסך הבית של הטלפון שלכם. היא עובדת גם בלי קליטה.', {}),
+    ('לסיום', 'card_install', 'שמים את האפליקציה במסך הבית של הטלפון שלכם. היא עובדת גם בלי קליטה.', {}),
     ('לסיום', 'home_help', 'וכל ההסבר מחכה תמיד ב"איך זה עובד".', {'say': 'וכל ההסבר מחכה תמיד באיך זה עובד.'}),
     ('לסיום', 'card_end', 'בהצלחה!', {'say': 'בהצלחה.'}),
 ]
@@ -205,7 +207,8 @@ def capture_screens(pw):
     # Learn, by importance: a different phrase for each point
     def learn_at(pid, theme=''):
         state({'theme': theme, 'lastScreen': 'learn', 'learnPosBy': {theme or '*': pid} if pid else {}}); reload()
-    learn_at(0); shot('learn_1'); shot('learn_1_play', '#learn-play')
+    learn_at(0); shot('learn_1')
+    learn_at(4); shot('learn_4'); shot('learn_4_play', '#learn-play')   # "תעצור את הרכב." (owner's pick)
     learn_at(2); shot('learn_2')
     learn_at(206); shot('learn_206')
     learn_at(55); shot('learn_55')
@@ -215,8 +218,10 @@ def capture_screens(pw):
     learn_at(107)
     go('#learn-he .w[data-i="3"]'); shot('learn_word', '#learn-he .w[data-i="3"]'); go('#learn-he .w[data-i="3"]')
     go('#learn-bd'); shot('learn_bd', '#learn-bd'); go('#learn-bd')
-    # A task in Learn
-    learn_at(0, fence); shot('learn_task')
+    # ⭐ on "תעצור בצד."
+    learn_at(82); go('#learn-star'); shot('learn_star', '#learn-star')
+    # A task in Learn: the fence patrol on "מה אתה עושה ליד הגדר?" (owner's pick)
+    learn_at(190, fence); shot('learn_task')
     state({'theme': '', 'learnPosBy': {}}); reload()
     # Hands-free on "אל תזוז!" (shown as it looks while playing, without playing)
     state({'lastScreen': 'hf', 'hfPos': {'new': 2}}); reload()
@@ -227,14 +232,18 @@ def capture_screens(pw):
     hf('בעברית…', False); shot('hf_he')
     hf('עכשיו להגיד בערבית…', False); shot('hf_try')
     hf('בערבית (1/3)', True); shot('hf_ar')
+    shot('hf_staronly', '#hf-options [data-staronly]')
     # Silent
-    state({'lastScreen': 'silent', 'slPos': {'new': 4}}); reload()   # תעצור את הרכב
+    state({'lastScreen': 'silent', 'slPos': {'new': 19}}); reload()   # תוריד את החלון
     shot('silent_hidden', '#sl-body .card')
     go('#sl-advance'); shot('silent_know', '#sl-know')
     # The list as a cheat sheet: the fence patrol, stage by stage
     state({'lastScreen': 'list', 'theme': ''}); reload()
     go('#list-themes [data-theme-pick="%s"]' % fence)
-    shot('list_task_play', '#list .item [data-act="play"]')
+    page.evaluate("""() => { const li = [...document.querySelectorAll('#list .item')].find(x => x.textContent.includes('ליד הגדר'));
+      li.scrollIntoView({ block: 'center' }); li.querySelector('[data-act="play"]').id = 'vid-target'; }""")
+    page.wait_for_timeout(200)
+    shot('list_task_play', '#vid-target')
     # Dive In
     state({'lastScreen': 'dive', 'theme': ''}); reload()
     shot('dive_list', '#dive-list [data-chapter="tr"]')
@@ -275,9 +284,11 @@ h1 { font-size: 76px; font-weight: 800; color: #3F4E2A; line-height: 1.1; }
 """
 CARDS = {
     'card_open': '<img src="%sicon-512.png"><h1>ערבית מבצעית</h1><p class="sub">המשפטים שצריך בשטח,<br>בערבית המדוברת של האזור</p>'
-                 '<p class="big">הדקה הראשונה<br>= כל מה שצריך להתחלה</p>' % APP,
+                 '<p class="big">הדקה הראשונה בסרטון<br>= כל מה שצריך להתחלה</p>' % APP,
     'card_a4': '<h1>זה כל מה שצריך ✓</h1><p class="sub">מכאן: פרטים, למי שרוצה</p>',
     'card_screen': '<h1>המסך נכבה?</h1><p class="path">הגדרות הטלפון<br>← תצוגה<br>← זמן כיבוי המסך</p><p class="sub">מאריכים, וידיים חופשיות<br>ממשיך בלי לגעת בכלום</p>',
+    'card_install': '<h1>למסך הבית</h1><p class="path">אנדרואיד (Chrome):<br>⋮ ← הוספה למסך הבית</p>'
+                    '<p class="path">אייפון (Safari):<br>שיתוף ⬆ ← הוספה למסך הבית</p><p class="sub">אחרי פתיחה אחת עם קליטה,<br>עובדת גם בלי קליטה</p>',
     'card_end': '<img src="%sicon-512.png"><h1>בהצלחה!</h1><p class="sub">הכל מוסבר גם באפליקציה,<br>ב"איך זה עובד"</p>' % APP,
 }
 BAND_CSS = BASE_CSS + """
