@@ -107,7 +107,8 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
 - **Hands-free:** Hebrew first, a gap to try it aloud, then the Arabic ×N.
 - **Silent (בשקט, renamed 2026-12-03; stays fully silent, owner):** shows the Hebrew, tap to reveal the Arabic, tap for the next card.
   No sound. After the reveal, **✓ ידעתי** marks the phrase learned (owner, 2026-12-03).
-- **Pool switch** for hands-free and silent: New / Learned / All.
+- **Pool switch** for hands-free and silent: New / Learned / All, one per mode.
+  Hands-free starts on Learned (owner, 2026-12-03: it is for reviewing); silent on New.
 - **⭐ Keep:** star any phrase. Every mode has a "⭐ only" toggle.
 - **Themes (owner's choice, 2026-11-30):** one ranked list, grouped by situation
   in order of happening (שליטה, רכב, תנועה, דיבור, שאלות, חיפוש, תיקים, רפואה,

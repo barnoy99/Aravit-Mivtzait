@@ -64,7 +64,8 @@
       bin: {},              // 'p<id>' → timestamp: in the recycle bin, hidden everywhere else
       learnPosBy: {},       // theme ('' → '*') → id of the card Learn is on in that theme
       lastScreen: 'home',   // reopening the app returns here
-      pool: 'new',          // hands-free + silent: 'new' | 'learned' | 'all'
+      pool: 'new',          // silent: 'new' | 'learned' | 'all'
+      hfPool: 'learned',    // hands-free, its own: starts on review of what was learned (owner, 2026-12-03)
       starOnly: false,
       listStar: false,      // the phrase list: ⭐ only
       learnAuto: false,     // Learn: AUTO plays the Arabic on every move to another card
@@ -89,6 +90,7 @@
     if (!PACE[s.pace]) s.pace = 3;
     if ([1, 2, 3, 4, 5].indexOf(s.reps) < 0) s.reps = 3;
     if (['new', 'learned', 'all'].indexOf(s.pool) < 0) s.pool = 'new';
+    if (['new', 'learned', 'all'].indexOf(s.hfPool) < 0) s.hfPool = 'learned';
     if (THEMES.indexOf(s.theme) < 0 && !TASK_BY[s.theme]) s.theme = '';
     delete s.name; delete s.learnPos;   // fields of older versions
     return s;
@@ -293,13 +295,14 @@
     var t = curTask();
     return t ? t.name + ' · ' + t.stage[p.id] : p.cat;
   }
-  function poolKey() { return state.pool + (state.starOnly ? '*' : '') + (state.theme ? '|' + state.theme : ''); }
-  function poolList() {
+  // pk: which pool setting, 'hfPool' (hands-free) or 'pool' (silent).
+  function poolKey(pk) { return state[pk] + (state.starOnly ? '*' : '') + (state.theme ? '|' + state.theme : ''); }
+  function poolList(pk) {
     return ordered(active().filter(function (p) {
       if (!inTheme(p)) return false;
       if (state.starOnly && !isStar(p.id)) return false;
-      if (state.pool === 'new') return !isLearned(p.id);
-      if (state.pool === 'learned') return isLearned(p.id);
+      if (state[pk] === 'new') return !isLearned(p.id);
+      if (state[pk] === 'learned') return isLearned(p.id);
       return true;
     }));
   }
@@ -1062,30 +1065,30 @@
   }
 
   // ── Shared options (pool, ⭐ only, reps, pace) ─────────
-  function renderOptions(box) {
+  function renderOptions(box, pk) {
     var b = box.querySelectorAll('[data-pool]');
-    for (var i = 0; i < b.length; i++) b[i].classList.toggle('on', b[i].getAttribute('data-pool') === state.pool);
+    for (var i = 0; i < b.length; i++) b[i].classList.toggle('on', b[i].getAttribute('data-pool') === state[pk]);
     var s = box.querySelector('[data-staronly]');
     s.classList.toggle('on', state.starOnly);
     s.setAttribute('aria-pressed', state.starOnly ? 'true' : 'false');
   }
-  function bindOptions(box, onChange) {
+  function bindOptions(box, pk, onChange) {
     box.addEventListener('click', function (e) {
       var t = e.target.closest('button'); if (!t) return;
-      if (t.hasAttribute('data-pool')) { state.pool = t.getAttribute('data-pool'); save(); onChange('pool'); }
+      if (t.hasAttribute('data-pool')) { state[pk] = t.getAttribute('data-pool'); save(); onChange('pool'); }
       else if (t.hasAttribute('data-staronly')) { state.starOnly = !state.starOnly; save(); onChange('pool'); }
-      renderOptions(box);
+      renderOptions(box, pk);
     });
   }
-  function emptyText() {
+  function emptyText(pk) {
     if (state.theme) return 'אין כאן משפטים ' + themePhrase() + ' עם הבחירה הזו. אפשר לבחור נושא אחר, "לפי חשיבות", או "חדשים / נלמדו / הכל".';
     if (state.starOnly) return 'אין משפטים עם ⭐ בקבוצה הזו. אפשר לסמן ⭐ בלמידה או ברשימה.';
-    if (state.pool === 'learned') return 'עדיין אין משפטים שנלמדו. בלמידה, לוחצים על ✓ למדתי.';
-    if (state.pool === 'new') return 'אין משפטים חדשים, הכל נלמד ✓. אפשר לבחור "נלמדו" או "הכל".';
+    if (state[pk] === 'learned') return 'עדיין אין משפטים שנלמדו. בלמידה, לוחצים על ✓ למדתי.';
+    if (state[pk] === 'new') return 'אין משפטים חדשים, הכל נלמד ✓. אפשר לבחור "נלמדו" או "הכל".';
     return 'אין משפטים.';
   }
-  function indexFor(list, posMap) {
-    var id = posMap[poolKey()];
+  function indexFor(list, posMap, pk) {
+    var id = posMap[poolKey(pk)];
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return i;
     return 0;
   }
@@ -1096,7 +1099,7 @@
 
   ENTER.hf = function () {
     renderThemes($('hf-themes'));
-    renderOptions($('hf-options'));
+    renderOptions($('hf-options'), 'hfPool');
     $('hf-pace').textContent = '⏱ ' + state.pace;
     $('hf-reps').textContent = '🔁 ' + state.reps + '×';
     hfStop();
@@ -1105,12 +1108,12 @@
   LEAVE.hf = function () { hfStop(); };
 
   function hfLoadList() {
-    hfList = poolList();
-    hfIdx = indexFor(hfList, state.hfPos);
+    hfList = poolList('hfPool');
+    hfIdx = indexFor(hfList, state.hfPos, 'hfPool');
     var empty = !hfList.length;
     $('hf-body').classList.toggle('hidden', empty);
     $('hf-empty').classList.toggle('hidden', !empty);
-    $('hf-empty-text').textContent = empty ? emptyText() : '';
+    $('hf-empty-text').textContent = empty ? emptyText('hfPool') : '';
     $('hf-toggle').disabled = empty;
     $('hf-star').disabled = empty;
     $('hf-bin').disabled = empty;
@@ -1130,7 +1133,7 @@
     $('hf-tr').style.visibility = reveal ? 'visible' : 'hidden';
     setStarBtn($('hf-star'), p.id);
     resetBd($('hf-bd'), $('hf-bd-box'), p);
-    state.hfPos[poolKey()] = p.id; save();
+    state.hfPos[poolKey('hfPool')] = p.id; save();
     if (!hfRunning) setCaption('');
   }
   function setCaption(t, paused) {
@@ -1242,7 +1245,7 @@
     this.textContent = '🔁 ' + state.reps + '×';
   });
   bindThemes($('hf-themes'), function () { hfStop(); hfLoadList(); });
-  bindOptions($('hf-options'), function (what) {
+  bindOptions($('hf-options'), 'hfPool', function (what) {
     if (what === 'pool') { hfStop(); hfLoadList(); }
   });
 
@@ -1250,16 +1253,16 @@
   var slList = [], slIdx = 0, slRevealed = false;
   ENTER.silent = function () {
     renderThemes($('sl-themes'));
-    renderOptions($('sl-options'));
+    renderOptions($('sl-options'), 'pool');
     slLoadList();
   };
   function slLoadList() {
-    slList = poolList();
-    slIdx = indexFor(slList, state.slPos);
+    slList = poolList('pool');
+    slIdx = indexFor(slList, state.slPos, 'pool');
     var empty = !slList.length;
     $('sl-body').classList.toggle('hidden', empty);
     $('sl-empty').classList.toggle('hidden', !empty);
-    $('sl-empty-text').textContent = empty ? emptyText() : '';
+    $('sl-empty-text').textContent = empty ? emptyText('pool') : '';
     $('sl-advance').disabled = empty;
     $('sl-star').disabled = empty;
     $('sl-bin').disabled = empty;
@@ -1284,7 +1287,7 @@
     $('sl-hint').textContent = reveal ? 'נגיעה במסך = הכרטיס הבא' : 'נגיעה במסך = גלה את הערבית';
     $('sl-know').classList.toggle('hidden', !reveal || isLearned(p.id));
     setStarBtn($('sl-star'), p.id);
-    state.slPos[poolKey()] = p.id; save();
+    state.slPos[poolKey('pool')] = p.id; save();
   }
   function slAdvance() {
     if (!slList.length) return;
@@ -1326,7 +1329,7 @@
     slShow(false);
   });
   bindThemes($('sl-themes'), function () { slLoadList(); });
-  bindOptions($('sl-options'), function () { slLoadList(); });
+  bindOptions($('sl-options'), 'pool', function () { slLoadList(); });
 
   // ── List ──────────────────────────────────────────────
   ENTER.list = function () {
@@ -1686,8 +1689,8 @@
     restorePhrase(id);
     // Come back to the restored phrase in the mode it was deleted from.
     if (current === 'learn') state.learnPosBy[themeKey()] = id;
-    else if (current === 'hf') state.hfPos[poolKey()] = id;
-    else if (current === 'silent') state.slPos[poolKey()] = id;
+    else if (current === 'hf') state.hfPos[poolKey('hfPool')] = id;
+    else if (current === 'silent') state.slPos[poolKey('pool')] = id;
     save();
     refreshScreen();
   });
