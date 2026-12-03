@@ -1742,16 +1742,31 @@
 
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(USER_KEY)); } catch (e) {}
-  // A phone still signed in with a retired code moves to its new one. 9999's progress
-  // comes along (kept if the new code already has progress on this phone).
-  if (saved && RETIRED[saved.code]) {
-    var to = RETIRED[saved.code];
+  // 9999's progress on this phone joins 3141's, once (✓, ⭐ and 🗑 from both; 3141's
+  // settings win). Its cloud copy is gone (deleted 2026-12-03), so the phone's copy is
+  // what is left of it; the newer updatedAt sends the merged progress to the cloud.
+  Object.keys(RETIRED).forEach(function (from) {
+    if (from === 'IBN') return;   // IBN's progress stayed on the phone; the owner kept 9999's
+    var to = RETIRED[from], flag = 'arabic_merged_' + from;
     try {
-      var old = localStorage.getItem(STATE_PREFIX + saved.code);
-      if (saved.code !== 'IBN' && old && !localStorage.getItem(STATE_PREFIX + to)) localStorage.setItem(STATE_PREFIX + to, old);
-      saved = { code: to };
-      localStorage.setItem(USER_KEY, JSON.stringify(saved));
+      if (localStorage.getItem(flag)) return;
+      var a = JSON.parse(localStorage.getItem(STATE_PREFIX + from) || 'null');
+      if (!a) return;
+      var b = JSON.parse(localStorage.getItem(STATE_PREFIX + to) || 'null') || a;
+      if (b !== a) ['learned', 'star', 'bin'].forEach(function (k) {
+        var src = a[k] || {};
+        b[k] = b[k] || {};
+        Object.keys(src).forEach(function (id) { if (!b[k][id]) b[k][id] = src[id]; });
+      });
+      b.updatedAt = Date.now();
+      localStorage.setItem(STATE_PREFIX + to, JSON.stringify(b));
+      localStorage.setItem(flag, '1');
     } catch (e) {}
+  });
+  // A phone still signed in with a retired code moves to its new one.
+  if (saved && RETIRED[saved.code]) {
+    saved = { code: RETIRED[saved.code] };
+    try { localStorage.setItem(USER_KEY, JSON.stringify(saved)); } catch (e) {}
   }
   if (saved && /^\d{4}$/.test(saved.code)) {
     user = makeUser(saved.code);

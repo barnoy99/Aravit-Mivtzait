@@ -129,7 +129,8 @@ Read before changing anything:
 - **The owner's account, code `3141`** (`MASTER_CODE`; owner, 2026-12-03, was the
   letters code `IBN`): a 4-digit code like any other, synced to `users/3141`. The
   retired codes 9999 (the owner's old test code) and IBN are refused at sign-in, and
-  a phone still signed in with one moves to 3141 (`RETIRED` in `app.js`). It shows 🎙: on the learn card and in the list, and a 🎙 mode on a
+  a phone still signed in with one moves to 3141 (`RETIRED` in `app.js`). 9999's
+  progress on a phone is merged into 3141's once (flag `arabic_merged_9999`). It shows 🎙: on the learn card and in the list, and a 🎙 mode on a
   chapter / הגייה screen where tapping a tile opens the recorder. The recording
   (mono WAV, 22 kHz, trimmed and normalized in `makeWav`) replaces the voice for
   everyone: `rec/<path>` = `{ wav, t }` plus `recIdx/<path>` = `t`, which every
