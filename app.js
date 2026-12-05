@@ -1465,7 +1465,13 @@
   // played side by side). quizBy 'tr': the answers are the group's written words.
   var chap = null;      // the open chapter (dive.js)
   var sndQuiz = null;   // { item, group, answered } of the current question
-  var sndScore = { right: 0, total: 0 };
+  var sndScore = { right: 0, total: 0 };   // right = right the first time a question was asked
+  // A quiz is a round of a known length (owner, 2026-12-05): every quiz item of the
+  // tab once, at least QUIZ_MIN and at most QUIZ_MAX questions, shown up front. A
+  // wrong answer puts that question back two questions later, so it is asked again
+  // in the same round; the round grows by one and the counter says so.
+  var QUIZ_MIN = 6, QUIZ_MAX = 12;
+  var quizRun = null;   // { deck: [{ it, g, again }], i, missed: { k: item } } or null before the start
   var sndSeq = 0;       // bumped to stop a running "one after the other"
   function tileUrl(it) { return 'audio/' + chap.dir + '/' + it.k + '.mp3?v=' + chap.v; }
   function tilePath(it) { return chap.dir + '/k-' + it.k; }
@@ -1487,7 +1493,7 @@
     for (var i = 0; i < on.length; i++) on[i].classList.remove('playing');
   }
   ENTER.sounds = function () {
-    chap = chapterOf(state.chapter); sndQuiz = null; sndScore = { right: 0, total: 0 };
+    chap = chapterOf(state.chapter); sndQuiz = null; sndScore = { right: 0, total: 0 }; quizRun = null;
     setRecMode(false);
     $('sounds-rec').classList.toggle('hidden', !user.master);
     renderSounds();
@@ -1553,6 +1559,7 @@
     var q = document.createElement('section');
     q.className = 'snd-quiz';
     q.innerHTML = '<h3></h3><p class="muted"></p>' +
+      '<p class="snd-progress"></p>' +
       '<div class="snd-q-btns"><button class="btn-primary" data-quiz="new">▶ שאלה</button>' +
       '<button class="chip" data-quiz="again" disabled>🔁 שוב</button></div>' +
       '<div class="snd-answers"></div><p class="snd-feedback" aria-live="polite"></p>' +
@@ -1588,10 +1595,36 @@
     // Answers that are words (אני, אתה…) rather than one letter get a smaller font
     var byLabel = !byWord && !!sndQuiz && sndQuiz.group.items.some(function (x) { return x.l.length > 2; });
     ans.innerHTML = ''; fb.textContent = ''; fb.className = 'snd-feedback';
-    body.querySelector('[data-quiz="again"]').disabled = !sndQuiz;
-    body.querySelector('[data-quiz="new"]').textContent = sndQuiz ? '▶ שאלה הבאה' : '▶ שאלה';
-    body.querySelector('.snd-score').textContent = sndScore.total ? 'נכון ' + sndScore.right + ' מתוך ' + sndScore.total : '';
-    if (!sndQuiz) return;
+    var again = body.querySelector('[data-quiz="again"]'), go = body.querySelector('[data-quiz="new"]');
+    var prog = body.querySelector('.snd-progress'), score = body.querySelector('.snd-score');
+    var size = quizRun ? quizRun.deck.length : quizSize();
+    again.disabled = !sndQuiz || !quizRun || quizRun.done;
+    again.classList.toggle('hidden', !!(quizRun && quizRun.done));
+    score.textContent = '';
+    if (!quizRun) {   // before the start: how long the round is
+      prog.textContent = 'במבחן ' + size + ' שאלות.';
+      go.textContent = '▶ להתחיל · ' + size + ' שאלות';
+      return;
+    }
+    if (quizRun.done) {   // the summary
+      var miss = Object.keys(quizRun.missed).map(function (k) { return quizRun.missed[k]; });
+      prog.textContent = 'סיימת! נכון בפעם הראשונה: ' + sndScore.right + ' מתוך ' + sndScore.total + '.';
+      go.textContent = '▶ מבחן חדש';
+      if (miss.length) {
+        fb.className = 'snd-feedback';
+        fb.appendChild(document.createTextNode('כדאי לחזור על: '));
+        miss.forEach(function (it, n) {
+          if (n) fb.appendChild(document.createTextNode(' · '));
+          var w = document.createElement('span'); w.className = 'snd-fb-tr'; appendTr(w, it.tr); fb.appendChild(w);
+        });
+      }
+      return;
+    }
+    var left = quizRun.deck.length - quizRun.i - (sndQuiz.answered ? 1 : 0);
+    prog.textContent = 'שאלה ' + (quizRun.i + 1) + ' מתוך ' + quizRun.deck.length +
+      (quizRun.deck[quizRun.i].again ? ' · שאלה חוזרת' : '') + ' · נשארו ' + left;
+    go.textContent = !sndQuiz.answered ? '⏭ לדלג' : left ? '▶ שאלה הבאה' : '▶ לסיכום';
+    if (sndScore.total) score.textContent = 'נכון בפעם הראשונה ' + sndScore.right + ' מתוך ' + sndScore.total;
     // One answer per item in the group: its letter (הגייה) or its written word (quizBy 'tr').
     sndQuiz.group.items.forEach(function (it) {
       var b = document.createElement('button');
@@ -1612,27 +1645,90 @@
       var tr = document.createElement('span'); tr.className = 'snd-fb-tr'; appendTr(tr, it.tr);
       fb.appendChild(tr);
       if (it.he) fb.appendChild(document.createTextNode(' (' + it.he + ')'));
+      if (!ok && quizRun.deck.length > quizRun.i + 1 && quizRun.deck.slice(quizRun.i + 1).some(function (q) { return q.it.k === it.k; }))
+        fb.appendChild(document.createTextNode('. השאלה תחזור עוד מעט.'));
     }
   }
-  function newQuestion() {
-    var groups = sndSection().groups.filter(function (g) { return g.quiz; });
-    if (!groups.length) return;
-    var last = sndQuiz && sndQuiz.item.k, g, it;
-    do {   // never the same recording twice in a row
-      g = groups[Math.floor(Math.random() * groups.length)];
-      it = g.items[Math.floor(Math.random() * g.items.length)];
-    } while (it.k === last && groups.length * g.items.length > 1);
-    sndQuiz = { item: it, group: g, answered: false, picked: '' };
+  // The tab's quiz items, once each, with the group whose items are the answers.
+  function quizPool() {
+    var seen = {}, out = [];
+    sndSection().groups.forEach(function (g) {
+      if (!g.quiz) return;
+      g.items.forEach(function (it) { if (!seen[it.k]) { seen[it.k] = 1; out.push({ it: it, g: g }); } });
+    });
+    return out;
+  }
+  function quizSize() { var n = quizPool().length; return n ? Math.max(QUIZ_MIN, Math.min(QUIZ_MAX, n)) : 0; }
+  function shuffled(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  // QUIZ_MAX of a big tab: taken group by group in turn, so every group is asked.
+  // A small tab is gone round again (reshuffled) until the round is full.
+  function buildDeck() {
+    var pool = quizPool(), n = quizSize();
+    if (!n) return [];
+    var byG = [];
+    pool.forEach(function (q) {
+      var b = byG.filter(function (x) { return x.g === q.g; })[0];
+      if (!b) { b = { g: q.g, list: [] }; byG.push(b); }
+      b.list.push(q);
+    });
+    byG.forEach(function (b) { b.list = shuffled(b.list); });
+    var order = [];
+    for (var r = 0; order.length < pool.length; r++) byG.forEach(function (b) { if (b.list[r]) order.push(b.list[r]); });
+    var deck = shuffled(order.slice(0, n));
+    while (deck.length < n) {
+      var more = shuffled(pool);
+      if (more[0].it.k === deck[deck.length - 1].it.k && more.length > 1) more.push(more.shift());
+      deck = deck.concat(more.slice(0, n - deck.length));
+    }
+    return deck.map(function (q) { return { it: q.it, g: q.g }; });
+  }
+  function askCurrent() {
+    var q = quizRun.deck[quizRun.i];
+    sndQuiz = { item: q.it, group: q.g, answered: false, picked: '' };
     renderQuiz();
     sndStop();
-    playSound(it);
+    playSound(q.it);
+  }
+  // ▶: start a round, the next question, skip one (asked again at the end), or the summary.
+  function newQuestion() {
+    if (!quizRun || quizRun.done) {
+      var deck = buildDeck();
+      if (!deck.length) return;
+      quizRun = { deck: deck, i: 0, missed: {} };
+      sndScore = { right: 0, total: 0 };
+      askCurrent();
+      return;
+    }
+    if (sndQuiz && !sndQuiz.answered) {   // skipped: back at the end of the round
+      var cur = quizRun.deck[quizRun.i];
+      quizRun.deck.push({ it: cur.it, g: cur.g, again: true, count: !cur.again });   // still scored once
+    }
+    quizRun.i++;
+    if (quizRun.i >= quizRun.deck.length) { quizRun.done = true; sndQuiz = null; sndStop(); renderQuiz(); return; }
+    askCurrent();
+  }
+  // A wrong answer: the same question comes back two questions later in this round.
+  function quizAnswered(ok) {
+    var cur = quizRun.deck[quizRun.i];
+    if (!cur.again || cur.count) { sndScore.total++; if (ok) sndScore.right++; }
+    if (!ok) {
+      quizRun.missed[cur.it.k] = cur.it;
+      // Back at most twice per round, so a hard one can't make the round endless;
+      // the summary lists it under "כדאי לחזור על".
+      var n = (cur.tries || 0) + 1;
+      if (n <= 2) quizRun.deck.splice(Math.min(quizRun.i + 3, quizRun.deck.length), 0, { it: cur.it, g: cur.g, again: true, tries: n });
+    }
   }
 
   $('sounds-tabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-tab]'); if (!b) return;
     sndStop();
     state.soundsTab = b.getAttribute('data-tab'); save();
-    sndQuiz = null; sndScore = { right: 0, total: 0 };
+    sndQuiz = null; sndScore = { right: 0, total: 0 }; quizRun = null;
     renderSounds();
     window.scrollTo(0, 0);
   });
@@ -1662,11 +1758,10 @@
       newQuestion();
     } else if (t.getAttribute('data-quiz') === 'again') {
       if (sndQuiz) { sndStop(); playSound(sndQuiz.item); }
-    } else if (t.hasAttribute('data-answer') && sndQuiz && !sndQuiz.answered) {
+    } else if (t.hasAttribute('data-answer') && sndQuiz && !sndQuiz.answered && quizRun) {
       sndQuiz.answered = true;
       sndQuiz.picked = t.getAttribute('data-answer');
-      sndScore.total++;
-      if (sndQuiz.picked === ansKey(sndQuiz.item)) sndScore.right++;
+      quizAnswered(sndQuiz.picked === ansKey(sndQuiz.item));
       renderQuiz();
     }
   });

@@ -70,6 +70,13 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
   explains the sound, plays syllables and a minimal pair side by side (and "one
   after the other"), words from the phrases, and a listening quiz. Content in
   `sounds.js`, recordings in `audio/sounds/` (Jordanian voice ar-JO-TaimNeural, slower: owner, 2026-12-01; Laith made the pairs sound alike).
+- **Quiz rounds (owner, 2026-12-05):** every quiz in הגייה and צלילה לעומק is a
+  round of a known length, shown before the start ("במבחן N שאלות"): each quiz
+  item of the tab once, at least 6 and at most 12 (a big tab takes its groups in
+  turn). During it: "שאלה X מתוך N · נשארו Y". A wrong answer comes back two
+  questions later in the same round (at most twice), so N grows by one and the
+  counter says so; ⏭ skips a question to the end. The summary gives "נכון בפעם
+  הראשונה" and lists what to go over again.
 - **צלילה לעומק (Dive In, owner, 2026-12-01; all eight chapters built: the owner
   approved chapter 1, then said "do all chapters, it's great", so chapters 3–8 were
   built at once and their new Arabic goes to one review page):** one home tile

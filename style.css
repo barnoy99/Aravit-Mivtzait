@@ -415,6 +415,7 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .snd-feedback.bad { color: var(--danger); }
 .snd-fb-tr { font-family: var(--font-tr); font-size: 1.3rem; }
 .snd-score { margin: 0.3rem 0 0 !important; font-size: 0.95rem; }
+.snd-progress { margin: 0.5rem 0 0 !important; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 /* Dive In chapters: a group's explanation, and quiz answers that are whole words */
 .snd-text { color: var(--ink-2); font-size: 0.98rem; line-height: 1.55; }
 .snd-text b { color: var(--ink); }
