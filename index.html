@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600;700&family=Noto+Serif+Hebrew:wght@500;600;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=22">
+  <link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
 <div id="app">
@@ -75,12 +75,6 @@
         </span>
         <span class="row-text"><span class="row-label">צלילה לעומק</span><span class="row-sub">התעתיק, הגייה ודקדוק בסיסי</span></span>
       </button>
-      <a id="row-admin" class="row row-admin hidden" href="progress.html" target="_blank" rel="noopener">
-        <span class="row-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-        </span>
-        <span class="row-text"><span class="row-label">התקדמות הצוות</span><span class="row-sub">מנהל בלבד · מי משתמש, כמה זמן ומה נלמד</span></span>
-      </a>
       <button class="row row-help" data-go="help">
         <span class="row-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>
@@ -93,6 +87,11 @@
       <span><span id="home-user"></span> <span id="home-cloud" class="cloud hidden" title="ההתקדמות מגובה בענן">☁</span></span>
       <button id="btn-switch-user" class="btn-link">החלף משתמש</button>
     </footer>
+    <a id="admin-progress" class="admin-link hidden" href="progress.html" target="_blank" rel="noopener">
+      <span class="admin-tag">ניהול</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      התקדמות הצוות ↗
+    </a>
   </section>
 
   <!-- ── Learn ───────────────────────────────────────── -->
@@ -392,6 +391,6 @@
 <script src="sounds.js?v=3"></script>
 <script src="dive.js?v=7"></script>
 <script src="rec.js?v=3"></script>
-<script src="app.js?v=28"></script>
+<script src="app.js?v=29"></script>
 </body>
 </html>

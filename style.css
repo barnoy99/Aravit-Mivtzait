@@ -154,9 +154,19 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
   background: var(--amber); color: #fff; border-radius: 999px;
   font-size: 0.72rem; font-weight: 700; padding: 0.1rem 0.55rem; line-height: 1.5;
 }
-/* The owner's link to progress.html: only for the master code. */
-a.row { text-decoration: none; color: inherit; }
-.row-admin { --accent: var(--ink-2); border-style: dashed; border-inline-start-style: solid; }
+/* The owner's small link to progress.html, under the footer: only for the master code. */
+.admin-link {
+  align-self: center; margin-top: 0.6rem;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.25rem 0.6rem 0.25rem 0.7rem; border: 1px solid var(--line); border-radius: 6px;
+  color: var(--ink-3); font-size: 0.8rem; text-decoration: none;
+}
+.admin-link:active { background: var(--line); }
+.admin-link svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.admin-tag {
+  background: var(--ink-2); color: #fff; border-radius: 3px;
+  font-size: 0.66rem; font-weight: 700; padding: 0.05rem 0.35rem; letter-spacing: 0.02em;
+}
 .cloud { color: var(--olive-2); }
 .home-footer {
   margin-top: auto; padding-top: 1rem;
