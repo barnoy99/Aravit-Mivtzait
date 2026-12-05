@@ -891,6 +891,7 @@
       '<span class="sep">·</span><b>' + stars + '</b> ⭐';
     renderHomeThemes(act);
     $('home-user').textContent = user.master ? 'מנהל (' + user.code + ') · 🎙 פעיל' : 'קוד ' + user.code;
+    $('row-admin').classList.toggle('hidden', !user.master);   // the team's progress page (progress.html)
     setCloudMark();
   };
 
