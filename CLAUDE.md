@@ -50,7 +50,8 @@ Read before changing anything:
 - The 💡 breakdown explains every ending and prefix on **every** card where it
   appears, not only the first time (owner, 2026-12-01): `־ַכּ / ־כּ = שלך`, the
   ת before it (`גְ'ווַאבְּתַכּ`, `סַיָּארְתַכּ`), and `אִלְ־` whose ל is swallowed
-  before ת ט ד צ צ' ס ז שׁ נ ר ל, doubling the letter (`אִצַּנְדוּק`). No `+` in `bd`.
+  before ת ט ד צ צ' ס ז שׁ נ ר ל and, in this dialect, ג' (owner, 2026-12-05:
+  `אִ+גִּ'דַאר`, not `אִלְגִ'דַאר`), doubling the letter (`אִצַּנְדוּק`). No `+` in `bd`.
 - Masculine forms only. Every new Arabic phrase needs the owner's approval.
 - `links` index the space-separated words of `he` and `tr`. Recheck them
   whenever either string changes.

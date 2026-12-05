@@ -168,6 +168,9 @@ gives the form used, then what it replaced or must not be confused with.
 - ق is a glottal stop everywhere (وقّف wa''if, فوق fō', صندوق ṣandū'), except in
   قدر, where it is غ (btighdar).
 - ذ is d: هادا hāda.
+- **ج takes the article like a sun letter** (owner, 2026-12-05): الجدار is
+  ij-jidār (אִ+גִּ'דַאר), not il-jidār; so too ij-jundi, ij-jārūr, ij-jākēt. Written
+  Arabic counts ج as a moon letter; the spoken dialect assimilates.
 - Participles carry a lot of meaning: رايح rāyiḥ (going), جاي jāy (coming),
   فاهم fāhim (understand), سايق sāyi' (driving), محتاج miḥtāj (need).
 

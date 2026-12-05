@@ -365,6 +365,14 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .help .quick h3 { margin-top: 0.6rem; color: var(--olive); }
 .help .quick ol { padding-inline-start: 1.3rem; margin: 0; }
 .help .quick li { margin-bottom: 0.4rem; }
+/* Hands-free is the way to improve (owner, 2026-12-05): its line stands out in the hands-free colour. */
+.help .hf-key { color: var(--c-hf); }
+.help .hf-must {
+  display: block; margin: 0.4rem 0 0.6rem; padding: 0.6rem 0.8rem;
+  background: #E3EEF1; border-inline-start: 5px solid var(--c-hf); border-radius: 10px;
+  color: var(--ink); line-height: 1.55;
+}
+.help .hf-must b { color: var(--c-hf); font-size: 1.1em; display: block; margin-bottom: 0.2rem; }
 
 /* ── Sounds (pronunciation) ────────────────────────── */
 .sounds-tabs { flex: 1; min-width: 0; }
