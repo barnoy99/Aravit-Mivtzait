@@ -90,12 +90,12 @@ var SOUNDS = [
     ],
     groups: [
       { title: 'הברה', quiz: true, items: [
-        { k: 's-sa', l: 'ס', tr: 'סַא', he: '', say: 'سا' },   // new
-        { k: 's-ssa', l: 'צ', tr: 'צַא', he: '', say: 'صا' }   // new
+        { k: 's-sa', l: 'ס', tr: 'סַא', he: '', say: 'سا' },   // new (approved 2026-12-07)
+        { k: 's-ssa', l: 'צ', tr: 'צַא', he: '', say: 'صا' }   // new (approved 2026-12-07)
       ] },
       { title: 'זוג מילים', quiz: true, items: [
-        { k: 's-sef', l: 'ס', tr: 'סֵיף', he: 'חרב', say: 'سيف' },   // new
-        { k: 's-ssef', l: 'צ', tr: 'צֵיף', he: 'קיץ', say: 'صيف' }   // new
+        { k: 's-sef', l: 'ס', tr: 'סֵיף', he: 'חרב', say: 'سيف' },   // new (approved 2026-12-07)
+        { k: 's-ssef', l: 'צ', tr: 'צֵיף', he: 'קיץ', say: 'صيف' }   // new (approved 2026-12-07)
       ] },
       { title: 'ס במשפטים', items: [
         { k: 's-sakkir', l: 'ס', tr: 'סַ+כִּר', he: 'תסגור', say: 'سَكِّر' },   // from phrase 98

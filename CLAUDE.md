@@ -63,6 +63,11 @@ Read before changing anything:
   run the tool (pass ids to re-record), then bump `AUDIO_V` in `data.js`.
   `sw.js` loads `data.js` and precaches every recording for offline use.
   The phone's Arabic voice is only a fallback when a file is missing.
+  **No computer needed for missing files:** `.github/workflows/record-audio.yml`
+  runs `make_audio.py` (all four modes) on GitHub when `data.js`, `sounds.js` or
+  `dive.js` change on main (or by hand), and commits what it recorded. Cloud
+  sessions can't reach Microsoft's voice. After it commits, bump the `_V` and
+  `CACHE_VERSION` so phones fetch the new files.
 - **The sounds page (הגייה)** is `sounds.js` (sections, tiles, quiz sets) with
   recordings in `audio/sounds/<k>.mp3`: `tools/make_audio.py --sounds [keys]`,
   then bump `SOUNDS_V`. These use the Jordanian voice `ar-JO-TaimNeural` at -35%,

@@ -1,0 +1,46 @@
+# Records every missing recording with tools/make_audio.py on GitHub's servers and
+# commits it, so new phrases and tiles get their voice without the owner's computer
+# (Microsoft's voice can't be reached from cloud sessions). Runs when the content
+# files change on main, or by hand from the Actions tab (Run workflow).
+# Only missing files are recorded; re-recording an existing one still needs its id
+# or key on a computer: tools/make_audio.py --sounds <key>.
+name: Record audio
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['data.js', 'sounds.js', 'dive.js', 'tools/make_audio.py', '.github/workflows/record-audio.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: record-audio
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install edge-tts
+      - name: Record missing files
+        run: |
+          python tools/make_audio.py
+          python tools/make_audio.py --he
+          python tools/make_audio.py --sounds
+          python tools/make_audio.py --dive
+      - name: Commit new recordings
+        run: |
+          git add audio
+          if git diff --cached --quiet; then echo "Nothing new to record."; exit 0; fi
+          git diff --cached --name-only
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Record missing audio (GitHub Actions)"
+          git pull --rebase origin main
+          git push origin HEAD:main
