@@ -21,7 +21,7 @@
      (needs the owner's approval). Keys are shared across chapters (tr-wen). */
 
 // Bump when files in audio/dive/ are re-recorded.
-var DIVE_V = 2;
+var DIVE_V = 3;
 
 var DIVE = [
   { key: 'tr', title: 'איך קוראים את התעתיק', sub: 'ק, ע, צ, האותיות עם גרש, אות מודגשת',
