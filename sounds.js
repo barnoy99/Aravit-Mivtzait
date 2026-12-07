@@ -78,6 +78,37 @@ var SOUNDS = [
       ] }
     ] },
 
+  // ס / צ (owner, 2026-12-07): ص is a heavy s, written צ in the transliteration, and a
+  // Hebrew reader says it "ts". Syllables and the pair سيف / صيف are new; the rest
+  // are from the phrases.
+  { key: 's', tab: 'ס · צ', title: 'ס ו־צ',
+    intro: [
+      'בעברית צ היא "טְס". <b>בערבית אין צליל כזה.</b> בתעתיק צ היא אות אחרת לגמרי: <b>ס כבדה</b> (ص).',
+      '<b>ס</b> (س) היא ס רגילה, קלה, כמו בעברית.',
+      '<b>צ</b> (ص) היא ס, אבל <b>כבדה</b>: הלשון רחבה, הלסת יורדת והקול יוצא עמוק. התנועה שאחריה נשמעת כהה. וְצִלְת נשמע "וְסִלְת" כבד, <b>אף פעם לא "וְטְסִלְת"</b>.',
+      'זה בדיוק כמו ט מול ת: להגיד צ כאילו הפה מלא, ו־ס כאילו מחייכים.'
+    ],
+    groups: [
+      { title: 'הברה', quiz: true, items: [
+        { k: 's-sa', l: 'ס', tr: 'סַא', he: '', say: 'سا' },   // new
+        { k: 's-ssa', l: 'צ', tr: 'צַא', he: '', say: 'صا' }   // new
+      ] },
+      { title: 'זוג מילים', quiz: true, items: [
+        { k: 's-sef', l: 'ס', tr: 'סֵיף', he: 'חרב', say: 'سيف' },   // new
+        { k: 's-ssef', l: 'צ', tr: 'צֵיף', he: 'קיץ', say: 'صيف' }   // new
+      ] },
+      { title: 'ס במשפטים', items: [
+        { k: 's-sakkir', l: 'ס', tr: 'סַ+כִּר', he: 'תסגור', say: 'سَكِّر' },   // from phrase 98
+        { k: 's-silah', l: 'ס', tr: 'סִלַאח', he: 'נשק', say: 'سِلاح' },   // from phrase 22
+        { k: 's-sayeq', l: 'ס', tr: 'סַאיֵק', he: 'נהג', say: 'سايِء' }   // from phrase 73
+      ] },
+      { title: 'צ במשפטים', items: [
+        { k: 's-sahhi', l: 'צ', tr: 'צַ+חִי', he: 'תעיר', say: 'صَحّي' },   // from phrase 164
+        { k: 's-afhasak', l: 'צ', tr: 'אַפְחַצַכּ', he: 'לבדוק אותך', say: 'أَفْحَصَك' },   // from phrase 47
+        { k: 's-sidq', l: 'צ', tr: 'צִדְק', he: 'אמת', say: 'صِدْء' }   // from phrase 72
+      ] }
+    ] },
+
   { key: 'h', tab: 'ח · ח\' · כּ', title: 'ח, ח\' ו־כּ',
     intro: [
       'בעברית ח ו־כ נשמעות אותו דבר. בערבית יש כאן <b>שלושה</b> עיצורים שונים:',

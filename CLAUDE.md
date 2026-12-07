@@ -36,6 +36,8 @@ Read before changing anything:
 - **No Arabic script in the UI.** `tr` is Hebrew letters with **full niqqud**,
   following these conventions:
   - ق → ק (said as a glottal stop)
+  - ص → צ: a heavy s, never "ts" (explained in Dive In: the transliteration
+    chapter and הגייה ס · צ, owner 2026-12-07); ض → צ'
   - ك → כּ, even at the end of a word, never ך
   - consonant w → וו
   - tāʾ marbūṭa → ה
