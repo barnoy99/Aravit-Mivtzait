@@ -27,7 +27,7 @@
            with admin: true is the owner's alone (app.js drops both for others). */
 
 // Bump when files in audio/ are re-recorded, so phones fetch the new ones.
-var AUDIO_V = 21;
+var AUDIO_V = 22;
 
 // Order for "לפי חשיבות" (all themes): most likely to be used in the field first.
 // Independent of PHRASES order, which groups phrases by situation.
