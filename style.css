@@ -330,6 +330,9 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .task-chip .theme-name { color: var(--c-task); font-size: 0.95rem; }
 .task-chip .theme-bar { background: var(--surface); }
 .task-chip .theme-bar i { background: var(--c-task); }
+/* An owner-only task (admin: true): dashed, with a small lock. */
+.task-admin { border-style: dashed; }
+.task-admin .theme-name::after { content: ' 🔒'; font-size: 0.75em; }
 .chip-task { border-color: var(--c-task); color: var(--c-task); background: var(--c-task-soft); font-weight: 600; }
 .chip-task.on { background: var(--c-task); border-color: var(--c-task); color: #fff; }
 

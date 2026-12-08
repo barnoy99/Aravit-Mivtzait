@@ -21,6 +21,10 @@
   var days = 7;
   try { var d0 = localStorage.getItem(DAYS_KEY); if (d0 !== null) days = +d0; } catch (e) {}
 
+  // Owner-only phrases and tasks (admin: true in data.js) don't count for the soldiers.
+  PHRASES = PHRASES.filter(function (p) { return !p.admin; });
+  TASKS = TASKS.filter(function (t) { return !t.admin; });
+
   var PHRASE_IDS = {};
   PHRASES.forEach(function (p) { PHRASE_IDS['p' + p.id] = true; });
 

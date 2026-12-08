@@ -19,6 +19,11 @@ Read before changing anything:
   a listen page: `.venv\Scripts\python tools\draft_page.py NEXT-<TASK>.md <outdir>`
   (records each row's `say`), published with `audio.json`. The owner's ✗ there
   means "drop the phrase".
+- **Owner-only (`admin: true`)** on a phrase or a task in `data.js` (owner, 2026-12-08):
+  shown only to 3141 (`LOAD_MASTER` in `app.js`; `progress.js` drops them too). New
+  phrases the owner tries in the app before the soldiers get them: the task מעצר בבית
+  and phrases 207–226 (`NEXT-ARREST.md`). On approval, remove `admin` from the phrases
+  (and the task, if the soldiers should get it) and add the ids to `IMPORTANCE`.
 - To give the owner a page to read and hear everything, and mark each phrase
   ✓ / ✗ / ✎ (copied back to chat): `python tools/review_page.py . <outdir>`
   builds it from `data.js` + `audio/`, then publish `<outdir>/index.html` with

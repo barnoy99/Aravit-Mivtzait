@@ -21,6 +21,21 @@
   var RETIRED = { '9999': '3141', 'IBN': '3141' };
   function makeUser(code) { return { code: code, key: code, master: code === MASTER_CODE }; }
 
+  // Owner-only content (owner, 2026-12-08): a phrase or task with `admin: true` in
+  // data.js shows only to the master code: new phrases the owner tries before the
+  // soldiers get them. Decided at load from the saved user; signing in across that
+  // line reloads the page (signIn).
+  var LOAD_MASTER = (function () {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(USER_KEY)); } catch (e) {}
+    var c = s && s.code ? String(s.code) : '';
+    return (RETIRED[c.toUpperCase()] || c) === MASTER_CODE;
+  })();
+  if (!LOAD_MASTER) {
+    PHRASES = PHRASES.filter(function (p) { return !p.admin; });
+    if (typeof TASKS !== 'undefined') TASKS = TASKS.filter(function (t) { return !t.admin; });
+  }
+
   var $ = function (id) { return document.getElementById(id); };
   var byId = {};
   var THEMES = [];        // phrase `cat`s in order of first appearance: the theme filter
@@ -39,7 +54,7 @@
   // A task keeps its own order (stage by stage) and names the stage on the card.
   var TASK_BY = {};
   (typeof TASKS !== 'undefined' ? TASKS : []).forEach(function (t) {
-    var o = { key: 'task:' + t.key, name: t.name, order: {}, stage: {}, n: 0 };
+    var o = { key: 'task:' + t.key, name: t.name, admin: !!t.admin, order: {}, stage: {}, n: 0 };
     t.stages.forEach(function (s) {
       s.ids.forEach(function (id) { if (byId[id] && o.order[id] === undefined) { o.order[id] = o.n++; o.stage[id] = s.t; } });
     });
@@ -854,6 +869,7 @@
     err.classList.add('hidden');
     user = makeUser(code);
     try { localStorage.setItem(USER_KEY, JSON.stringify({ code: code })); } catch (e) {}
+    if (user.master !== LOAD_MASTER) { location.reload(); return; }   // owner-only phrases in or out
     startSession();
   }
   function startSession() {
@@ -917,7 +933,7 @@
     tbox.innerHTML = '';
     TASK_KEYS.forEach(function (k) {
       var t = TASK_BY[k];
-      homeChip(tbox, k, t.name, act.filter(function (p) { return t.order[p.id] !== undefined; }), 'task-chip');
+      homeChip(tbox, k, t.name, act.filter(function (p) { return t.order[p.id] !== undefined; }), 'task-chip' + (t.admin ? ' task-admin' : ''));
     });
     $('home-tasks-wrap').classList.toggle('hidden', !tbox.children.length);
   }
