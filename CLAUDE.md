@@ -22,7 +22,7 @@ Read before changing anything:
 - **Owner-only (`admin: true`)** on a phrase or a task in `data.js` (owner, 2026-12-08):
   shown only to 3141 (`LOAD_MASTER` in `app.js`; `progress.js` drops them too). New
   phrases the owner tries in the app before the soldiers get them. Now: the task
-  מעצר בבית · מתקדם and phrases 227–256 (`NEXT-ARREST-ADV.md`). מעצר בבית and 207–226
+  מעצר בבית · מתקדם and phrases 227–276 (`NEXT-ARREST-ADV.md`). מעצר בבית and 207–226
   (`NEXT-ARREST.md`) started that way and were opened to everyone 2026-12-08. On approval, remove `admin` from the phrases
   (and the task, if the soldiers should get it) and add the ids to `IMPORTANCE`.
 - To give the owner a page to read and hear everything, and mark each phrase
