@@ -51,12 +51,32 @@ else:
     for m in re.finditer(r"\{ id: (\d+),.*?\b" + FIELD + r": '((?:[^'\\]|\\.)*)'", src, re.S):
         phrases.append((int(m.group(1)), m.group(2).replace("\\'", "'")))
 
+async def record(text, path, tries=4):
+    # Microsoft's service sometimes drops a connection (ConnectionClosedBeforeAudio):
+    # retry with a growing pause. A failed attempt can leave a partial file: remove it.
+    for n in range(tries):
+        try:
+            await edge_tts.Communicate(text, VOICE, rate=RATE).save(path)
+            return True
+        except Exception as e:
+            if os.path.exists(path):
+                os.remove(path)
+            print(f'  try {n + 1} failed: {type(e).__name__}', flush=True)
+            await asyncio.sleep(5 * (n + 1))
+    return False
+
 async def main():
+    failed = []
     for pid, text in phrases:
         path = os.path.join(out, f'{pid}.mp3')
         if os.path.exists(path) and str(pid) not in redo:
             continue
-        await edge_tts.Communicate(text, VOICE, rate=RATE).save(path)
-        print('recorded', pid)
+        if await record(text, path):
+            print('recorded', pid, flush=True)
+        else:
+            failed.append(pid)
+    if failed:
+        # The others are kept; run again later for these (only missing files are recorded).
+        print('FAILED, run again for:', ' '.join(map(str, failed)))
 
 asyncio.run(main())
