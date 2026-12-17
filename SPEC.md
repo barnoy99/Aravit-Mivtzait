@@ -112,7 +112,9 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
   a phrase learned. It can be moved back from the list. **AUTO** under 🔊
   (owner, 2026-12-03) plays the Arabic on every move to another card.
 - **Hands-free:** Hebrew first, a gap to try it aloud, then the Arabic ×N.
-- **Silent (בשקט, renamed 2026-12-03; stays fully silent, owner):** shows the Hebrew, tap to reveal the Arabic, tap for the next card.
+- **Silent (בשקט, renamed 2026-12-03):** shows the Hebrew, tap to reveal the Arabic, tap for the next card.
+  Silent unless asked (owner, 2026-12-17): 🔊 under the card plays the Arabic once it is revealed
+  (dimmed before, so it never gives the answer away), and AUTO under it plays it the moment it is revealed.
   No sound. After the reveal, **✓ ידעתי** marks the phrase learned (owner, 2026-12-03).
 - **Pool switch** for hands-free and silent: New / Learned / All, one per mode.
   Hands-free starts on Learned (owner, 2026-12-03: it is for reviewing); silent on New.

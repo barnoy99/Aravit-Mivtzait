@@ -92,6 +92,7 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .btn-round svg { width: 28px; height: 28px; fill: none; stroke: var(--olive); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .btn-round svg path:first-child { fill: var(--olive); }
 .btn-round.playing { background: var(--olive-soft); border-color: var(--olive); }
+.btn-round:disabled { opacity: 0.35; }
 .btn-star { color: var(--ink-3); }
 .btn-star.on { color: var(--amber); border-color: var(--amber); background: var(--amber-soft); }
 

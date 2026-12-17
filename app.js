@@ -84,6 +84,7 @@
       starOnly: false,
       listStar: false,      // the phrase list: ⭐ only
       learnAuto: false,     // Learn: AUTO plays the Arabic on every move to another card
+      slAuto: false,        // silent: AUTO plays the Arabic as soon as it is revealed
       theme: '',            // '' = all themes, else one phrase `cat` (Learn, hands-free, silent)
       reps: 3,             // 1–5 Arabic repeats per phrase
       pace: 3,              // ⏱ 1–5
@@ -1305,7 +1306,33 @@
     $('sl-know').classList.toggle('hidden', !reveal || isLearned(p.id));
     setStarBtn($('sl-star'), p.id);
     state.slPos[poolKey('pool')] = p.id; save();
+    // 🔊 only once the Arabic shows (hearing it first would give the answer away).
+    cancelSpeech(); $('sl-play').classList.remove('playing');
+    $('sl-play').disabled = !reveal;
+    setSlAutoBtn();
+    if (reveal && state.slAuto) $('sl-play').click();
   }
+  function setSlAutoBtn() {
+    var b = $('sl-auto');
+    b.classList.toggle('on', !!state.slAuto);
+    b.setAttribute('aria-pressed', state.slAuto ? 'true' : 'false');
+  }
+  $('sl-play').addEventListener('click', function (e) {
+    e.stopPropagation();   // not a tap on the card (which would advance)
+    var p = slList[slIdx]; if (!p || !slRevealed) return;
+    var btn = this;
+    cancelSpeech();
+    btn.classList.add('playing');
+    speakArabic(p, function () { btn.classList.remove('playing'); });
+  });
+  // AUTO (under 🔊): revealing the Arabic plays it at once.
+  $('sl-auto').addEventListener('click', function (e) {
+    e.stopPropagation();
+    state.slAuto = !state.slAuto; save();
+    setSlAutoBtn();
+    if (state.slAuto && slRevealed) $('sl-play').click();
+  });
+  LEAVE.silent = function () { cancelSpeech(); };
   function slAdvance() {
     if (!slList.length) return;
     if (!slRevealed) { slShow(true); return; }
