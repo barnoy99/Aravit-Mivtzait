@@ -24,7 +24,8 @@ Read before changing anything:
   phrases the owner tries in the app before the soldiers get them. Now: the task
   מעצר בבית · מתקדם and phrases 227–289 (`NEXT-ARREST-ADV.md`); the task למה? · תשובות
   למשפחה and phrases 290–305 (`NEXT-WHY.md`). The task כללי (`general`, phrases 306–, `NEXT-GENERAL.md`):
-  everyday phrases the owner asks for now and then, not necessarily military. מעצר בבית and 207–226
+  everyday phrases the owner asks for now and then, not necessarily military. The task צדקת דרכנו (`justice`):
+  the debate (why we are here, who started, the war); shares 290–300 with למה?, new 318–321 (`NEXT-JUSTICE.md`). מעצר בבית and 207–226
   (`NEXT-ARREST.md`) started that way and were opened to everyone 2026-12-08. On approval, remove `admin` from the phrases
   (and the task, if the soldiers should get it) and add the ids to `IMPORTANCE`.
 - To give the owner a page to read and hear everything, and mark each phrase
