@@ -20,7 +20,8 @@ Hebrew transliteration) must follow this specification.
   *twa''i'* (sign). Never a hard q, k or g.
   - **Exception (owner's dialect):** in the verb قدر (can), ق is said as **غ**:
     *btighdar*, not *bti'dar*. Transliterated with ע' (בְּתִע'ְדַר), and `say`
-    spells it غ (بْتِغْدَر).
+    spells it غ (بْتِغْدَر). In the UI it is simply ע'דר: never explain it as a ק
+    said differently (owner, 2026-12-18: for the soldiers there is no ק in it).
 - **ك (kaf)** is always a hard k: *kalb*, never *chalb*.
 - **Interdentals:**
   - ث becomes **t** (*talāte*, three), or **s** in learned words.
