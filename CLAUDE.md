@@ -22,7 +22,7 @@ Read before changing anything:
 - **Owner-only (`admin: true`)** on a phrase or a task in `data.js` (owner, 2026-12-08):
   shown only to 3141 (`LOAD_MASTER` in `app.js`; `progress.js` drops them too). New
   phrases the owner tries in the app before the soldiers get them. Now: the task
-  מעצר בבית · מתקדם and phrases 227–289 (`NEXT-ARREST-ADV.md`); the task למה? · תשובות
+  מעצר בבית · מתקדם and phrases 227–289 (`NEXT-ARREST-ADV.md`; 269 dropped, a duplicate of 67); the task למה? · תשובות
   למשפחה and phrases 290–305 (`NEXT-WHY.md`). The task כללי (`general`, phrases 306–, `NEXT-GENERAL.md`):
   everyday phrases the owner asks for now and then, not necessarily military. The task צדקת דרכנו (`justice`):
   the debate (why we are here, who started, the war); shares 290–300 with למה?, new 318–322 and 341–348 (`NEXT-JUSTICE.md`); read in order it is one text. מעצר בבית and 207–226

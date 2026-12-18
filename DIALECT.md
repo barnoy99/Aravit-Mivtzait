@@ -174,6 +174,17 @@ gives the form used, then what it replaced or must not be confused with.
   Arabic counts ج as a moon letter; the spoken dialect assimilates.
 - Participles carry a lot of meaning: رايح rāyiḥ (going), جاي jāy (coming),
   فاهم fāhim (understand), سايق sāyi' (driving), محتاج miḥtāj (need).
+- **Galilee, not Syrian** (owner's corrections, 2026-12-18; the voice is Syrian, so
+  watch for this when writing):
+  - Hollow verbs take **u** in the perfect: كُنّا kunna, مُتْنا mutna, شُفْت shuft,
+    قُلْت ʾult; not kinna, mitna, shift, ʾilt.
+  - **إشي** ishi (thing, anything), not شي shi: كلّ إشي.
+  - **mā…-sh** wherever it fits: ما حداش (nobody), ما فيش (there isn't), ما كنّاش
+    (we weren't). Not after إذا, not before رح, and not when ما means "that / until"
+    (لحدّ ما، زيّ ما، بدون ما، من وين ما).
+  - Words: انتصر for winning a war (ربح is a game or money); جرّب (try), more
+    everyday than حاول; اتّصل عليه (call him), not اتّصل فيه; جاي على بالي (I feel
+    like); بدّي / بدّنا with the doubling marked (בִּ+דְּנַא).
 
 ## Transliteration (owner's rules)
 
