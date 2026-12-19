@@ -25,7 +25,9 @@ Read before changing anything:
   מעצר בבית · מתקדם and phrases 227–289 (`NEXT-ARREST-ADV.md`; 269 dropped, a duplicate of 67); the task למה? · תשובות
   למשפחה and phrases 290–305 (`NEXT-WHY.md`). The task כללי (`general`, phrases 306–, `NEXT-GENERAL.md`):
   everyday phrases the owner asks for now and then, not necessarily military. The task צדקת דרכנו (`justice`):
-  the debate (why we are here, who started, the war); shares 290–300 with למה?, new 318–322, 341–348 and 349 (`NEXT-JUSTICE.md`); read in order it is one text, said to one person (אתה) about the Palestinians in plural (אתם). מעצר בבית and 207–226
+  the debate (why we are here, who started, the war); shares 290–300 with למה?, new 318–322, 341–348 and 349 (`NEXT-JUSTICE.md`); read in order it is one text, said to one person (אתה) about the Palestinians in plural (אתם). The task מילים (`words`, phrases 350–,
+  `NEXT-WORDS.md`): single words the owner finds hard, a verb as he-past + he-future
+  (חיכה, יחכה), a noun as singular + plural (ערך, ערכים); a stage per source. מעצר בבית and 207–226
   (`NEXT-ARREST.md`) started that way and were opened to everyone 2026-12-08. On approval, remove `admin` from the phrases
   (and the task, if the soldiers should get it) and add the ids to `IMPORTANCE`.
 - To give the owner a page to read and hear everything, and mark each phrase
