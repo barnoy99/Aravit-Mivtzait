@@ -27,7 +27,7 @@
            with admin: true is the owner's alone (app.js drops both for others). */
 
 // Bump when files in audio/ are re-recorded, so phones fetch the new ones.
-var AUDIO_V = 42;
+var AUDIO_V = 43;
 
 // Order for "לפי חשיבות" (all themes): most likely to be used in the field first.
 // Independent of PHRASES order, which groups phrases by situation.
@@ -114,7 +114,7 @@ var TASKS = [
   // repeat. A verb is he-past and he-future ("חיכה, יחכה"); a noun singular and plural
   // ("ערך, ערכים"). Each stage is where the words came from. 350– new.
   { key: 'words', name: 'מילים', admin: true, stages: [
-    { t: 'צדקת דרכנו', ids: [350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361] }
+    { t: 'צדקת דרכנו', ids: [350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362] }
   ] }
 ];
 
@@ -2217,5 +2217,11 @@ var PHRASES = [
     he: 'רע, רעים', tr: 'צַ\'אלֵם, צַ\'אלְמִין',
     ar: 'ظالم، ظالمين', say: 'ضالِم، ضالْمين',
     links: [[[0], [0]], [[1], [1]]],
-    bd: ['צַ\'אלֵם = רע, עושה עוול · צַ\'אלְמִין = רעים', 'בטקסט: אִצַּ\'אלְמִין = הרעים (ה־ל נבלעת וה־צ\' מוכפלת)'] }
+    bd: ['צַ\'אלֵם = רע, עושה עוול · צַ\'אלְמִין = רעים', 'בטקסט: אִצַּ\'אלְמִין = הרעים (ה־ל נבלעת וה־צ\' מוכפלת)'] },
+
+  { id: 362, cat: 'דיבור', admin: true,
+    he: 'חף מפשע, חפים מפשע', tr: 'בַּרִיא, אַבְּרִיַא',
+    ar: 'بريء، أبرياء', say: 'بَريء، أَبْرِيا',
+    links: [[[0, 1], [0]], [[2, 3], [1]]],
+    bd: ['בַּרִיא = חף מפשע · אַבְּרִיַא = חפים מפשע', 'בטקסט: תֻקְתֻלוּ אַבְּרִיַא = שתהרגו חפים מפשע'] }
 ];
