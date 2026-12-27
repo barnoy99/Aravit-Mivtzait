@@ -5,7 +5,7 @@
   --surface: #FFFDF7;
   --ink: #1E2318;
   --ink-2: #565C4C;
-  --ink-3: #8A8F7E;
+  --ink-3: #626756;         /* hints, labels: 4.5:1 on every light surface */
   --line: #DDD8C8;
   --olive: #3F4E2A;         /* primary */
   --olive-2: #5B6E3C;
@@ -26,9 +26,38 @@
   --c-task-soft: #E3E9EF;
   --ok: #3E7B3A;
 
+  /* Fills under light text, and soft backgrounds: apart from the text colours, so
+     night mode can lighten the text and keep the fills dark. */
+  --on-fill: #fff;
+  --olive-fill: #3F4E2A;
+  --olive-fill-2: #5B6E3C;
+  --hf-fill: #2F5763;
+  --task-fill: #34506B;
+  --sounds-fill: #8A4B2E;
+  --danger-fill: #A23B2A;
+  --on-amber: #1E1706;
+  --star: #9A640F;
+  --ok-soft: #DCEBD6;
+  --bad-soft: #F4DCD6;
+  --rec-soft: #F6E1DC;
+  --hf-soft: #E3EEF1;
+  --toast: #1E2318;
+
   --radius: 14px;
   --font: 'Noto Sans Hebrew', 'Segoe UI', Arial, sans-serif;
   --font-tr: 'Noto Serif Hebrew', 'Noto Sans Hebrew', 'David', serif;
+}
+
+/* Night (🌙 on home, or the phone's dark setting): dim and warm, for the dark. */
+.night {
+  color-scheme: dark;
+  --bg: #14160F; --surface: #1E2118; --ink: #DEDBCD; --ink-2: #B0B2A1; --ink-3: #9A9D8B;
+  --line: #3A3E32; --olive: #B9C98E; --olive-2: #A3B478; --olive-soft: #2C3321;
+  --amber: #C99236; --amber-soft: #33291A; --hl: #6A5417; --hl-ink: #F0DFAE; --danger: #E39A8A;
+  --c-learn: #B9C98E; --c-hf: #93BECB; --c-silent: #CBB48A; --c-list: #AEB5BA; --c-help: #C2B48C;
+  --c-sounds: #DD9F80; --c-task: #A3BFDA; --c-task-soft: #212A34; --ok: #8FC888;
+  --on-fill: #F1EFE4; --olive-fill: #4C5E33; --olive-fill-2: #5B6E3C; --hf-fill: #274B57;
+  --star: #E0AC50; --ok-soft: #22331F; --bad-soft: #3B211C; --rec-soft: #3A211C; --hf-soft: #1B2D33; --toast: #33372B;
 }
 
 * { box-sizing: border-box; }
@@ -57,8 +86,8 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 
 /* ── Buttons ───────────────────────────────────────── */
 .btn-primary {
-  background: var(--olive);
-  color: #fff;
+  background: var(--olive-fill);
+  color: var(--on-fill);
   border: 0;
   border-radius: 12px;
   padding: 0.8rem 1.4rem;
@@ -66,11 +95,24 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
   font-size: 1.1rem;
   min-height: 52px;
 }
-.btn-primary:active { background: var(--olive-2); }
+.btn-primary:active { background: var(--olive-fill-2); }
+.btn-primary:disabled { opacity: 0.4; }
+.btn-outline { background: var(--surface); color: var(--olive); border: 2px solid var(--olive); }
+.btn-outline:active { background: var(--olive-soft); }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+/* Small tools in a top bar: 🗑, 🎙, 🌙. */
+.btn-tool {
+  width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 1.3rem; line-height: 1; color: var(--ink-2);
+}
+.btn-tool svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn-tool:active { background: var(--olive-soft); }
+.btn-tool.on svg { fill: currentColor; }
+.bar-tools { display: inline-flex; gap: 0.25rem; }
 .btn-wide { width: 100%; }
 .btn-link {
   background: none; border: 0; padding: 0.5rem 0.25rem;
-  color: var(--olive); text-decoration: underline; font-size: 0.95rem;
+  color: var(--olive); text-decoration: underline; font-size: 0.95rem; min-height: 44px;
 }
 .btn-back {
   background: none; border: 0; padding: 0.5rem 0.25rem;
@@ -94,7 +136,12 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .btn-round.playing { background: var(--olive-soft); border-color: var(--olive); }
 .btn-round:disabled { opacity: 0.35; }
 .btn-star { color: var(--ink-3); }
-.btn-star.on { color: var(--amber); border-color: var(--amber); background: var(--amber-soft); }
+/* 🔊 on Learn: the main thing to do is listen. */
+.btn-play-main { width: 76px; height: 76px; background: var(--olive-fill); border-color: var(--olive-fill); }
+.btn-play-main svg { width: 38px; height: 38px; stroke: var(--on-fill); }
+.btn-play-main svg path:first-child { fill: var(--on-fill); }
+.btn-play-main.playing { background: var(--olive-fill-2); border-color: var(--amber); }
+.btn-star.on { color: var(--star); border-color: var(--amber); background: var(--amber-soft); }
 
 /* ── Sign-in ───────────────────────────────────────── */
 #screen-signin { justify-content: center; }
@@ -117,10 +164,27 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 
 /* ── Home ──────────────────────────────────────────── */
 .home-header { padding: 0.5rem 0 0.75rem; }
+.home-top { display: flex; align-items: center; justify-content: space-between; }
+.home-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 0.45rem; }
+.home-bar i { display: block; height: 100%; border-radius: 3px; background: var(--olive); }
 .home-stats { margin: 0.25rem 0 0; color: var(--ink-2); font-size: 1.05rem; }
 .home-stats b { color: var(--ink); font-size: 1.35em; font-weight: 700; }
 .home-stats .sep { margin: 0 0.4rem; color: var(--ink-3); }
 .home-rows { display: flex; flex-direction: column; gap: 0.7rem; }
+.home-rows-more .row { min-height: 66px; padding-block: 0.65rem; }
+.home-rows-more .row-label { font-size: 1.2rem; }
+.row-learn { min-height: 92px; }
+/* The next phrase, on one line. */
+#home-next { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-topics { margin: 0.7rem 0; }
+.home-topics summary {
+  min-height: 48px; display: flex; align-items: center; gap: 0.5rem; padding: 0 0.25rem;
+  font-weight: 600; color: var(--olive); cursor: pointer; list-style: none;
+}
+.home-topics summary::-webkit-details-marker { display: none; }
+/* Drawn mirrored in RTL: this shows as ‹ closed, and points down when open. */
+.home-topics summary::before { content: '›'; font-size: 1.4rem; line-height: 1; transition: transform 0.15s; }
+.home-topics[open] summary::before { transform: rotate(-90deg); }
 .row {
   display: flex; align-items: center; gap: 0.9rem;
   background: var(--surface); border: 1px solid var(--line);
@@ -131,7 +195,7 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .row:active { background: var(--olive-soft); }
 .row-icon { width: 34px; height: 34px; flex-shrink: 0; }
 .row-icon svg { width: 100%; height: 100%; fill: none; stroke: var(--accent, var(--olive)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.row-text { display: flex; flex-direction: column; }
+.row-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .row-label { font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
 .row-sub { color: var(--ink-2); font-size: 0.95rem; }
 .row-learn { --accent: var(--c-learn); }
@@ -143,7 +207,7 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .row-sounds { --accent: var(--c-sounds); }
 /* Hands-free is the way to improve (owner, 2026-12-05): a filled tile, not an outline. */
 .row.row-hf {
-  background: var(--c-hf); color: #fff; border-color: var(--c-hf);
+  background: var(--hf-fill); color: var(--on-fill); border-color: var(--hf-fill);
   border-inline-start-color: var(--amber); min-height: 92px;
   box-shadow: 0 3px 10px rgba(47, 87, 99, 0.28);
 }
@@ -152,8 +216,8 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .row-hf .row-sub { color: #D3E4E9; }
 .row-badge {
   display: inline-block; vertical-align: middle; margin-inline-start: 0.35rem;
-  background: var(--amber); color: #fff; border-radius: 999px;
-  font-size: 0.72rem; font-weight: 700; padding: 0.1rem 0.55rem; line-height: 1.5;
+  background: var(--amber); color: var(--on-amber); border-radius: 999px;
+  font-size: 0.78rem; font-weight: 700; padding: 0.1rem 0.55rem; line-height: 1.5;
 }
 /* The owner's small link to progress.html, under the footer: only for the master code. */
 .admin-link {
@@ -165,7 +229,7 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .admin-link:active { background: var(--line); }
 .admin-link svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .admin-tag {
-  background: var(--ink-2); color: #fff; border-radius: 3px;
+  background: var(--ink-2); color: var(--bg); border-radius: 3px;
   font-size: 0.66rem; font-weight: 700; padding: 0.05rem 0.35rem; letter-spacing: 0.02em;
 }
 .cloud { color: var(--olive-2); }
@@ -207,16 +271,18 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
   overflow: hidden; background: var(--surface);
 }
 .seg-btn {
-  border: 0; background: none; padding: 0.45rem 0.7rem; min-height: 40px;
+  border: 0; background: none; padding: 0.45rem 0.7rem; min-height: 44px;
   font-size: 0.95rem; color: var(--ink-2);
 }
 .seg-btn + .seg-btn { border-inline-start: 1px solid var(--line); }
-.seg-btn.on { background: var(--olive); color: #fff; font-weight: 600; }
+.seg-btn.on { background: var(--olive-fill); color: var(--on-fill); font-weight: 600; }
 .chip {
   border: 1.5px solid var(--line); background: var(--surface); border-radius: 999px;
-  padding: 0.4rem 0.8rem; min-height: 40px; font-size: 0.95rem; color: var(--ink-2);
+  padding: 0.4rem 0.8rem; min-height: 44px; font-size: 0.95rem; color: var(--ink-2);
   white-space: nowrap;
 }
+/* 🔁 and ⏱ (hands-free) share a line of their own. */
+.chip-opt { flex: 1 1 40%; padding-inline: 0.4rem; }
 .chip-star.on { border-color: var(--amber); background: var(--amber-soft); color: var(--hl-ink); font-weight: 600; }
 
 .card-area {
@@ -256,10 +322,17 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .w.hl { background: var(--hl); color: var(--hl-ink); }
 
 .card-actions { display: flex; justify-content: center; align-items: flex-start; gap: 1.25rem; margin-top: 1.1rem; }
+/* Learn: ☆ and 💡 on the sides of the big 🔊, which stays in the middle without them. */
+.card-actions-learn { display: grid; grid-template-columns: 1fr auto 1fr; justify-items: start; gap: 1.5rem; }
+.card-actions-learn .btn-star { justify-self: end; grid-column: 1; margin-top: 10px; }
+.card-actions-learn .play-col { grid-column: 2; }
+.card-actions-learn .btn-bd { grid-column: 3; margin-top: 10px; }
 /* 🔊 with AUTO under it (Learn). */
 .play-col { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
-.chip-auto { min-height: 28px; padding: 0.15rem 0.55rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; color: var(--ink-3); direction: ltr; }
-.chip-auto.on { background: var(--olive); border-color: var(--olive); color: #fff; }
+/* Small to look at; ::after makes the area that takes the tap 44px. */
+.chip-auto::after { content: ""; position: absolute; inset: -8px -6px; }
+.chip-auto { position: relative; min-height: 30px; padding: 0.15rem 0.65rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; color: var(--ink-3); direction: ltr; }
+.chip-auto.on { background: var(--olive-fill); border-color: var(--olive-fill); color: var(--on-fill); }
 
 .bar-bottom {
   flex-shrink: 0; padding: 0.75rem 0 calc(0.9rem + env(safe-area-inset-bottom));
@@ -292,7 +365,30 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .item-btns .btn-round svg { width: 22px; height: 22px; }
 .item-btns .btn-bd { font-size: 1.15rem !important; }
 .btn-learned { font-size: 0.85rem !important; font-weight: 600; color: var(--ink-3); }
-.btn-learned.on { background: var(--olive); color: #fff; border-color: var(--olive); }
+.btn-learned.on { background: var(--olive-fill); color: var(--on-fill); border-color: var(--olive-fill); }
+/* כל המשפטים: a row is ▶, the phrase, its ★ ✓ and ⋯ (the rest of the buttons). */
+#list { gap: 0.4rem; }
+.item.compact {
+  grid-template-columns: 36px minmax(0, 1fr) auto 44px; column-gap: 0.4rem; row-gap: 0; align-items: center;
+  padding: 0.35rem 0.5rem 0.35rem 0.1rem; cursor: pointer;
+}
+.item.compact .item-he { font-size: 1.05rem; line-height: 1.35; }
+.item.compact .item-tr { line-height: 1.5; }
+.item-text { display: flex; flex-direction: column; min-width: 0; }
+.item-play, .item-more { border: 0; background: none; padding: 0; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+.item-play { width: 36px; height: 36px; }
+.item-more { width: 44px; }
+.item-play svg { width: 24px; height: 24px; fill: none; stroke: var(--olive); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.item-play svg path:first-child { fill: var(--olive); }
+.item-play.playing { background: var(--olive-soft); box-shadow: 0 0 0 2px var(--olive); }
+.item-more svg { width: 24px; height: 24px; fill: var(--ink-3); }
+.item.open .item-more { background: var(--olive-soft); }
+.item-marks { display: inline-flex; gap: 0.4rem; font-weight: 700; }
+.mark-star { color: var(--star); }
+.mark-ok { color: var(--ok); }
+.item.compact .item-btns { grid-column: 1 / -1; padding: 0.4rem 0.4rem 0.3rem 0; }
+.item.compact .item-num { margin-inline-end: auto; }
+.item.compact .item-bd { margin: 0.2rem 0.4rem 0.4rem; }
 .list-empty { text-align: center; color: var(--ink-2); padding: 2rem 0; }
 /* A task's stage heading in the list (the cheat sheet). */
 .list-stage { font-weight: 700; color: var(--c-task); font-size: 1rem; margin: 0.6rem 0 -0.2rem; }
@@ -306,26 +402,26 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
   margin-inline: -1.125rem; padding-inline: 1.125rem;
 }
 .themes::-webkit-scrollbar { display: none; }
-.chip-theme { min-height: 36px; padding: 0.3rem 0.75rem; font-size: 0.92rem; flex-shrink: 0; }
-.chip-theme.on { background: var(--olive); border-color: var(--olive); color: #fff; font-weight: 600; }
+.chip-theme { min-height: 44px; padding: 0.3rem 0.75rem; font-size: 0.92rem; flex-shrink: 0; }
+.chip-theme.on { background: var(--olive-fill); border-color: var(--olive-fill); color: var(--on-fill); font-weight: 600; }
 /* "לפי חשיבות" (all phrases, most useful first) stands apart from the themes. */
 .chip-imp { border-color: var(--amber); color: var(--hl-ink); background: var(--amber-soft); font-weight: 600; }
-.chip-imp.on { background: var(--amber); border-color: var(--amber); color: #fff; }
+.chip-imp.on { background: var(--amber); border-color: var(--amber); color: var(--on-amber); }
 /* Home: progress per theme; tap opens Learn on that theme. */
-.home-themes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; margin: 0 0 0.8rem; }
+.home-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); gap: 0.4rem; margin: 0 0 0.4rem; }
 .theme-chip {
   display: flex; flex-direction: column; align-items: center; gap: 0.1rem; min-width: 0;
   background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
   padding: 0.35rem 0.3rem 0.4rem; min-height: 44px; font: inherit; color: var(--ink); cursor: pointer;
 }
 .theme-name { font-weight: 600; font-size: 0.88rem; line-height: 1.2; }
-.theme-count { font-size: 0.75rem; color: var(--ink-3); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.theme-count { font-size: 0.82rem; color: var(--ink-3); font-variant-numeric: tabular-nums; line-height: 1.2; }
 .theme-bar { align-self: stretch; margin-top: 0.15rem; height: 4px; border-radius: 2px; background: var(--olive-soft); overflow: hidden; }
 .theme-bar i { display: block; height: 100%; background: var(--olive); }
 .theme-chip.done { border-color: var(--olive); }
 /* Tasks (הכנה למשימה): their own colour, on home and in the chip row. */
-.home-tasks-wrap { margin: 0 0 0.6rem; }
-.home-label { font-size: 0.85rem; font-weight: 600; color: var(--ink-2); margin: 0 0 0.3rem; }
+.home-tasks-wrap { margin: 1rem 0; }
+.home-label { font-size: 0.95rem; font-weight: 600; color: var(--ink-2); margin: 0 0 0.3rem; }
 .home-tasks { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.35rem; }
 .task-chip { border-color: var(--c-task); background: var(--c-task-soft); }
 .task-chip .theme-name { color: var(--c-task); font-size: 0.95rem; }
@@ -335,7 +431,7 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .task-admin { border-style: dashed; }
 .task-admin .theme-name::after { content: ' 🔒'; font-size: 0.75em; }
 .chip-task { border-color: var(--c-task); color: var(--c-task); background: var(--c-task-soft); font-weight: 600; }
-.chip-task.on { background: var(--c-task); border-color: var(--c-task); color: #fff; }
+.chip-task.on { background: var(--task-fill); border-color: var(--task-fill); color: var(--on-fill); }
 
 /* ── 💡 Word breakdown ─────────────────────────────── */
 .btn-bd { font-size: 1.5rem; }
@@ -353,7 +449,7 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
   margin-inline-start: auto; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--hl-ink);
   background: transparent; border: 0; padding: 0.35rem 0; min-height: 36px; cursor: pointer;
 }
-.bd-toggle.on { color: var(--amber); }
+.bd-toggle.on { color: var(--star); }
 .item-bd { margin-top: 0.3rem; grid-column: 1 / -1; }
 
 /* ── Recycle bin ───────────────────────────────────── */
@@ -373,11 +469,11 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
   position: fixed; z-index: 20; left: 50%; transform: translateX(-50%);
   bottom: calc(6.5rem + env(safe-area-inset-bottom)); width: min(92vw, 500px);
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  background: var(--ink); color: #fff; border-radius: 12px; padding: 0.6rem 0.6rem 0.6rem 1rem;
+  background: var(--toast); color: var(--on-fill); border-radius: 12px; padding: 0.6rem 0.6rem 0.6rem 1rem;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
 }
 .toast-undo {
-  font: inherit; font-weight: 700; color: var(--hl); background: transparent;
+  font: inherit; font-weight: 700; color: #F2D98A; background: transparent;
   border: 0; padding: 0.5rem 0.9rem; min-height: 44px; cursor: pointer;
 }
 
@@ -400,7 +496,7 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 .help .hf-key { color: var(--c-hf); }
 .help .hf-must {
   display: block; margin: 0.4rem 0 0.6rem; padding: 0.6rem 0.8rem;
-  background: #E3EEF1; border-inline-start: 5px solid var(--c-hf); border-radius: 10px;
+  background: var(--hf-soft); border-inline-start: 5px solid var(--c-hf); border-radius: 10px;
   color: var(--ink); line-height: 1.55;
 }
 .help .hf-must b { color: var(--c-hf); font-size: 1.1em; display: block; margin-bottom: 0.2rem; }
@@ -425,8 +521,8 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 }
 .snd-tile:active, .snd-tile.playing { background: var(--olive-soft); border-color: var(--olive); }
 .snd-l {
-  font-family: var(--font-tr); font-size: 1rem; font-weight: 700; color: #fff;
-  background: var(--c-sounds); border-radius: 999px; min-width: 2em; padding: 0 0.45em; line-height: 1.6;
+  font-family: var(--font-tr); font-size: 1rem; font-weight: 700; color: var(--on-fill);
+  background: var(--sounds-fill); border-radius: 999px; min-width: 2em; padding: 0 0.45em; line-height: 1.6;
 }
 .snd-tr { font-family: var(--font-tr); color: var(--olive); font-size: 1.45rem; line-height: 1.5; }
 .snd-tr .dbl, .snd-fb-tr .dbl { font-weight: 900; color: var(--ink); }
@@ -447,8 +543,8 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
   background: var(--surface); border: 2px solid var(--line); border-radius: 12px; color: var(--ink);
 }
 .snd-answer:disabled { color: var(--ink-3); }
-.snd-answer.right { border-color: var(--ok); background: #DCEBD6; color: var(--ok); }
-.snd-answer.wrong { border-color: var(--danger); background: #F4DCD6; color: var(--danger); }
+.snd-answer.right { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.snd-answer.wrong { border-color: var(--danger); background: var(--bad-soft); color: var(--danger); }
 .snd-feedback { font-weight: 700; margin: 0.6rem 0 0; min-height: 1.5em; }
 .snd-feedback.ok { color: var(--ok); }
 .snd-feedback.bad { color: var(--danger); }
@@ -500,12 +596,12 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
 
 /* ── Recorder (IBN account): the owner's voice replaces a recording ── */
 .btn-rec { font-size: 1.4rem; }
-.btn-rec.on { border-color: var(--danger); background: #F6E1DC; }
+.btn-rec.on { border-color: var(--danger); background: var(--rec-soft); }
 .chip-rec { flex-shrink: 0; font-size: 1.1rem; padding-inline: 0.7rem; }
-.chip-rec.on { border-color: var(--danger); background: var(--danger); color: #fff; }
-.rec-note { margin: 0 0 0.5rem; padding: 0.5rem 0.7rem; border-radius: 10px; background: #F6E1DC; color: var(--danger); font-size: 0.92rem; font-weight: 600; }
+.chip-rec.on { border-color: var(--danger-fill); background: var(--danger-fill); color: var(--on-fill); }
+.rec-note { margin: 0 0 0.5rem; padding: 0.5rem 0.7rem; border-radius: 10px; background: var(--rec-soft); color: var(--danger); font-size: 0.92rem; font-weight: 600; }
 .rec-mode .snd-tile { border-style: dashed; border-color: var(--danger); }
-.snd-tile.has-rec { border-style: solid; background: #F6E1DC; }
+.snd-tile.has-rec { border-style: solid; background: var(--rec-soft); }
 .snd-tile.has-rec .snd-l::after { content: ' 🎙'; font-size: 0.8em; }
 .sheet {
   position: fixed; inset: 0; z-index: 30; background: rgba(20, 24, 16, 0.45);
@@ -530,10 +626,31 @@ button { font-family: inherit; font-size: inherit; color: inherit; cursor: point
   background: var(--surface); color: var(--danger); font: inherit; font-size: 1.25rem; font-weight: 700; cursor: pointer;
 }
 .rec-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--danger); }
-.rec-big.on { background: var(--danger); color: #fff; }
+.rec-big.on { background: var(--danger-fill); color: var(--on-fill); }
 .rec-big.on .rec-dot { background: #fff; border-radius: 3px; animation: rec-pulse 1s ease-in-out infinite; }
 @keyframes rec-pulse { 50% { opacity: 0.35; } }
 .rec-status { margin: 0; min-height: 1.3em; color: var(--ink-2); font-size: 0.95rem; }
 .rec-status.error { color: var(--danger); font-weight: 600; }
 .rec-uid code { direction: ltr; unicode-bidi: isolate; font-size: 0.85rem; background: var(--surface); padding: 0.1rem 0.3rem; border-radius: 4px; word-break: break-all; }
 .rec-close { align-self: center; min-width: 8rem; }
+
+/* ── Short screens (small phones, a browser with its bars) ── */
+@media (max-height: 700px) {
+  #screen-learn, #screen-hf, #screen-silent { padding-top: 0.4rem; }
+  .bar-top { min-height: 44px; }
+  .card { padding: 0.8rem 1rem 0.7rem; }
+  .card .he { font-size: 1.4rem; line-height: 1.3; }
+  .card .tr { font-size: 1.8rem; line-height: 1.6; }
+  .rule { margin: 0.6rem 0 0.4rem; }
+  .card-area { padding: 0.2rem 0 0.4rem; }
+  #learn-body .tap-hint { display: none; }
+  .card-actions { margin-top: 0.6rem; }
+  .btn-play-main { width: 64px; height: 64px; }
+  .card-actions-learn .btn-star, .card-actions-learn .btn-bd { margin-top: 4px; }
+  .caption { margin-top: 0.4rem; }
+  .options { padding: 0.2rem 0 0.3rem; gap: 0.35rem; }
+  .nav-row { padding: 0.15rem 0; }
+  .nav-row .btn-nav { width: 46px; height: 46px; }
+  .bar-bottom { padding-top: 0.45rem; padding-bottom: calc(0.5rem + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

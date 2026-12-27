@@ -165,6 +165,12 @@ can (infinitives and impersonal forms: "לחזור אחריו…", "✓ למדת
 app is for female soldiers too; the Arabic phrases themselves stay masculine.
 Code comments are English.
 
+**Colours and sizes (2026-12-27):** every colour is a variable in `:root`, with its night
+value in `.night` (style.css). Text colours (`--olive`, `--c-hf`…) turn light at night, so
+a fill under light text uses its own `--…-fill` with `--on-fill`; never `#fff` on `--olive`.
+Text needs 4.5:1 in both modes, a tap area 44px. `@media (max-height: 700px)` tightens the
+practice screens for small phones: check 320×568, 360×640 and 390×844.
+
 Back / next sit in a row right above the bottom bar: › (right) = next, ‹ (left)
 = back, and both stop at the ends. The app reopens on the last screen and phrase
 (`lastScreen`, `learnPosBy` per theme, `hfPos` / `slPos` per pool).

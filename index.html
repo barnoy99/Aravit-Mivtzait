@@ -4,6 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#3F4E2A">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    // Night mode before the first paint: the phone's own setting, unless picked with 🌙.
+    (function () {
+      var v = null;
+      try { v = localStorage.getItem('arabic_night'); } catch (e) {}
+      var night = v ? v === 'on' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+      if (night) document.documentElement.classList.add('night');
+    })();
+  </script>
   <title>ערבית מבצעית</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -11,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600;700&family=Noto+Serif+Hebrew:wght@500;600;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=25">
+  <link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
 <div id="app">
@@ -34,22 +44,23 @@
   <!-- ── Home ────────────────────────────────────────── -->
   <section id="screen-home" class="screen hidden">
     <header class="home-header">
-      <h1 class="brand">ערבית מבצעית</h1>
+      <div class="home-top">
+        <h1 class="brand">ערבית מבצעית</h1>
+        <button id="btn-night" class="btn-tool" aria-label="מצב לילה" aria-pressed="false" title="מצב לילה">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        </button>
+      </div>
       <p id="home-stats" class="home-stats"></p>
+      <div class="home-bar" aria-hidden="true"><i id="home-bar"></i></div>
     </header>
 
-    <div id="home-tasks-wrap" class="home-tasks-wrap hidden">
-      <h2 class="home-label">הכנה למשימה</h2>
-      <div id="home-tasks" class="home-tasks" aria-label="הכנה למשימה"></div>
-    </div>
-    <div id="home-themes" class="home-themes" aria-label="התקדמות לפי נושא"></div>
-
-    <nav class="home-rows">
+    <!-- First the two that matter: go on learning, then hands-free (הכי מומלץ, owner). -->
+    <nav class="home-rows" aria-label="תרגול">
       <button class="row row-learn" data-go="learn">
         <span class="row-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>
         </span>
-        <span class="row-text"><span class="row-label">למידה</span><span class="row-sub">משפט חדש בכל פעם, עם קול</span></span>
+        <span class="row-text"><span class="row-label">למידה</span><span id="home-next" class="row-sub">משפט חדש בכל פעם, עם קול</span></span>
       </button>
       <button class="row row-hf" data-go="hf">
         <span class="row-icon" aria-hidden="true">
@@ -57,6 +68,14 @@
         </span>
         <span class="row-text"><span class="row-label">ידיים חופשיות <span class="row-badge">הכי מומלץ</span></span><span class="row-sub">הדרך הכי טובה להשתפר · גם עם הטלפון בכיס</span></span>
       </button>
+    </nav>
+
+    <div id="home-tasks-wrap" class="home-tasks-wrap hidden">
+      <h2 class="home-label">הכנה למשימה</h2>
+      <div id="home-tasks" class="home-tasks" aria-label="הכנה למשימה"></div>
+    </div>
+
+    <nav class="home-rows home-rows-more" aria-label="עוד">
       <button class="row row-silent" data-go="silent">
         <span class="row-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/></svg>
@@ -75,6 +94,14 @@
         </span>
         <span class="row-text"><span class="row-label">צלילה לעומק</span><span class="row-sub">התעתיק, הגייה ודקדוק בסיסי</span></span>
       </button>
+    </nav>
+
+    <details class="home-topics">
+      <summary>התקדמות לפי נושא</summary>
+      <div id="home-themes" class="home-themes" aria-label="התקדמות לפי נושא"></div>
+    </details>
+
+    <nav class="home-rows">
       <button class="row row-help" data-go="help">
         <span class="row-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>
@@ -98,6 +125,12 @@
   <section id="screen-learn" class="screen hidden">
     <header class="bar-top">
       <button class="btn-back" data-go="home">→ בית</button>
+      <span class="bar-tools">
+        <button id="learn-rec" class="btn-tool btn-rec hidden" aria-label="להקליט את המשפט בקול שלי">🎙</button>
+        <button id="learn-bin" class="btn-tool btn-bin" aria-label="לסל המחזור">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>
+        </button>
+      </span>
     </header>
     <div id="learn-themes" class="themes" role="group" aria-label="נושא"></div>
     <div id="learn-body" class="card-area">
@@ -108,19 +141,15 @@
         <p id="learn-tr" class="tr"></p>
         <p class="tap-hint">נגיעה במילה מראה את המילה המקבילה</p>
       </div>
-      <div class="card-actions">
+      <div class="card-actions card-actions-learn">
+        <button id="learn-star" class="btn-round btn-star" aria-label="סימון בכוכב">☆</button>
         <span class="play-col">
-          <button id="learn-play" class="btn-round" aria-label="השמעה בערבית">
+          <button id="learn-play" class="btn-round btn-play-main" aria-label="השמעה בערבית">
             <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
           </button>
           <button id="learn-auto" class="chip chip-auto" aria-pressed="false" title="משמיע את הערבית בכל מעבר למשפט אחר">AUTO</button>
         </span>
-        <button id="learn-star" class="btn-round btn-star" aria-label="סימון בכוכב">☆</button>
         <button id="learn-bd" class="btn-round btn-bd" aria-label="פירוק המילים" aria-expanded="false">💡</button>
-        <button id="learn-rec" class="btn-round btn-rec hidden" aria-label="להקליט את המשפט בקול שלי">🎙</button>
-        <button id="learn-bin" class="btn-round btn-bin" aria-label="לסל המחזור">
-          <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>
-        </button>
       </div>
       <ul id="learn-bd-box" class="bd hidden"></ul>
     </div>
@@ -135,7 +164,7 @@
       <button id="learn-prev" class="btn-nav" aria-label="הקודם"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     </div>
     <footer id="learn-footer" class="bar-bottom">
-      <button id="learn-know" class="btn-primary btn-wide">✓ למדתי</button>
+      <button id="learn-know" class="btn-primary btn-outline btn-wide">✓ למדתי</button>
     </footer>
   </section>
 
@@ -143,6 +172,11 @@
   <section id="screen-hf" class="screen hidden">
     <header class="bar-top">
       <button class="btn-back" data-go="home">→ בית</button>
+      <span class="bar-tools">
+        <button id="hf-bin" class="btn-tool btn-bin" aria-label="לסל המחזור">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>
+        </button>
+      </span>
     </header>
     <div id="hf-themes" class="themes" role="group" aria-label="נושא"></div>
     <div class="options" id="hf-options">
@@ -152,8 +186,8 @@
         <button class="seg-btn" data-pool="all">הכל</button>
       </div>
       <button class="chip chip-star" data-staronly aria-pressed="false">⭐ בלבד</button>
-      <button id="hf-reps" class="chip" aria-label="כמה פעמים לשמוע את הערבית: נגיעה מחליפה">🔁 3×</button>
-      <button id="hf-pace" class="chip" aria-label="זמן לחזור: 1 איטי, 5 מהיר">⏱ 3</button>
+      <button id="hf-reps" class="chip chip-opt" title="כמה פעמים שומעים את הערבית: נגיעה מחליפה">🔁 חזרות: 3</button>
+      <button id="hf-pace" class="chip chip-opt" title="כמה זמן יש להגיד ולחזור: נגיעה מחליפה">⏱ הפסקה: בינונית</button>
     </div>
     <div id="hf-body" class="card-area tap-area">
       <p id="hf-cat" class="cat"></p>
@@ -168,6 +202,7 @@
     </div>
     <div id="hf-empty" class="done hidden">
       <p id="hf-empty-text"></p>
+      <button id="hf-empty-go" class="btn-primary hidden" data-go="learn">ללמידה</button>
     </div>
     <div class="nav-row">
       <button id="hf-next" class="btn-nav" aria-label="הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -178,9 +213,6 @@
       <button id="hf-star" class="btn-round btn-star" aria-label="סימון בכוכב">☆</button>
       <button id="hf-bd" class="btn-round btn-bd" aria-label="פירוק המילים" aria-expanded="false">💡</button>
       <button id="hf-toggle" class="btn-primary">▶ התחל</button>
-      <button id="hf-bin" class="btn-round btn-bin" aria-label="לסל המחזור">
-        <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>
-      </button>
     </footer>
   </section>
 
@@ -188,6 +220,11 @@
   <section id="screen-silent" class="screen hidden">
     <header class="bar-top">
       <button class="btn-back" data-go="home">→ בית</button>
+      <span class="bar-tools">
+        <button id="sl-bin" class="btn-tool btn-bin" aria-label="לסל המחזור">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>
+        </button>
+      </span>
     </header>
     <div id="sl-themes" class="themes" role="group" aria-label="נושא"></div>
     <div class="options" id="sl-options">
@@ -220,6 +257,7 @@
     </div>
     <div id="sl-empty" class="done hidden">
       <p id="sl-empty-text"></p>
+      <button id="sl-empty-go" class="btn-primary hidden" data-go="learn">ללמידה</button>
     </div>
     <div class="nav-row">
       <button id="sl-next" class="btn-nav" aria-label="הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -230,9 +268,6 @@
       <button id="sl-star" class="btn-round btn-star" aria-label="סימון בכוכב">☆</button>
       <button id="sl-bd" class="btn-round btn-bd" aria-label="פירוק המילים" aria-expanded="false">💡</button>
       <button id="sl-advance" class="btn-primary">גלה</button>
-      <button id="sl-bin" class="btn-round btn-bin" aria-label="לסל המחזור">
-        <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>
-      </button>
     </footer>
   </section>
 
@@ -241,7 +276,7 @@
     <div class="bar-sticky">
       <header class="bar-top">
         <button class="btn-back" data-go="home">→ בית</button>
-        <input id="list-search" class="search" type="search" placeholder="חיפוש בעברית או בתעתיק">
+        <input id="list-search" class="search" type="search" placeholder="חיפוש" aria-label="חיפוש בעברית או בתעתיק">
         <button id="list-star" class="chip chip-star" aria-pressed="false">⭐ בלבד</button>
       </header>
       <div id="list-themes" class="themes" role="group" aria-label="נושא"></div>
@@ -294,46 +329,46 @@
       <div class="quick">
         <h3>להתחלה מהירה</h3>
         <ol>
-          <li>במסך הראשי בוחרים משימה (<b>חסם בדרך</b>, <b>יזומות</b>, <b>סיור מול הגדר</b>), או פשוט מתחילים מ"לפי חשיבות".</li>
+          <li>במסך הראשי בוחרים משימה (<b>חסם בדרך</b>, <b>יזומות</b>, <b>סיור מול הגדר</b>, <b>מעצר בבית</b>), או פשוט מתחילים מ"לפי חשיבות".</li>
           <li><b>למידה</b>: עוברים על המשפטים, שומעים ב־🔊 וחוזרים בקול. כשיודעים, לוחצים <b>✓ למדתי</b>.</li>
           <li><b>ידיים חופשיות</b>: <b class="hf-key">הדרך הכי טובה להשתפר.</b> חוזרים על מה שלמדתם, בקול, גם עם הטלפון בכיס: באוטובוס, בניקיונות, בשטיפת כלים.</li>
-          <li><b>בשטח</b>: <b>כל המשפטים</b> ← בוחרים את המשימה, וכל משפט נמצא לפי השלב, עם ▶.</li>
+          <li><b>בשטח</b>: <b>כל המשפטים</b> ← בוחרים את המשימה, וכל משפט נמצא לפי השלב. נגיעה במשפט משמיעה אותו.</li>
         </ol>
       </div>
       <p>האפליקציה מלמדת משפטים קצרים בערבית פלסטינית מדוברת, כמו שמדברים באזור, לפקודות ולשיחה בשטח. הערבית כתובה באותיות עבריות עם ניקוד (תעתיק), ומוקלטת בקול של דובר ערבית.</p>
       <p><b>מתחילים מהחשוב.</b> ב"לפי חשיבות" המשפטים מסודרים מהשימושי ביותר בשטח. מי שלומד רק את הראשונים כבר מכסה את מה שהכי צריך.</p>
 
       <h3>הכנה למשימה</h3>
-      <p>לפני משימה בוחרים אותה במסך הראשי: <b>חסם בדרך</b>, <b>יזומות</b> או <b>סיור מול הגדר</b>. מקבלים בדיוק את המשפטים של המשימה, לפי הסדר שבו אומרים אותם בשטח, שלב אחרי שלב (למשל עצירת הרכב ← מסמכים ← תשאול). על כל כרטיס כתוב באיזה שלב הוא. המשימה עובדת בכל המצבים, וגם ב<b>כל המשפטים</b>.</p>
+      <p>לפני משימה בוחרים אותה במסך הראשי: <b>חסם בדרך</b>, <b>יזומות</b>, <b>סיור מול הגדר</b> או <b>מעצר בבית</b>. מקבלים בדיוק את המשפטים של המשימה, לפי הסדר שבו אומרים אותם בשטח, שלב אחרי שלב (למשל עצירת הרכב ← מסמכים ← תשאול). על כל כרטיס כתוב באיזה שלב הוא. המשימה עובדת בכל המצבים, וגם ב<b>כל המשפטים</b>.</p>
 
       <h3>שלושה מצבים</h3>
       <ul>
         <li><b>למידה</b>: משפט חדש בכל פעם, בעברית ובתעתיק. 🔊 משמיע בערבית; <b>AUTO</b> מתחתיו משמיע כל משפט מעצמו כשעוברים אליו. כשיודעים אותו, לוחצים <b>✓ למדתי</b>.</li>
-        <li><b>ידיים חופשיות</b>:<span class="hf-must"><b>זאת הדרך הכי טובה ללמוד ולהשתפר.</b> שומעים משפט בעברית, חושבים, שולפים מהזיכרון איך אומרים אותו בערבית, ואומרים אותו בקול או בלב. בדיוק המאמץ הזה של לשלוף ולהגיד הוא מה שמקבע את המשפט בראש. ואפשר לעשות את זה כמעט בכל מקום: באוטובוס, בהליכה, בניקיונות, בשטיפת כלים. מי שרוצה להשתפר באמת: ידיים חופשיות הופכות זמן מת לזמן לימוד.</span>איך זה עובד: שומעים את המשפט בעברית, מנסים להגיד אותו בערבית בקול, ואז שומעים את התשובה וחוזרים אחריה. אפשר עם הטלפון בכיס. נגיעה במסך עוצרת וממשיכה. יש שתי הגדרות: <b>🔁</b> קובע כמה פעמים שומעים את הערבית בכל משפט (1–5), ו־<b>⏱</b> קובע כמה זמן יש להגיד ולחזור אחרי כל השמעה, עד שהמשפט נשמע שוב או עד שעוברים למשפט הבא (1 = הכי הרבה זמן, 5 = הכי מהר). ⏱ לא משנה את מהירות הדיבור, רק את ההפסקות.</li>
+        <li><b>ידיים חופשיות</b>:<span class="hf-must"><b>זאת הדרך הכי טובה ללמוד ולהשתפר.</b> שומעים משפט בעברית, חושבים, שולפים מהזיכרון איך אומרים אותו בערבית, ואומרים אותו בקול או בלב. בדיוק המאמץ הזה של לשלוף ולהגיד הוא מה שמקבע את המשפט בראש. ואפשר לעשות את זה כמעט בכל מקום: באוטובוס, בהליכה, בניקיונות, בשטיפת כלים. מי שרוצה להשתפר באמת: ידיים חופשיות הופכות זמן מת לזמן לימוד.</span>איך זה עובד: שומעים את המשפט בעברית, מנסים להגיד אותו בערבית בקול, ואז שומעים את התשובה וחוזרים אחריה. אפשר עם הטלפון בכיס. נגיעה במסך עוצרת וממשיכה. יש שתי הגדרות: <b>🔁</b> קובע כמה פעמים שומעים את הערבית בכל משפט (1–5), ו־<b>⏱</b> קובע כמה זמן יש להגיד ולחזור אחרי כל השמעה, עד שהמשפט נשמע שוב או עד שעוברים למשפט הבא (מהפסקה ארוכה מאוד עד קצרה מאוד). ⏱ לא משנה את מהירות הדיבור, רק את ההפסקות.</li>
         <li><b>בשקט</b>: כרטיסיות בלי קול. רואים עברית, אומרים בערבית בראש, נוגעים כדי לגלות. ידעתם? <b>✓ ידעתי</b> מסמן את המשפט כנלמד.</li>
       </ul>
       <p>בכל מצב, החצים מעל הכפתור התחתון עוברים משפט: <b>›</b> לבא, <b>‹</b> לקודם. כשחוזרים לאפליקציה, היא נפתחת באותו מקום.</p>
 
       <h3>מה מתרגלים</h3>
       <ul>
-        <li><b>השורה למעלה</b> (גם בכל המשפטים): <b>לפי חשיבות</b> = כל המשפטים, מהשימושי ביותר בשטח. אחריה המשימות, ואחריהן הנושאים (שליטה, רכב, שדה…). במסך הראשי רואים כמה נלמד בכל משימה ונושא, ונגיעה פותחת אותם בלמידה.</li>
+        <li><b>השורה למעלה</b> (גם בכל המשפטים): <b>לפי חשיבות</b> = כל המשפטים, מהשימושי ביותר בשטח. אחריה המשימות, ואחריהן הנושאים (שליטה, רכב, שדה…). במסך הראשי רואים כמה נלמד בכל משימה, ולמטה, ב<b>התקדמות לפי נושא</b>, בכל נושא. נגיעה פותחת אותם בלמידה.</li>
         <li><b>חדשים / נלמדו / הכל</b> (בידיים חופשיות ובשקט): על אילו משפטים עוברים. ידיים חופשיות מתחילות ב"נלמדו", לחזרה על מה שכבר נלמד.</li>
         <li><b>⭐ בלבד</b>: רק המשפטים שסימנתם בכוכב.</li>
-        <li><b>🔁 1×–5×</b> (בידיים חופשיות): כמה פעמים לשמוע את הערבית בכל משפט. נגיעה מחליפה.</li>
-        <li><b>⏱ 1–5</b> (בידיים חופשיות): אורך ההפסקה לחזור על המשפט, לפני ההשמעה הבאה ולפני המשפט הבא: 1 = הכי הרבה זמן, 5 = הכי מהר. הקול עצמו לא מאיץ.</li>
+        <li><b>🔁 חזרות</b> (בידיים חופשיות, 1–5): כמה פעמים לשמוע את הערבית בכל משפט. נגיעה מחליפה.</li>
+        <li><b>⏱ הפסקה</b> (בידיים חופשיות): כמה זמן יש לחזור על המשפט, לפני ההשמעה הבאה ולפני המשפט הבא: מארוכה מאוד עד קצרה מאוד. הקול עצמו לא מאיץ.</li>
       </ul>
 
       <h3>✓ למדתי, ⭐ ו־🗑</h3>
       <ul>
         <li><b>✓ למדתי</b>: המשפט עובר ל"נלמדו" ולא מופיע יותר בלמידה. בידיים חופשיות ובשקט הוא מופיע ב"נלמדו" וב"הכל", לחזרה. משפט שנלמד מסומן כנלמד בכל מקום: בכל המשימות והנושאים שהוא נמצא בהם.</li>
         <li><b>⭐</b>: מסמנים משפט ששווה לשמור, למשל משפט קשה. ⭐ לא משנה כלום בתרגול, חוץ מ"⭐ בלבד" שמתרגל רק אותם.</li>
-        <li><b>🗑</b>: משפט קל מדי או לא רלוונטי עובר ל<b>סל מחזור</b> ולא מופיע יותר בשום מקום. בתחתית <b>כל המשפטים</b> נכנסים לסל ומחזירים אותו.</li>
-        <li>טעיתם? ב<b>כל המשפטים</b> (במסך הראשי) אפשר לחפש כל משפט, לבטל לו ✓ או לסמן ⭐.</li>
+        <li><b>🗑</b> (למעלה, בפינה): משפט קל מדי או לא רלוונטי עובר ל<b>סל מחזור</b> ולא מופיע יותר בשום מקום. בתחתית <b>כל המשפטים</b> נכנסים לסל ומחזירים אותו.</li>
+        <li>טעיתם? ב<b>כל המשפטים</b> (במסך הראשי) אפשר לחפש כל משפט, וב־⋯ שלידו לבטל לו ✓, לסמן ⭐ או לראות 💡.</li>
       </ul>
 
       <h3>שליפה מהירה בשטח</h3>
       <ul>
-        <li>ב<b>כל המשפטים</b> בוחרים משימה בשורה למעלה (למשל <b>חסם בדרך</b>) ורואים את כל המשפטים שלה לפי השלבים, עם ▶ לכל אחד. <b>⭐ בלבד</b> משאיר רק את המשפטים שסימנתם.</li>
+        <li>ב<b>כל המשפטים</b> בוחרים משימה בשורה למעלה (למשל <b>חסם בדרך</b>) ורואים את כל המשפטים שלה לפי השלבים. נגיעה במשפט משמיעה אותו, ו־⋯ פותח את שאר הכפתורים. <b>⭐ בלבד</b> משאיר רק את המשפטים שסימנתם.</li>
       </ul>
 
       <h3>על הכרטיס</h3>
@@ -341,6 +376,9 @@
         <li><b>מילה מול מילה</b>: נגיעה במילה בעברית מדגישה את המילה המקבילה בערבית. ככה לומדים גם את המילים, לא רק את המשפט.</li>
         <li><b>💡</b>: פירוק המילים. מראה מה כל מילה בערבית אומרת ואיך המשפט בנוי, למשל גִ'יבּ = תביא, גִ'יבּוֹ = תביא אותו.</li>
       </ul>
+
+      <h3>מצב לילה</h3>
+      <p>🌙 במסך הראשי מחליף בין מסך בהיר לכהה. בלי לגעת בו, האפליקציה הולכת לפי ההגדרה של הטלפון.</p>
 
       <h3>צלילה לעומק</h3>
       <p>פרקים קצרים על איך הערבית בנויה, כל אחד עם דוגמאות לשמיעה ומבחן קצר. כדאי להתחיל ב<b>איך קוראים את התעתיק</b>: מה זה ק, ע', ח' ואות מודגשת. ב<b>הגייה</b>: ד מול צ', ת מול ט, ח מול ח' ו־כּ, ור מול ע'. אחריהם: ה' הידיעה, כינויי גוף, לאישה ולקבוצה, עבר־הווה־עתיד, שלילה ושאלות, ומספרים וזמן. כל הדוגמאות לזכר, לנקבה ולרבים נמצאות רק כאן; המשפטים עצמם בזכר.</p>
@@ -399,6 +437,6 @@
 <script src="sounds.js?v=5"></script>
 <script src="dive.js?v=10"></script>
 <script src="rec.js?v=3"></script>
-<script src="app.js?v=31"></script>
+<script src="app.js?v=32"></script>
 </body>
 </html>

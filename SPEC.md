@@ -116,6 +116,17 @@ and the ranked phrase list is in `PHRASES-DRAFT.md`.
   Silent unless asked (owner, 2026-12-17): 🔊 under the card plays the Arabic once it is revealed
   (dimmed before, so it never gives the answer away), and AUTO under it plays it the moment it is revealed.
   No sound. After the reveal, **✓ ידעתי** marks the phrase learned (owner, 2026-12-03).
+- **Design pass (owner, 2026-12-27: "change all that you think should change"):**
+  - Home, in order: progress line · **למידה**, which names the next phrase ("ממשיכים: …",
+    with the task or theme it is in) · hands-free (the only filled tile, הכי מומלץ) · tasks ·
+    the other modes · themes folded under "התקדמות לפי נושא" · help.
+  - **Night mode** (🌙 on home): follows the phone's setting until tapped. Per phone.
+  - Learn: 🔊 is the big button in the middle, ☆ and 💡 beside it, ✓ למדתי an outline.
+    🗑 sits in the top bar on Learn, hands-free and silent, away from the main buttons.
+  - כל המשפטים: compact rows. A tap plays the phrase, ★ ✓ show on the row, ⋯ opens
+    ☆ ✓ 💡 🗑 (and the theme); in an open row a tap on a word shows its match.
+  - Hands-free options in words: "🔁 חזרות: 3", "⏱ הפסקה: בינונית" (still 1–5 inside).
+  - An empty נלמדו round offers a "ללמידה" button.
 - **Pool switch** for hands-free and silent: New / Learned / All, one per mode.
   Hands-free starts on Learned (owner, 2026-12-03: it is for reviewing); silent on New.
 - **⭐ Keep:** star any phrase. Every mode has a "⭐ only" toggle.

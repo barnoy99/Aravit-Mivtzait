@@ -409,6 +409,8 @@
   function onWordTap(e) {
     var w = e.target.closest ? e.target.closest('.w') : null;
     if (!w) return false;
+    if (w.closest('#sl-body') && !slRevealed) return false;         // בשקט before the reveal: the tap reveals
+    if (w.closest('.item.compact') && !w.closest('.item.open')) return false;   // a closed list row: the tap plays
     var box = w.parentNode, other = box._other, p = box._phrase;
     if (!p || !other) return false;
     var side = w.getAttribute('data-side'), i = +w.getAttribute('data-i');
@@ -906,11 +908,40 @@
     var stars = act.filter(function (p) { return isStar(p.id); }).length;
     $('home-stats').innerHTML = '<span dir="ltr"><b>' + learned + '</b> / ' + total + '</span> נלמדו' +
       '<span class="sep">·</span><b>' + stars + '</b> ⭐';
+    $('home-bar').style.width = (total ? 100 * learned / total : 0) + '%';
+    // למידה says where it goes on: the next phrase, and the task or theme it is in.
+    var q = learnQueue(), next = q.list[q.idx], t = curTask();
+    var where = t ? t.name : state.theme;
+    $('home-next').textContent = !next ? (where ? where + ': הכל נלמד ✓' : 'הכל נלמד ✓')
+      : (learned || where ? 'ממשיכים' : 'מתחילים') + (where ? ' ב' + where : '') + ': ' + next.he;
     renderHomeThemes(act);
     $('home-user').textContent = user.master ? 'מנהל (' + user.code + ') · 🎙 פעיל' : 'קוד ' + user.code;
     $('admin-progress').classList.toggle('hidden', !user.master);   // small link to the team's progress page (progress.html)
     setCloudMark();
   };
+
+  // 🌙: night colours. Follows the phone until tapped; tapping back to what the phone
+  // says follows it again. Per phone, not per user ('arabic_night' = 'on' | 'off').
+  var NIGHT_KEY = 'arabic_night';
+  var nightMq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  function nightPick() { try { return localStorage.getItem(NIGHT_KEY); } catch (e) { return null; } }
+  function setNight() {
+    var v = nightPick(), on = v ? v === 'on' : !!(nightMq && nightMq.matches);
+    document.documentElement.classList.toggle('night', on);
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', on ? '#14160F' : '#3F4E2A');
+    $('btn-night').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('btn-night').classList.toggle('on', on);
+  }
+  $('btn-night').addEventListener('click', function () {
+    var on = !document.documentElement.classList.contains('night');
+    try {
+      if (on === !!(nightMq && nightMq.matches)) localStorage.removeItem(NIGHT_KEY);
+      else localStorage.setItem(NIGHT_KEY, on ? 'on' : 'off');
+    } catch (e) {}
+    setNight();
+  });
+  if (nightMq) { if (nightMq.addEventListener) nightMq.addEventListener('change', setNight); else nightMq.addListener(setNight); }
+  setNight();
 
   // Home: learned / total per task and per theme. Tapping one opens Learn on it.
   function homeChip(box, key, name, list, cls) {
@@ -977,19 +1008,24 @@
     $('learn-done-text').textContent = state.theme
       ? 'כל המשפטים ' + themePhrase() + ' נלמדו. אפשר לבחור נושא אחר למעלה, או "לפי חשיבות".'
       : 'כל המשפטים נלמדו. אפשר לחזור עליהם ב"ידיים חופשיות" או ב"בשקט".';
-    learnList = ordered(active().filter(function (p) { return !isLearned(p.id) && inTheme(p); }));
-    learnIdx = 0;
+    var q = learnQueue();
+    learnList = q.list; learnIdx = q.idx;
+    showLearn();
+  };
+  // What Learn goes through now, and the card it resumes on (home shows it too).
+  function learnQueue() {
+    var list = ordered(active().filter(function (p) { return !isLearned(p.id) && inTheme(p); })), idx = 0;
     // Each theme (and "by importance") remembers its own place.
     var pos = state.learnPosBy[themeKey()];
     if (pos) {
       var at = byId[pos];
       if (at) {
         // Resume on that card, or on the first unlearned one after it.
-        for (var i = 0; i < learnList.length; i++) if (orderOf(learnList[i]) >= orderOf(at)) { learnIdx = i; break; }
+        for (var i = 0; i < list.length; i++) if (orderOf(list[i]) >= orderOf(at)) { idx = i; break; }
       }
     }
-    showLearn();
-  };
+    return { list: list, idx: idx };
+  }
   LEAVE.learn = function () { cancelSpeech(); };
   function showLearn() {
     cancelSpeech();
@@ -1000,6 +1036,8 @@
     $('learn-counter').textContent = empty ? '' : (learnIdx + 1) + ' / ' + learnList.length;
     $('learn-prev').disabled = empty || learnIdx === 0;
     $('learn-next').disabled = empty || learnIdx >= learnList.length - 1;
+    $('learn-bin').disabled = empty;
+    markLearnRec();
     if (empty) return;
     var p = learnList[learnIdx];
     $('learn-cat').textContent = cardLabel(p);
@@ -1009,7 +1047,6 @@
     $('learn-bd').classList.remove('on');
     $('learn-bd').setAttribute('aria-expanded', 'false');
     $('learn-bd-box').classList.add('hidden');
-    markLearnRec();
     setAutoBtn();
     if (state.learnPosBy[themeKey()] !== p.id) { state.learnPosBy[themeKey()] = p.id; save(); }
   }
@@ -1105,6 +1142,10 @@
     if (state[pk] === 'new') return 'אין משפטים חדשים, הכל נלמד ✓. אפשר לבחור "נלמדו" או "הכל".';
     return 'אין משפטים.';
   }
+  // Nothing learned yet: the way out of an empty round is Learn.
+  function showEmptyGo(btn, pk, empty) {
+    btn.classList.toggle('hidden', !(empty && state[pk] === 'learned' && !state.starOnly));
+  }
   function indexFor(list, posMap, pk) {
     var id = posMap[poolKey(pk)];
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return i;
@@ -1118,12 +1159,17 @@
   ENTER.hf = function () {
     renderThemes($('hf-themes'));
     renderOptions($('hf-options'), 'hfPool');
-    $('hf-pace').textContent = '⏱ ' + state.pace;
-    $('hf-reps').textContent = '🔁 ' + state.reps + '×';
+    setHfOpts();
     hfStop();
     hfLoadList();
   };
   LEAVE.hf = function () { hfStop(); };
+  // The two options in words: ⏱ is the pause, not the voice speed.
+  var PACE_NAME = ['', 'ארוכה מאוד', 'ארוכה', 'בינונית', 'קצרה', 'קצרה מאוד'];
+  function setHfOpts() {
+    $('hf-pace').textContent = '⏱ הפסקה: ' + PACE_NAME[state.pace];
+    $('hf-reps').textContent = '🔁 חזרות: ' + state.reps;
+  }
 
   function hfLoadList() {
     hfList = poolList('hfPool');
@@ -1132,6 +1178,7 @@
     $('hf-body').classList.toggle('hidden', empty);
     $('hf-empty').classList.toggle('hidden', !empty);
     $('hf-empty-text').textContent = empty ? emptyText('hfPool') : '';
+    showEmptyGo($('hf-empty-go'), 'hfPool', empty);
     $('hf-toggle').disabled = empty;
     $('hf-star').disabled = empty;
     $('hf-bin').disabled = empty;
@@ -1256,11 +1303,11 @@
   });
   $('hf-pace').addEventListener('click', function () {
     state.pace = state.pace % 5 + 1; save();
-    this.textContent = '⏱ ' + state.pace;
+    setHfOpts();
   });
   $('hf-reps').addEventListener('click', function () {   // applies from the next phrase
     state.reps = state.reps % 5 + 1; save();
-    this.textContent = '🔁 ' + state.reps + '×';
+    setHfOpts();
   });
   bindThemes($('hf-themes'), function () { hfStop(); hfLoadList(); });
   bindOptions($('hf-options'), 'hfPool', function (what) {
@@ -1281,6 +1328,7 @@
     $('sl-body').classList.toggle('hidden', empty);
     $('sl-empty').classList.toggle('hidden', !empty);
     $('sl-empty-text').textContent = empty ? emptyText('pool') : '';
+    showEmptyGo($('sl-empty-go'), 'pool', empty);
     $('sl-advance').disabled = empty;
     $('sl-star').disabled = empty;
     $('sl-bin').disabled = empty;
@@ -1302,7 +1350,8 @@
     $('sl-hidden').classList.toggle('hidden', reveal);
     resetBd($('sl-bd'), $('sl-bd-box'), p);
     $('sl-advance').textContent = reveal ? 'הבא' : 'גלה';
-    $('sl-hint').textContent = reveal ? 'נגיעה במסך = הכרטיס הבא' : 'נגיעה במסך = גלה את הערבית';
+    $('sl-hint').textContent = 'נגיעה במסך = הכרטיס הבא';
+    $('sl-hint').style.visibility = reveal ? '' : 'hidden';   // before the reveal the card itself says what to do
     $('sl-know').classList.toggle('hidden', !reveal || isLearned(p.id));
     setStarBtn($('sl-star'), p.id);
     state.slPos[poolKey('pool')] = p.id; save();
@@ -1413,12 +1462,17 @@
       }
       shown++;
       var li = document.createElement('li');
-      li.className = 'item';
+      li.className = 'item compact';
+      // One line of Hebrew and one of Arabic; a tap plays it. ⋯ opens the rest, and
+      // in an open row a tap on a word shows its match, as on the cards.
       li.innerHTML =
-        (state.theme ? '' : '<span class="item-num"></span>') +
-        '<span class="item-he"></span><span class="item-tr"></span>' +
-        '<span class="item-btns">' +
-          '<button class="btn-round" data-act="play" aria-label="השמעה">' + SPEAKER_SVG + '</button>' +
+        '<button class="item-play" data-act="play" aria-label="השמעה">' + SPEAKER_SVG + '</button>' +
+        '<span class="item-text"><span class="item-he"></span><span class="item-tr"></span></span>' +
+        '<span class="item-marks"></span>' +
+        '<button class="item-more" data-act="more" aria-label="עוד" aria-expanded="false">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>' +
+        '<span class="item-btns hidden">' +
+          '<span class="item-num"></span>' +
           '<button class="btn-round btn-star" data-act="star" aria-label="כוכב"></button>' +
           '<button class="btn-round btn-learned" data-act="learned" aria-label="נלמד">✓</button>' +
           (p.bd && p.bd.length ? '<button class="btn-round btn-bd" data-act="bd" aria-label="פירוק המילים" aria-expanded="false">💡</button>' : '') +
@@ -1426,11 +1480,12 @@
           (user.master ? '<button class="btn-round btn-rec" data-act="rec" aria-label="להקליט את המשפט בקול שלי">🎙</button>' : '') +
         '</span>' +
         (p.bd && p.bd.length ? '<ul class="bd item-bd hidden"></ul>' : '');
-      if (!state.theme) li.querySelector('.item-num').textContent = p.cat;
+      li.querySelector('.item-num').textContent = p.cat;
       fillCard(li.querySelector('.item-he'), li.querySelector('.item-tr'), p);
       setStarBtn(li.querySelector('[data-act="star"]'), p.id);
       li.querySelector('[data-act="learned"]').classList.toggle('on', isLearned(p.id));
       li._id = p.id;
+      setMarks(li, p.id);
       ol.appendChild(li);
     });
     if (!shown) {
@@ -1445,18 +1500,47 @@
     $('list-bin').classList.toggle('hidden', !binned);
     markListRec();
   }
+  // ★ and ✓ of a closed row.
+  function setMarks(li, id) {
+    li.querySelector('.item-marks').innerHTML =
+      (isStar(id) ? '<span class="mark-star" role="img" aria-label="מסומן בכוכב">★</span>' : '') +
+      (isLearned(id) ? '<span class="mark-ok" role="img" aria-label="נלמד">✓</span>' : '');
+  }
   // 🎙 in the list (the owner's account): filled in where the owner's recording plays.
   function markListRec() {
     var bs = $('list').querySelectorAll('[data-act="rec"]');
     for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', !!recUrl('p/p' + bs[i].closest('.item')._id));
   }
   $('list').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-act]'); if (!b) return;
-    var li = b.closest('.item'), p = byId[li._id];
+    var b = e.target.closest('[data-act]'), li = e.target.closest('.item');
+    if (!li) return;
+    if (!b) {   // the row itself plays (not its open buttons or breakdown)
+      if (e.target.closest('.item-btns, .item-bd')) return;
+      b = li.querySelector('[data-act="play"]');
+    }
+    var p = byId[li._id];
     var act = b.getAttribute('data-act');
-    if (act === 'play') { cancelSpeech(); b.classList.add('playing'); speakArabic(p, function () { b.classList.remove('playing'); }); }
-    else if (act === 'star') { toggleStar(p.id); setStarBtn(b, p.id); }
-    else if (act === 'learned') { setLearned(p.id, !isLearned(p.id)); b.classList.toggle('on', isLearned(p.id)); }
+    if (act === 'play') {
+      cancelSpeech();
+      var was = this.querySelectorAll('.item-play.playing');
+      for (var i = 0; i < was.length; i++) was[i].classList.remove('playing');
+      b.classList.add('playing');
+      speakArabic(p, function () { b.classList.remove('playing'); });
+    }
+    else if (act === 'more') {
+      var show = !li.classList.contains('open');
+      li.classList.toggle('open', show);
+      li.querySelector('.item-btns').classList.toggle('hidden', !show);
+      b.setAttribute('aria-expanded', show ? 'true' : 'false');
+      if (!show) {   // closing also closes the breakdown and clears the words
+        var bx = li.querySelector('.item-bd'), bb = li.querySelector('[data-act="bd"]');
+        if (bx) bx.classList.add('hidden');
+        if (bb) { bb.classList.remove('on'); bb.setAttribute('aria-expanded', 'false'); }
+        clearHl(li);
+      }
+    }
+    else if (act === 'star') { toggleStar(p.id); setStarBtn(b, p.id); setMarks(li, p.id); }
+    else if (act === 'learned') { setLearned(p.id, !isLearned(p.id)); b.classList.toggle('on', isLearned(p.id)); setMarks(li, p.id); }
     else if (act === 'bin') { cancelSpeech(); binPhrase(p.id); renderList(); }
     else if (act === 'rec') { openRecorder(phraseTarget(p)); }
     else if (act === 'bd') {
